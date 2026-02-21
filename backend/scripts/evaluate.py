@@ -8,6 +8,7 @@ if str(_backend_root) not in sys.path:
     sys.path.insert(0, str(_backend_root))
 
 from src.graph.flow import create_arl_workflow
+from src.memory.agent_memory import close_memory_store
 from src.prompts.store import get_prompt
 
 def load_data():
@@ -54,9 +55,11 @@ def run_evaluation():
     
     print("\nRunning ARL Workflow (this might take a minute)...")
     
-    # Stream events to print progression
+    # Stream events and accumulate final state
+    final_state = dict(initial_state)
     for event in workflow.stream(initial_state):
         for node_name, state_update in event.items():
+            final_state.update(state_update)
             iteration = state_update.get("iteration", "N/A")
             print(f"\n[{node_name.upper()} Node Completed]")
             
@@ -81,7 +84,15 @@ def run_evaluation():
                 print(f"Descrambler Findings: {len(findings)}")
 
     print("\n--- Evaluation Run Finished ---")
-    print("Check backend/src/prompts/v0/ for generated patches.")
+    print("Check backend/src/prompts/history/ for prompt history.")
+    # Output final redacted document (best by Q-score, or last redacted if no best)
+    final_redacted = final_state.get("best_redacted_text") or final_state.get("redacted_text")
+    if final_redacted:
+        print("\n--- Final Redacted Document ---")
+        print(final_redacted)
+    else:
+        print("\n(No redacted document produced.)")
+    close_memory_store()
 
 if __name__ == "__main__":
     run_evaluation()

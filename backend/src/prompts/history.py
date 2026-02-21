@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +68,7 @@ def save_prompt_version(
         "q_score": q_score,
         "reflection": reflection,
         "is_best": is_best,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     })
     _write_history(agent_name, history)
 

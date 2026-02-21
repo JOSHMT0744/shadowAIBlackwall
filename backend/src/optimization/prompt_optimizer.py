@@ -111,11 +111,12 @@ def _ensure_dspy_configured() -> None:
     if _lm_configured:
         return
     api_key = os.environ.get("GOOGLE_API_KEY", "")
+    # Allow room for ChainOfThought reasoning + reflection, and for full improved prompt
     lm = dspy.LM(
         model="gemini/gemini-2.5-pro",
         api_key=api_key,
         temperature=0.1,
-        max_tokens=256,
+        max_tokens=3096,
     )
     dspy.configure(lm=lm)
     _lm_configured = True

@@ -3,10 +3,16 @@ Mem0-backed agent memory for the ARL loop.
 
 Each agent (scrambler, descrambler) accumulates experiences across iterations
 so that the GEPA prompt optimizer can draw on past successes and failures.
+
+Note: With Gemini as the Mem0 LLM, you may occasionally see
+"Error in new_retrieved_facts: Expecting property name enclosed in double quotes".
+This is a known Mem0+Gemini issue (malformed JSON from the LLM during fact
+extraction). The run continues; that add may be skipped. See README "Known issues".
 """
 
 from __future__ import annotations
 
+import atexit
 import os
 from typing import Any
 
@@ -31,8 +37,9 @@ def _build_mem0_config() -> dict:
         "embedder": {
             "provider": "gemini",
             "config": {
-                "model": "models/text-embedding-004",
+                "model": "gemini-embedding-001",
                 "api_key": api_key,
+                "embedding_dims": 1536,
             },
         },
     }
@@ -102,3 +109,33 @@ def get_memory_store(config: dict | None = None) -> AgentMemory:
     if _memory_instance is None:
         _memory_instance = AgentMemory(config)
     return _memory_instance
+
+
+def close_memory_store() -> None:
+    """Close the global memory store and its vector store client so QdrantClient
+    cleanup runs before interpreter shutdown (avoids 'sys.meta_path is None' noise)."""
+    global _memory_instance
+    if _memory_instance is None:
+        return
+    try:
+        mem = _memory_instance.memory
+        if hasattr(mem, "close") and callable(getattr(mem, "close")):
+            mem.close()
+        else:
+            for attr in ("client", "_client"):
+                client = getattr(mem, attr, None)
+                if client is not None and hasattr(client, "close"):
+                    client.close()
+                    break
+            else:
+                vs = getattr(mem, "vector_store", None)
+                if vs is not None:
+                    client = getattr(vs, "client", None) or getattr(vs, "_client", None)
+                    if client is not None and hasattr(client, "close"):
+                        client.close()
+    except Exception:
+        pass
+    _memory_instance = None
+
+
+atexit.register(close_memory_store)
