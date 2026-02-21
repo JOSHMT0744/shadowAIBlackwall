@@ -116,6 +116,17 @@ flowchart TD
 
 When `ground_truth_phi` is missing, privacy defaults to 1.0; utility falls back to 0.8 if the embedding model is unavailable.
 
+#### What Q, P, and U mean for the Scrambler–Descrambler relationship
+
+- **Scrambler** is rewarded when **Q** is high: it must both **protect PHI** (so **P** is high) and **preserve meaning** (so **U** is high).  
+  - **P** goes up when the scrambler’s redactions are complete (P1) and when the **descrambler fails to reconstruct** the original PHI (P2). So a high P means the scrambler is winning the adversarial game: the descrambler cannot reliably recover what was redacted.
+
+- **Descrambler** is the adversary: it tries to **reconstruct** redacted PHI from the obfuscated text.  
+  - When the descrambler correctly infers ground-truth PHI, **P2** drops (reconstruction rate goes up), so **P** and thus **Q** drop. When the descrambler finds little or nothing that matches ground truth, P2 and P are high—the scrambler’s obfuscation is effective.
+
+- **Q** is the single number the loop optimizes: **Q = 0.7×P + 0.3×U**.  
+  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.85** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
+
 ---
 
 ## How to Run
@@ -215,6 +226,7 @@ This shows the state delta after each node (scrambler, descrambler, supervisor) 
 
 - Supervisor catches GEPA and Mem0 errors and prints messages like `[Supervisor] Scrambler optimisation failed: ...`; the loop can still converge (e.g. by keeping the current prompt).
 - Mem0/API errors: ensure `GOOGLE_API_KEY` is set and that the Mem0 config in `backend/src/memory/agent_memory.py` matches your environment.
+- **`Error in new_retrieved_facts: Expecting property name enclosed in double quotes`** — Known Mem0 + Gemini issue: the LLM sometimes returns malformed JSON during memory fact extraction, so Mem0 logs this and may skip that add. The evaluation continues. Workarounds: upgrade `mem0ai` when a fix is released; or configure Mem0 to use a different LLM (e.g. OpenAI) in `agent_memory.py` if you need fully reliable memory writes.
 - For more verbose Python logging:
 
 ```bash
