@@ -62,6 +62,7 @@ const VaultPage = () => {
   const [typeProgress, setTypeProgress] = useState<Record<number, number>>({});
   const prevSnap = useRef<Record<number, { angleDeg: number; isLeft: boolean }>>({});
   const frozenPos = useRef<Record<number, { angleDeg: number; isLeft: boolean }>>({});
+  const staggerPlayed = useRef(false);
 
   const [ghostIdx, setGhostIdx] = useState<number | null>(null);
   const [ghostSliding, setGhostSliding] = useState(false);
@@ -183,12 +184,15 @@ const VaultPage = () => {
   );
 
   useEffect(() => {
-    if (loading || initialCount === 0) return;
+    if (loading || initialCount === 0 || staggerPlayed.current) return;
     let count = 0;
     const tid = setInterval(() => {
       count++;
       setRevealedCount(count);
-      if (count >= initialCount) clearInterval(tid);
+      if (count >= initialCount) {
+        clearInterval(tid);
+        staggerPlayed.current = true;
+      }
     }, STAGGER_MS);
     return () => clearInterval(tid);
   }, [loading, initialCount]);
@@ -199,7 +203,9 @@ const VaultPage = () => {
 
     const t1 = setTimeout(() => setGhostSliding(true), staggerDone);
     const t2 = setTimeout(() => {
+      prevSnap.current = {};
       setItems((prev) => prev.filter((_, i) => i !== ghostIdx));
+      setInitialCount((c) => c - 1);
       setGhostIdx(null);
       setGhostSliding(false);
       window.history.replaceState({}, "", `/vault/${id}`);

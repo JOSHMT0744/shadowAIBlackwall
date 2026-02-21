@@ -438,37 +438,16 @@ const Page = () => {
   const firstVault = vaults[0];
   const extraVaults = vaults.slice(1);
 
-  const topRowSlots: React.ReactNode[] = [];
   const botRowSlots: React.ReactNode[] = [];
-
   let uploadIdx = 0;
 
-  if (extraVaults.length >= 1) {
-    topRowSlots.push(
-      <VaultCard
-        key={extraVaults[0].id}
-        vault={extraVaults[0]}
-        onClick={() => router.push(`/vault/${extraVaults[0].id}`)}
-      />
-    );
-  } else {
-    topRowSlots.push(
-      <UploadCard
-        key="upload-top"
-        onClick={() => setDialogOpen(true)}
-        glitchTrigger={glitchTriggers[uploadIdx++]}
-      />
-    );
-  }
-
-  for (let i = 1; i < 4; i++) {
-    const evIdx = i;
-    if (evIdx < extraVaults.length) {
+  for (let i = 0; i < 3; i++) {
+    if (i < extraVaults.length) {
       botRowSlots.push(
         <VaultCard
-          key={extraVaults[evIdx].id}
-          vault={extraVaults[evIdx]}
-          onClick={() => router.push(`/vault/${extraVaults[evIdx].id}`)}
+          key={extraVaults[i].id}
+          vault={extraVaults[i]}
+          onClick={() => router.push(`/vault/${extraVaults[i].id}`)}
         />
       );
     } else {
@@ -575,7 +554,39 @@ const Page = () => {
                     </div>
                   </div>
                 </div>
-                {topRowSlots}
+                <div
+                  className="w-1/3 cursor-pointer h-full bg-neutral-320 flex flex-col p-2"
+                  onClick={() => router.push("/emission")}
+                >
+                  <div className="bg-neutral-50 text-sm py-2 px-4 w-fit flex space-x-2 items-center">
+                    <div
+                      className="w-2 h-2 bg-lime-400 rounded-full"
+                      style={{ animation: "blink 2s ease-in-out infinite" }}
+                    />
+                    <span>DAEMON EMISSIONS</span>
+                  </div>
+                  <div className="flex-1 w-full flex justify-center items-center text-center">
+                    <h2 className="text-7xl font-unique">EMT</h2>
+                  </div>
+                  <div className="h-18 w-full flex space-x-2">
+                    <div className="w-7/8 h-full bg-neutral-200">
+                      <div className="h-full w-full bg-neutral-50 p-2 flex flex-col">
+                        <h3 className="text-3xl">10</h3>
+                        <p className="text-xs">Agents</p>
+                      </div>
+                    </div>
+                    <div className="flex-1 h-full flex flex-col">
+                      <div className="w-full h-2/3 text-sm items-center p-1 bg-neutral-50 flex flex-col">
+                        <span>5</span>
+                        <span className="border-neutral-300 w-1/2 border"></span>
+                        <span>5</span>
+                      </div>
+                      <div className="w-full h-1/3 bg-neutral-950 text-neutral-50 text-center tracking-tight">
+                        GEN
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="h-1/2 w-full flex space-x-4">
                 {botRowSlots}
