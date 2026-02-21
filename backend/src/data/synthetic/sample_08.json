@@ -1,0 +1,132 @@
+{
+  "id": "sample_08",
+  "text": "# Clinical Report - Discharge Summary\n\n**Report date:** 06/12/2024\n\n## Patient Demographics\n\n- **Name:** Jennifer Garcia\n- **Date of birth:** 01/02/1939\n- **MRN:** MRN-53071597\n- **Address:** 57 Park Avenue, Birmingham, 97 957\n- **Phone:** 555-977-2470\n- **Email:** jennifer.garcia@demo.net\n- **Health plan / Account:** HP-91804394\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Mary Rodriguez\n- **Admission date:** 20/07/2024\n- **Discharge date:** 08/08/2025\n\n## History and Chief Complaint\n\nPatient Jennifer Garcia was admitted on 20/07/2024 to General Hospital. Contact number on file: 555-977-2470. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 06/12/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Mary Rodriguez.\n",
+  "annotations": [
+    {
+      "value": "06/12/2024",
+      "type": "DATE",
+      "start": 56,
+      "end": 66
+    },
+    {
+      "value": "Jennifer Garcia",
+      "type": "NAME",
+      "start": 105,
+      "end": 120
+    },
+    {
+      "value": "01/02/1939",
+      "type": "DATE",
+      "start": 142,
+      "end": 152
+    },
+    {
+      "value": "MRN-53071597",
+      "type": "MRN",
+      "start": 164,
+      "end": 176
+    },
+    {
+      "value": "57 Park Avenue",
+      "type": "GEOGRAPHIC",
+      "start": 192,
+      "end": 206
+    },
+    {
+      "value": "Birmingham",
+      "type": "GEOGRAPHIC",
+      "start": 208,
+      "end": 218
+    },
+    {
+      "value": "97 957",
+      "type": "GEOGRAPHIC",
+      "start": 220,
+      "end": 226
+    },
+    {
+      "value": "555-977-2470",
+      "type": "TELEPHONE",
+      "start": 240,
+      "end": 252
+    },
+    {
+      "value": "jennifer.garcia@demo.net",
+      "type": "EMAIL",
+      "start": 266,
+      "end": 290
+    },
+    {
+      "value": "HP-91804394",
+      "type": "ACCOUNT_NUMBER",
+      "start": 320,
+      "end": 331
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 374,
+      "end": 390
+    },
+    {
+      "value": "Dr Mary Rodriguez",
+      "type": "NAME",
+      "start": 418,
+      "end": 435
+    },
+    {
+      "value": "20/07/2024",
+      "type": "DATE",
+      "start": 458,
+      "end": 468
+    },
+    {
+      "value": "08/08/2025",
+      "type": "DATE",
+      "start": 491,
+      "end": 501
+    },
+    {
+      "value": "Jennifer Garcia",
+      "type": "NAME",
+      "start": 543,
+      "end": 558
+    },
+    {
+      "value": "20/07/2024",
+      "type": "DATE",
+      "start": 575,
+      "end": 585
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 589,
+      "end": 605
+    },
+    {
+      "value": "555-977-2470",
+      "type": "TELEPHONE",
+      "start": 631,
+      "end": 643
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 750,
+      "end": 766
+    },
+    {
+      "value": "06/12/2024",
+      "type": "DATE",
+      "start": 770,
+      "end": 780
+    },
+    {
+      "value": "Dr Mary Rodriguez",
+      "type": "NAME",
+      "start": 915,
+      "end": 932
+    }
+  ]
+}

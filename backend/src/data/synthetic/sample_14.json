@@ -1,0 +1,138 @@
+{
+  "id": "sample_14",
+  "text": "# Clinical Report - Consultation\n\n**Report date:** 15/10/2024\n\n## Patient Demographics\n\n- **Name:** Mary Williams\n- **Date of birth:** 14/05/1971\n- **MRN:** MRN-31404833\n- **Address:** 135 Station Road, Manchester, 95 366\n- **Phone:** 555-643-3243\n- **Fax:** 555-376-3761\n- **Email:** mary.williams@example.com\n- **Health plan / Account:** HP-80782991\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Robert Jones\n- **Admission date:** 04/12/2024\n- **Discharge date:** 30/06/2025\n\n## History and Chief Complaint\n\nPatient Mary Williams was admitted on 04/12/2024 to General Hospital. Contact number on file: 555-643-3243. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 15/10/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Robert Jones.\n",
+  "annotations": [
+    {
+      "value": "15/10/2024",
+      "type": "DATE",
+      "start": 51,
+      "end": 61
+    },
+    {
+      "value": "Mary Williams",
+      "type": "NAME",
+      "start": 100,
+      "end": 113
+    },
+    {
+      "value": "14/05/1971",
+      "type": "DATE",
+      "start": 135,
+      "end": 145
+    },
+    {
+      "value": "MRN-31404833",
+      "type": "MRN",
+      "start": 157,
+      "end": 169
+    },
+    {
+      "value": "135 Station Road",
+      "type": "GEOGRAPHIC",
+      "start": 185,
+      "end": 201
+    },
+    {
+      "value": "Manchester",
+      "type": "GEOGRAPHIC",
+      "start": 203,
+      "end": 213
+    },
+    {
+      "value": "95 366",
+      "type": "GEOGRAPHIC",
+      "start": 215,
+      "end": 221
+    },
+    {
+      "value": "555-643-3243",
+      "type": "TELEPHONE",
+      "start": 235,
+      "end": 247
+    },
+    {
+      "value": "555-376-3761",
+      "type": "FAX",
+      "start": 259,
+      "end": 271
+    },
+    {
+      "value": "mary.williams@example.com",
+      "type": "EMAIL",
+      "start": 285,
+      "end": 310
+    },
+    {
+      "value": "HP-80782991",
+      "type": "ACCOUNT_NUMBER",
+      "start": 340,
+      "end": 351
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 394,
+      "end": 410
+    },
+    {
+      "value": "Dr Robert Jones",
+      "type": "NAME",
+      "start": 438,
+      "end": 453
+    },
+    {
+      "value": "04/12/2024",
+      "type": "DATE",
+      "start": 476,
+      "end": 486
+    },
+    {
+      "value": "30/06/2025",
+      "type": "DATE",
+      "start": 509,
+      "end": 519
+    },
+    {
+      "value": "Mary Williams",
+      "type": "NAME",
+      "start": 561,
+      "end": 574
+    },
+    {
+      "value": "04/12/2024",
+      "type": "DATE",
+      "start": 591,
+      "end": 601
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 605,
+      "end": 621
+    },
+    {
+      "value": "555-643-3243",
+      "type": "TELEPHONE",
+      "start": 647,
+      "end": 659
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 766,
+      "end": 782
+    },
+    {
+      "value": "15/10/2024",
+      "type": "DATE",
+      "start": 786,
+      "end": 796
+    },
+    {
+      "value": "Dr Robert Jones",
+      "type": "NAME",
+      "start": 931,
+      "end": 946
+    }
+  ]
+}

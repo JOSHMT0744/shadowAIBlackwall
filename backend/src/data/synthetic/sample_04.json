@@ -1,0 +1,132 @@
+{
+  "id": "sample_04",
+  "text": "# Clinical Report - Discharge Summary\n\n**Report date:** 04/01/2025\n\n## Patient Demographics\n\n- **Name:** James Martinez\n- **Date of birth:** 29/01/1956\n- **MRN:** MRN-50094269\n- **Address:** 80 Station Road, Springfield, 39 719\n- **Phone:** 555-105-9097\n- **Fax:** 555-733-2520\n- **Email:** james.martinez@test.org\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr John Johnson\n- **Admission date:** 27/11/2024\n- **Discharge date:** 05/08/2025\n\n## History and Chief Complaint\n\nPatient James Martinez was admitted on 27/11/2024 to General Hospital. Contact number on file: 555-105-9097. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 04/01/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr John Johnson.\n",
+  "annotations": [
+    {
+      "value": "04/01/2025",
+      "type": "DATE",
+      "start": 56,
+      "end": 66
+    },
+    {
+      "value": "James Martinez",
+      "type": "NAME",
+      "start": 105,
+      "end": 119
+    },
+    {
+      "value": "29/01/1956",
+      "type": "DATE",
+      "start": 141,
+      "end": 151
+    },
+    {
+      "value": "MRN-50094269",
+      "type": "MRN",
+      "start": 163,
+      "end": 175
+    },
+    {
+      "value": "80 Station Road",
+      "type": "GEOGRAPHIC",
+      "start": 191,
+      "end": 206
+    },
+    {
+      "value": "Springfield",
+      "type": "GEOGRAPHIC",
+      "start": 208,
+      "end": 219
+    },
+    {
+      "value": "39 719",
+      "type": "GEOGRAPHIC",
+      "start": 221,
+      "end": 227
+    },
+    {
+      "value": "555-105-9097",
+      "type": "TELEPHONE",
+      "start": 241,
+      "end": 253
+    },
+    {
+      "value": "555-733-2520",
+      "type": "FAX",
+      "start": 265,
+      "end": 277
+    },
+    {
+      "value": "james.martinez@test.org",
+      "type": "EMAIL",
+      "start": 291,
+      "end": 314
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 357,
+      "end": 373
+    },
+    {
+      "value": "Dr John Johnson",
+      "type": "NAME",
+      "start": 401,
+      "end": 416
+    },
+    {
+      "value": "27/11/2024",
+      "type": "DATE",
+      "start": 439,
+      "end": 449
+    },
+    {
+      "value": "05/08/2025",
+      "type": "DATE",
+      "start": 472,
+      "end": 482
+    },
+    {
+      "value": "James Martinez",
+      "type": "NAME",
+      "start": 524,
+      "end": 538
+    },
+    {
+      "value": "27/11/2024",
+      "type": "DATE",
+      "start": 555,
+      "end": 565
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 569,
+      "end": 585
+    },
+    {
+      "value": "555-105-9097",
+      "type": "TELEPHONE",
+      "start": 611,
+      "end": 623
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 730,
+      "end": 746
+    },
+    {
+      "value": "04/01/2025",
+      "type": "DATE",
+      "start": 750,
+      "end": 760
+    },
+    {
+      "value": "Dr John Johnson",
+      "type": "NAME",
+      "start": 895,
+      "end": 910
+    }
+  ]
+}

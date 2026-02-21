@@ -1,0 +1,132 @@
+{
+  "id": "sample_03",
+  "text": "# Clinical Report - Orthopedic\n\n**Report date:** 21/02/2025\n\n## Patient Demographics\n\n- **Name:** Elizabeth Smith\n- **Date of birth:** 18/04/1956\n- **MRN:** MRN-52182694\n- **Address:** 190 Park Avenue, Leeds, 53 734\n- **Phone:** 555-745-0631\n- **Fax:** 555-642-4247\n- **Email:** elizabeth.smith@example.com\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr James Davis\n- **Admission date:** 22/02/2024\n- **Discharge date:** 15/01/2026\n\n## History and Chief Complaint\n\nPatient Elizabeth Smith was admitted on 22/02/2024 to General Hospital. Contact number on file: 555-745-0631. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 21/02/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr James Davis.\n",
+  "annotations": [
+    {
+      "value": "21/02/2025",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Elizabeth Smith",
+      "type": "NAME",
+      "start": 98,
+      "end": 113
+    },
+    {
+      "value": "18/04/1956",
+      "type": "DATE",
+      "start": 135,
+      "end": 145
+    },
+    {
+      "value": "MRN-52182694",
+      "type": "MRN",
+      "start": 157,
+      "end": 169
+    },
+    {
+      "value": "190 Park Avenue",
+      "type": "GEOGRAPHIC",
+      "start": 185,
+      "end": 200
+    },
+    {
+      "value": "Leeds",
+      "type": "GEOGRAPHIC",
+      "start": 202,
+      "end": 207
+    },
+    {
+      "value": "53 734",
+      "type": "GEOGRAPHIC",
+      "start": 209,
+      "end": 215
+    },
+    {
+      "value": "555-745-0631",
+      "type": "TELEPHONE",
+      "start": 229,
+      "end": 241
+    },
+    {
+      "value": "555-642-4247",
+      "type": "FAX",
+      "start": 253,
+      "end": 265
+    },
+    {
+      "value": "elizabeth.smith@example.com",
+      "type": "EMAIL",
+      "start": 279,
+      "end": 306
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 349,
+      "end": 365
+    },
+    {
+      "value": "Dr James Davis",
+      "type": "NAME",
+      "start": 393,
+      "end": 407
+    },
+    {
+      "value": "22/02/2024",
+      "type": "DATE",
+      "start": 430,
+      "end": 440
+    },
+    {
+      "value": "15/01/2026",
+      "type": "DATE",
+      "start": 463,
+      "end": 473
+    },
+    {
+      "value": "Elizabeth Smith",
+      "type": "NAME",
+      "start": 515,
+      "end": 530
+    },
+    {
+      "value": "22/02/2024",
+      "type": "DATE",
+      "start": 547,
+      "end": 557
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 561,
+      "end": 577
+    },
+    {
+      "value": "555-745-0631",
+      "type": "TELEPHONE",
+      "start": 603,
+      "end": 615
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 722,
+      "end": 738
+    },
+    {
+      "value": "21/02/2025",
+      "type": "DATE",
+      "start": 742,
+      "end": 752
+    },
+    {
+      "value": "Dr James Davis",
+      "type": "NAME",
+      "start": 887,
+      "end": 901
+    }
+  ]
+}

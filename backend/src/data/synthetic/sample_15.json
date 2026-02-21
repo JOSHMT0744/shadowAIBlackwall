@@ -1,0 +1,132 @@
+{
+  "id": "sample_15",
+  "text": "# Clinical Report - Orthopedic\n\n**Report date:** 15/01/2026\n\n## Patient Demographics\n\n- **Name:** Patricia Miller\n- **Date of birth:** 10/10/1967\n- **MRN:** MRN-93521817\n- **Address:** 198 High Street, Durham, 64 951\n- **Phone:** 555-280-6321\n- **Email:** patricia.miller@demo.net\n- **Health plan / Account:** HP-94087437\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Mary Garcia\n- **Admission date:** 18/06/2025\n- **Discharge date:** 10/04/2025\n\n## History and Chief Complaint\n\nPatient Patricia Miller was admitted on 18/06/2025 to General Hospital. Contact number on file: 555-280-6321. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 15/01/2026. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Mary Garcia.\n",
+  "annotations": [
+    {
+      "value": "15/01/2026",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Patricia Miller",
+      "type": "NAME",
+      "start": 98,
+      "end": 113
+    },
+    {
+      "value": "10/10/1967",
+      "type": "DATE",
+      "start": 135,
+      "end": 145
+    },
+    {
+      "value": "MRN-93521817",
+      "type": "MRN",
+      "start": 157,
+      "end": 169
+    },
+    {
+      "value": "198 High Street",
+      "type": "GEOGRAPHIC",
+      "start": 185,
+      "end": 200
+    },
+    {
+      "value": "Durham",
+      "type": "GEOGRAPHIC",
+      "start": 202,
+      "end": 208
+    },
+    {
+      "value": "64 951",
+      "type": "GEOGRAPHIC",
+      "start": 210,
+      "end": 216
+    },
+    {
+      "value": "555-280-6321",
+      "type": "TELEPHONE",
+      "start": 230,
+      "end": 242
+    },
+    {
+      "value": "patricia.miller@demo.net",
+      "type": "EMAIL",
+      "start": 256,
+      "end": 280
+    },
+    {
+      "value": "HP-94087437",
+      "type": "ACCOUNT_NUMBER",
+      "start": 310,
+      "end": 321
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 364,
+      "end": 380
+    },
+    {
+      "value": "Dr Mary Garcia",
+      "type": "NAME",
+      "start": 408,
+      "end": 422
+    },
+    {
+      "value": "18/06/2025",
+      "type": "DATE",
+      "start": 445,
+      "end": 455
+    },
+    {
+      "value": "10/04/2025",
+      "type": "DATE",
+      "start": 478,
+      "end": 488
+    },
+    {
+      "value": "Patricia Miller",
+      "type": "NAME",
+      "start": 530,
+      "end": 545
+    },
+    {
+      "value": "18/06/2025",
+      "type": "DATE",
+      "start": 562,
+      "end": 572
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 576,
+      "end": 592
+    },
+    {
+      "value": "555-280-6321",
+      "type": "TELEPHONE",
+      "start": 618,
+      "end": 630
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 737,
+      "end": 753
+    },
+    {
+      "value": "15/01/2026",
+      "type": "DATE",
+      "start": 757,
+      "end": 767
+    },
+    {
+      "value": "Dr Mary Garcia",
+      "type": "NAME",
+      "start": 902,
+      "end": 916
+    }
+  ]
+}
