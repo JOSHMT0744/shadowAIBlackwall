@@ -5,14 +5,18 @@ from typing import Optional, List
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from backend.src.graph.flow import create_arl_workflow
-from backend.src.prompts.stor e import get_prompt
+from src.graph.flow import create_arl_workflow
+from src.memory.agent_memory import get_memory_store
+from src.prompts.store import get_prompt
 
 app = FastAPI(
     title="shadowAIBlackwall Redaction API",
     description="API for the LangGraph-based Adversarial Redaction Engine",
     version="1.0.0"
 )
+
+# Eagerly initialise the Mem0 memory store so it is ready for the first request
+get_memory_store()
 
 # Initialize the workflow
 workflow = create_arl_workflow()
@@ -74,6 +78,9 @@ async def redact_content(request: RedactRequest):
             "best_redacted_text": None,
             "best_redaction_manifest": None,
             "supervisor_feedback": None,
+            "scrambler_memories": None,
+            "descrambler_memories": None,
+            "prompt_history": None,
             "messages": []
         }
         

@@ -1,3 +1,13 @@
+"""
+Supervisor agent node.
+
+Scores both agents, stores experiences in Mem0, retrieves relevant
+memories, and uses the DSPy GEPA reflective optimizer to produce
+improved system prompts for the next iteration.
+"""
+
+from __future__ import annotations
+
 from pprint import pformat
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
@@ -24,17 +34,21 @@ def supervisor_node(state: RedactionState) -> dict:
     
     current_best_q = state.get("best_q_score") or 0.0
     is_new_best = q_score > current_best_q
-    
+
     best_q_score = q_score if is_new_best else current_best_q
-    best_redacted_text = state.get("redacted_text") if is_new_best else state.get("best_redacted_text")
-    best_manifest = state.get("redaction_manifest") if is_new_best else state.get("best_redaction_manifest")
-    
+    best_redacted_text = (
+        state.get("redacted_text") if is_new_best else state.get("best_redacted_text")
+    )
+    best_manifest = (
+        state.get("redaction_manifest") if is_new_best else state.get("best_redaction_manifest")
+    )
+
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
     
     # Convergence threshold
     converged = q_score >= 0.85 or iteration >= max_iter
-    
+
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
     next_descrambler_prompt = state.get("descrambler_prompt") or get_prompt("descrambler")
@@ -99,5 +113,7 @@ PRIORITIES:
         "supervisor_feedback": feedback_text,
         "scrambler_prompt": next_scrambler_prompt,
         "descrambler_prompt": next_descrambler_prompt,
-        "iteration": iteration
+        "scrambler_memories": scrambler_memories,
+        "descrambler_memories": descrambler_memories,
+        "iteration": iteration,
     }
