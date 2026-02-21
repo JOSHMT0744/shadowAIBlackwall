@@ -117,12 +117,3 @@ def save_prompt(agent_name: str, content: str, version: str = "latest"):
     os.makedirs(version_dir, exist_ok=True)
     file_path = version_dir / f"{agent_name}.txt"
     file_path.write_text(content, encoding="utf-8")
-
-
-def append_patch_to_history(agent_name: str, patch_text: str):
-    """Append *patch_text* to the legacy plain-text history file."""
-    history_dir = PROMPTS_BASE_DIR / "history"
-    os.makedirs(history_dir, exist_ok=True)
-    file_path = history_dir / f"{agent_name}_history.txt"
-    with open(file_path, "a", encoding="utf-8") as f:
-        f.write(patch_text + "\n")
