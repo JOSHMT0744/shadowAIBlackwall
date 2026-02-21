@@ -16,6 +16,8 @@ import os
 
 import dspy
 
+from src.prompts.store import SCRAMBLER_IMMUTABLE_GOAL
+
 
 # ------------------------------------------------------------------
 # DSPy Signatures
@@ -25,10 +27,16 @@ class ReflectOnFeedback(dspy.Signature):
     """Analyse the current prompt's performance given scoring metrics,
     adversary findings, and historical memories.  Produce a concise
     reflection that identifies *specific* weaknesses and proposes
-    concrete improvements."""
+    concrete improvements.
+
+    IMPORTANT: For the scrambler agent, there is a fixed immutable goal
+    (provided in ``immutable_context``) that defines the overarching
+    abstraction mission. You must NOT propose changes to that goal.
+    Focus your reflection only on the improvable execution instructions."""
 
     agent_name: str = dspy.InputField(desc="Which agent this reflection is for (scrambler or descrambler)")
-    current_prompt: str = dspy.InputField(desc="The system prompt used in the current iteration")
+    current_prompt: str = dspy.InputField(desc="The improvable part of the system prompt used in the current iteration")
+    immutable_context: str = dspy.InputField(desc="Fixed goal that must not be changed (empty string if none)")
     privacy_score: float = dspy.InputField(desc="Privacy score P (0-1, higher is better)")
     utility_score: float = dspy.InputField(desc="Utility / semantic-preservation score U (0-1)")
     q_score: float = dspy.InputField(desc="Combined quality score Q = 0.7*P + 0.3*U")
@@ -36,19 +44,24 @@ class ReflectOnFeedback(dspy.Signature):
     memories: str = dspy.InputField(desc="Relevant past experiences retrieved from memory")
     history_summary: str = dspy.InputField(desc="Recent prompt version history with scores")
 
-    reflection: str = dspy.OutputField(desc="Diagnosis of weaknesses and proposed improvement strategy")
+    reflection: str = dspy.OutputField(desc="Diagnosis of weaknesses and proposed improvement strategy (do not modify the immutable goal)")
 
 
 class GenerateImprovedPrompt(dspy.Signature):
-    """Given a reflection analysis and the current prompt, produce a
-    complete, improved system prompt.  The new prompt must be
+    """Given a reflection analysis and the current prompt, produce an
+    improved system prompt.
+
+    IMPORTANT: For the scrambler agent, output ONLY the improvable
+    execution-instruction section.  Do NOT include the fixed immutable
+    goal — it is prepended automatically at runtime.  The output must be
     self-contained (not a diff or patch)."""
 
     agent_name: str = dspy.InputField()
-    current_prompt: str = dspy.InputField(desc="The current system prompt to improve")
+    current_prompt: str = dspy.InputField(desc="The improvable part of the system prompt to improve")
+    immutable_context: str = dspy.InputField(desc="Fixed goal that must not be changed (empty string if none). Do NOT include this in your output.")
     reflection: str = dspy.InputField(desc="Analysis of what needs to change and why")
 
-    improved_prompt: str = dspy.OutputField(desc="The full, improved system prompt ready for use")
+    improved_prompt: str = dspy.OutputField(desc="The improved improvable section of the system prompt (without the immutable goal)")
 
 
 # ------------------------------------------------------------------
@@ -73,10 +86,12 @@ class GEPAPromptOptimizer(dspy.Module):
         findings_summary: str,
         memories: str,
         history_summary: str,
+        immutable_context: str = "",
     ) -> dspy.Prediction:
         reflection_result = self.reflect(
             agent_name=agent_name,
             current_prompt=current_prompt,
+            immutable_context=immutable_context,
             privacy_score=privacy_score,
             utility_score=utility_score,
             q_score=q_score,
@@ -88,6 +103,7 @@ class GEPAPromptOptimizer(dspy.Module):
         generation_result = self.generate(
             agent_name=agent_name,
             current_prompt=current_prompt,
+            immutable_context=immutable_context,
             reflection=reflection_result.reflection,
         )
 
@@ -142,8 +158,14 @@ def optimize_prompt(
 ) -> tuple[str, str]:
     """Run the GEPA reflective optimiser and return (new_prompt, reflection).
 
+    For the scrambler, ``current_prompt`` should be the **improvable** part
+    only.  The immutable goal is passed as context so the optimizer knows
+    the fixed constraints but does not reproduce them in its output.
+
     Returns the *current_prompt* unchanged if the optimiser raises.
     """
+    immutable_ctx = SCRAMBLER_IMMUTABLE_GOAL if agent_name == "scrambler" else ""
+
     optimizer = _get_optimizer()
     try:
         result = optimizer(
@@ -155,8 +177,12 @@ def optimize_prompt(
             findings_summary=findings_summary,
             memories=memories,
             history_summary=history_summary,
+            immutable_context=immutable_ctx,
         )
         new_prompt = result.improved_prompt or current_prompt
+        # Strip immutable goal if the model included it despite instructions
+        if agent_name == "scrambler" and new_prompt.startswith(SCRAMBLER_IMMUTABLE_GOAL):
+            new_prompt = new_prompt[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
         reflection = result.reflection or ""
         return new_prompt, reflection
     except Exception as e:
