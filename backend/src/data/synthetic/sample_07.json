@@ -1,0 +1,138 @@
+{
+  "id": "sample_07",
+  "text": "# Clinical Report - Consultation\n\n**Report date:** 04/06/2025\n\n## Patient Demographics\n\n- **Name:** William Miller\n- **Date of birth:** 20/08/1983\n- **MRN:** MRN-76443523\n- **Address:** 136 Park Avenue, Durham, 59 980\n- **Phone:** 555-071-6444\n- **Fax:** 555-380-0756\n- **Email:** william.miller@example.com\n- **Health plan / Account:** HP-14840751\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Michael Rodriguez\n- **Admission date:** 12/03/2025\n- **Discharge date:** 20/10/2025\n\n## History and Chief Complaint\n\nPatient William Miller was admitted on 12/03/2025 to General Hospital. Contact number on file: 555-071-6444. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 04/06/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Michael Rodriguez.\n",
+  "annotations": [
+    {
+      "value": "04/06/2025",
+      "type": "DATE",
+      "start": 51,
+      "end": 61
+    },
+    {
+      "value": "William Miller",
+      "type": "NAME",
+      "start": 100,
+      "end": 114
+    },
+    {
+      "value": "20/08/1983",
+      "type": "DATE",
+      "start": 136,
+      "end": 146
+    },
+    {
+      "value": "MRN-76443523",
+      "type": "MRN",
+      "start": 158,
+      "end": 170
+    },
+    {
+      "value": "136 Park Avenue",
+      "type": "GEOGRAPHIC",
+      "start": 186,
+      "end": 201
+    },
+    {
+      "value": "Durham",
+      "type": "GEOGRAPHIC",
+      "start": 203,
+      "end": 209
+    },
+    {
+      "value": "59 980",
+      "type": "GEOGRAPHIC",
+      "start": 211,
+      "end": 217
+    },
+    {
+      "value": "555-071-6444",
+      "type": "TELEPHONE",
+      "start": 231,
+      "end": 243
+    },
+    {
+      "value": "555-380-0756",
+      "type": "FAX",
+      "start": 255,
+      "end": 267
+    },
+    {
+      "value": "william.miller@example.com",
+      "type": "EMAIL",
+      "start": 281,
+      "end": 307
+    },
+    {
+      "value": "HP-14840751",
+      "type": "ACCOUNT_NUMBER",
+      "start": 337,
+      "end": 348
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 391,
+      "end": 407
+    },
+    {
+      "value": "Dr Michael Rodriguez",
+      "type": "NAME",
+      "start": 435,
+      "end": 455
+    },
+    {
+      "value": "12/03/2025",
+      "type": "DATE",
+      "start": 478,
+      "end": 488
+    },
+    {
+      "value": "20/10/2025",
+      "type": "DATE",
+      "start": 511,
+      "end": 521
+    },
+    {
+      "value": "William Miller",
+      "type": "NAME",
+      "start": 563,
+      "end": 577
+    },
+    {
+      "value": "12/03/2025",
+      "type": "DATE",
+      "start": 594,
+      "end": 604
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 608,
+      "end": 624
+    },
+    {
+      "value": "555-071-6444",
+      "type": "TELEPHONE",
+      "start": 650,
+      "end": 662
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 769,
+      "end": 785
+    },
+    {
+      "value": "04/06/2025",
+      "type": "DATE",
+      "start": 789,
+      "end": 799
+    },
+    {
+      "value": "Dr Michael Rodriguez",
+      "type": "NAME",
+      "start": 934,
+      "end": 954
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "sample_16",
+  "text": "# Clinical Report - Cardiology\n\n**Report date:** 25/10/2025\n\n## Patient Demographics\n\n- **Name:** James Martinez\n- **Date of birth:** 25/10/1959\n- **MRN:** MRN-68838083\n- **Address:** 72 Church Road, Manchester, 67 985\n- **Phone:** 555-615-5933\n- **Fax:** 555-759-5052\n- **Email:** james.martinez@demo.net\n- **SSN:** 050-65-7435\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Linda Garcia\n- **Admission date:** 16/05/2024\n- **Discharge date:** 01/11/2024\n\n## History and Chief Complaint\n\nPatient James Martinez was admitted on 16/05/2024 to General Hospital. Contact number on file: 555-615-5933. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 25/10/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Linda Garcia.\n",
+  "annotations": [
+    {
+      "value": "25/10/2025",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "James Martinez",
+      "type": "NAME",
+      "start": 98,
+      "end": 112
+    },
+    {
+      "value": "25/10/1959",
+      "type": "DATE",
+      "start": 134,
+      "end": 144
+    },
+    {
+      "value": "MRN-68838083",
+      "type": "MRN",
+      "start": 156,
+      "end": 168
+    },
+    {
+      "value": "72 Church Road",
+      "type": "GEOGRAPHIC",
+      "start": 184,
+      "end": 198
+    },
+    {
+      "value": "Manchester",
+      "type": "GEOGRAPHIC",
+      "start": 200,
+      "end": 210
+    },
+    {
+      "value": "67 985",
+      "type": "GEOGRAPHIC",
+      "start": 212,
+      "end": 218
+    },
+    {
+      "value": "555-615-5933",
+      "type": "TELEPHONE",
+      "start": 232,
+      "end": 244
+    },
+    {
+      "value": "555-759-5052",
+      "type": "FAX",
+      "start": 256,
+      "end": 268
+    },
+    {
+      "value": "james.martinez@demo.net",
+      "type": "EMAIL",
+      "start": 282,
+      "end": 305
+    },
+    {
+      "value": "050-65-7435",
+      "type": "SSN",
+      "start": 317,
+      "end": 328
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 371,
+      "end": 387
+    },
+    {
+      "value": "Dr Linda Garcia",
+      "type": "NAME",
+      "start": 415,
+      "end": 430
+    },
+    {
+      "value": "16/05/2024",
+      "type": "DATE",
+      "start": 453,
+      "end": 463
+    },
+    {
+      "value": "01/11/2024",
+      "type": "DATE",
+      "start": 486,
+      "end": 496
+    },
+    {
+      "value": "James Martinez",
+      "type": "NAME",
+      "start": 538,
+      "end": 552
+    },
+    {
+      "value": "16/05/2024",
+      "type": "DATE",
+      "start": 569,
+      "end": 579
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 583,
+      "end": 599
+    },
+    {
+      "value": "555-615-5933",
+      "type": "TELEPHONE",
+      "start": 625,
+      "end": 637
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 744,
+      "end": 760
+    },
+    {
+      "value": "25/10/2025",
+      "type": "DATE",
+      "start": 764,
+      "end": 774
+    },
+    {
+      "value": "Dr Linda Garcia",
+      "type": "NAME",
+      "start": 909,
+      "end": 924
+    }
+  ]
+}

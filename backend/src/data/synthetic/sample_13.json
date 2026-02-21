@@ -1,0 +1,132 @@
+{
+  "id": "sample_13",
+  "text": "# Clinical Report - General Medicine\n\n**Report date:** 31/10/2024\n\n## Patient Demographics\n\n- **Name:** Elizabeth Miller\n- **Date of birth:** 11/10/1960\n- **MRN:** MRN-04261410\n- **Address:** 155 Oak Lane, Bristol, 19 764\n- **Phone:** 555-870-7270\n- **Email:** elizabeth.miller@example.com\n- **SSN:** 678-26-0550\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Mary Williams\n- **Admission date:** 27/03/2024\n- **Discharge date:** 28/10/2024\n\n## History and Chief Complaint\n\nPatient Elizabeth Miller was admitted on 27/03/2024 to General Hospital. Contact number on file: 555-870-7270. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 31/10/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Mary Williams.\n",
+  "annotations": [
+    {
+      "value": "31/10/2024",
+      "type": "DATE",
+      "start": 55,
+      "end": 65
+    },
+    {
+      "value": "Elizabeth Miller",
+      "type": "NAME",
+      "start": 104,
+      "end": 120
+    },
+    {
+      "value": "11/10/1960",
+      "type": "DATE",
+      "start": 142,
+      "end": 152
+    },
+    {
+      "value": "MRN-04261410",
+      "type": "MRN",
+      "start": 164,
+      "end": 176
+    },
+    {
+      "value": "155 Oak Lane",
+      "type": "GEOGRAPHIC",
+      "start": 192,
+      "end": 204
+    },
+    {
+      "value": "Bristol",
+      "type": "GEOGRAPHIC",
+      "start": 206,
+      "end": 213
+    },
+    {
+      "value": "19 764",
+      "type": "GEOGRAPHIC",
+      "start": 215,
+      "end": 221
+    },
+    {
+      "value": "555-870-7270",
+      "type": "TELEPHONE",
+      "start": 235,
+      "end": 247
+    },
+    {
+      "value": "elizabeth.miller@example.com",
+      "type": "EMAIL",
+      "start": 261,
+      "end": 289
+    },
+    {
+      "value": "678-26-0550",
+      "type": "SSN",
+      "start": 301,
+      "end": 312
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 355,
+      "end": 371
+    },
+    {
+      "value": "Dr Mary Williams",
+      "type": "NAME",
+      "start": 399,
+      "end": 415
+    },
+    {
+      "value": "27/03/2024",
+      "type": "DATE",
+      "start": 438,
+      "end": 448
+    },
+    {
+      "value": "28/10/2024",
+      "type": "DATE",
+      "start": 471,
+      "end": 481
+    },
+    {
+      "value": "Elizabeth Miller",
+      "type": "NAME",
+      "start": 523,
+      "end": 539
+    },
+    {
+      "value": "27/03/2024",
+      "type": "DATE",
+      "start": 556,
+      "end": 566
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 570,
+      "end": 586
+    },
+    {
+      "value": "555-870-7270",
+      "type": "TELEPHONE",
+      "start": 612,
+      "end": 624
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 731,
+      "end": 747
+    },
+    {
+      "value": "31/10/2024",
+      "type": "DATE",
+      "start": 751,
+      "end": 761
+    },
+    {
+      "value": "Dr Mary Williams",
+      "type": "NAME",
+      "start": 896,
+      "end": 912
+    }
+  ]
+}

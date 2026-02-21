@@ -1,0 +1,132 @@
+{
+  "id": "sample_17",
+  "text": "# Clinical Report - General Medicine\n\n**Report date:** 11/06/2024\n\n## Patient Demographics\n\n- **Name:** Mary Smith\n- **Date of birth:** 19/03/1984\n- **MRN:** MRN-07625936\n- **Address:** 80 Oak Lane, Manchester, 21 869\n- **Phone:** 555-053-4761\n- **Fax:** 555-867-5698\n- **Email:** mary.smith@test.org\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Robert Miller\n- **Admission date:** 25/06/2024\n- **Discharge date:** 21/01/2025\n\n## History and Chief Complaint\n\nPatient Mary Smith was admitted on 25/06/2024 to General Hospital. Contact number on file: 555-053-4761. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 11/06/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Robert Miller.\n",
+  "annotations": [
+    {
+      "value": "11/06/2024",
+      "type": "DATE",
+      "start": 55,
+      "end": 65
+    },
+    {
+      "value": "Mary Smith",
+      "type": "NAME",
+      "start": 104,
+      "end": 114
+    },
+    {
+      "value": "19/03/1984",
+      "type": "DATE",
+      "start": 136,
+      "end": 146
+    },
+    {
+      "value": "MRN-07625936",
+      "type": "MRN",
+      "start": 158,
+      "end": 170
+    },
+    {
+      "value": "80 Oak Lane",
+      "type": "GEOGRAPHIC",
+      "start": 186,
+      "end": 197
+    },
+    {
+      "value": "Manchester",
+      "type": "GEOGRAPHIC",
+      "start": 199,
+      "end": 209
+    },
+    {
+      "value": "21 869",
+      "type": "GEOGRAPHIC",
+      "start": 211,
+      "end": 217
+    },
+    {
+      "value": "555-053-4761",
+      "type": "TELEPHONE",
+      "start": 231,
+      "end": 243
+    },
+    {
+      "value": "555-867-5698",
+      "type": "FAX",
+      "start": 255,
+      "end": 267
+    },
+    {
+      "value": "mary.smith@test.org",
+      "type": "EMAIL",
+      "start": 281,
+      "end": 300
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 343,
+      "end": 359
+    },
+    {
+      "value": "Dr Robert Miller",
+      "type": "NAME",
+      "start": 387,
+      "end": 403
+    },
+    {
+      "value": "25/06/2024",
+      "type": "DATE",
+      "start": 426,
+      "end": 436
+    },
+    {
+      "value": "21/01/2025",
+      "type": "DATE",
+      "start": 459,
+      "end": 469
+    },
+    {
+      "value": "Mary Smith",
+      "type": "NAME",
+      "start": 511,
+      "end": 521
+    },
+    {
+      "value": "25/06/2024",
+      "type": "DATE",
+      "start": 538,
+      "end": 548
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 552,
+      "end": 568
+    },
+    {
+      "value": "555-053-4761",
+      "type": "TELEPHONE",
+      "start": 594,
+      "end": 606
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 713,
+      "end": 729
+    },
+    {
+      "value": "11/06/2024",
+      "type": "DATE",
+      "start": 733,
+      "end": 743
+    },
+    {
+      "value": "Dr Robert Miller",
+      "type": "NAME",
+      "start": 878,
+      "end": 894
+    }
+  ]
+}
