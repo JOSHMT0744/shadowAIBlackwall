@@ -1,6 +1,11 @@
 import json
-import os
+import sys
 from pathlib import Path
+
+# Allow running as script: python scripts/evaluate.py (backend root on path)
+_backend_root = Path(__file__).resolve().parent.parent
+if str(_backend_root) not in sys.path:
+    sys.path.insert(0, str(_backend_root))
 
 from src.graph.flow import create_arl_workflow
 from src.prompts.store import get_prompt

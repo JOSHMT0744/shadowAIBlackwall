@@ -112,9 +112,10 @@ def _ensure_dspy_configured() -> None:
         return
     api_key = os.environ.get("GOOGLE_API_KEY", "")
     lm = dspy.LM(
-        model="google/gemini-2.0-flash",
+        model="gemini/gemini-2.5-pro",
         api_key=api_key,
         temperature=0.1,
+        max_tokens=256,
     )
     dspy.configure(lm=lm)
     _lm_configured = True

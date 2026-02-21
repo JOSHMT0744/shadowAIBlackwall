@@ -21,15 +21,15 @@ def _build_mem0_config() -> dict:
     api_key = os.environ.get("GOOGLE_API_KEY", "")
     return {
         "llm": {
-            "provider": "google",
+            "provider": "gemini",
             "config": {
-                "model": "gemini-2.0-flash",
+                "model": "gemini-2.5-pro",
                 "api_key": api_key,
                 "temperature": 0.1,
             },
         },
         "embedder": {
-            "provider": "google",
+            "provider": "gemini",
             "config": {
                 "model": "models/text-embedding-004",
                 "api_key": api_key,
@@ -102,4 +102,3 @@ def get_memory_store(config: dict | None = None) -> AgentMemory:
     if _memory_instance is None:
         _memory_instance = AgentMemory(config)
     return _memory_instance
-    
