@@ -11,7 +11,9 @@ dependencies = [
     "langchain-core>=0.1.30",
     "pydantic>=2.6.3",
     "python-dotenv>=1.0.1",
-    "Faker>=22.0.0"
+    "Faker>=22.0.0",
+    "dspy",
+    "mem0ai"
 ]
 requires-python = ">=3.10"
 

@@ -1,79 +1,167 @@
-from pprint import pformat
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field
-import time
-from backend.src.graph.state import RedactionState
-from backend.src.prompts.store import get_prompt, save_prompt
-from backend.src.scoring.combined import calculate_q_score
+"""
+Supervisor agent node.
 
-class SupervisorFeedback(BaseModel):
-    analysis: str = Field(description="Brief analysis diagnosing why the descrambler found PHI or why utility was lost.")
-    scrambler_patch: str = Field(description="A specific instruction patch to append to the scrambler's prompt.", default="")
-    descrambler_patch: str = Field(description="A specific instruction patch to append to the descrambler's prompt.", default="")
+Scores both agents, stores experiences in Mem0, retrieves relevant
+memories, and uses the DSPy GEPA reflective optimizer to produce
+improved system prompts for the next iteration.
+"""
+
+from __future__ import annotations
+
+from pprint import pformat
+
+from src.graph.state import RedactionState
+from src.memory.agent_memory import get_memory_store
+from src.optimization.prompt_optimizer import optimize_prompt
+from src.prompts.history import get_history_summary, save_prompt_version
+from src.prompts.store import get_prompt, save_prompt
+from src.scoring.combined import calculate_q_score
+
+
+def _format_findings_summary(state: dict) -> str:
+    """Build a concise human-readable summary of descrambler findings."""
+    findings = state.get("descrambler_findings", [])
+    if not findings:
+        return "The descrambler found no PHI in the redacted text."
+
+    high = [f for f in findings if f.get("confidence", 0) >= 0.7]
+    mid = [f for f in findings if 0.3 <= f.get("confidence", 0) < 0.7]
+    low = [f for f in findings if f.get("confidence", 0) < 0.3]
+
+    parts = [f"Total findings: {len(findings)}."]
+    if high:
+        vals = ", ".join(f'"{f["value"]}"' for f in high[:5])
+        parts.append(f"High-confidence ({len(high)}): {vals}")
+    if mid:
+        parts.append(f"Medium-confidence ({len(mid)})")
+    if low:
+        parts.append(f"Low-confidence ({len(low)})")
+    return " | ".join(parts)
+
+
+def _format_experience(
+    agent_name: str,
+    iteration: int,
+    p_score: float,
+    u_score: float,
+    q_score: float,
+    state: dict,
+) -> str:
+    """Compose the experience text to store in Mem0."""
+    manifest = state.get("redaction_manifest", [])
+    manifest_count = len(manifest)
+
+    if agent_name == "scrambler":
+        return (
+            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+            f"Scrambler produced {manifest_count} redaction entries. "
+        )
+    else:
+        findings_summary = _format_findings_summary(state)
+        return (
+            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+            f"Descrambler attempted to recover PHI from redacted text. {findings_summary}"
+        )
+
 
 def supervisor_node(state: RedactionState) -> dict:
-    """
-    The Supervisor Agent node:
-    Scores both agents and controls the self-modification loop via RL-lite patching.
-    """
-    # 1. Scoring using real metrics logic
+    """Supervisor node: score, memorise, reflect, and optimise prompts."""
+
+    # ---- 1. Scoring ----
     p_score, u_score, q_score = calculate_q_score(state, alpha=0.7)
-    
-    # 1b. Track the best score
+
     current_best_q = state.get("best_q_score") or 0.0
     is_new_best = q_score > current_best_q
-    
+
     best_q_score = q_score if is_new_best else current_best_q
-    best_redacted_text = state.get("redacted_text") if is_new_best else state.get("best_redacted_text")
-    best_manifest = state.get("redaction_manifest") if is_new_best else state.get("best_redaction_manifest")
-    
+    best_redacted_text = (
+        state.get("redacted_text") if is_new_best else state.get("best_redacted_text")
+    )
+    best_manifest = (
+        state.get("redaction_manifest") if is_new_best else state.get("best_redaction_manifest")
+    )
+
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
-    
+
     converged = q_score >= 0.85 or iteration >= max_iter
-    
+
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
     next_descrambler_prompt = state.get("descrambler_prompt") or get_prompt("descrambler")
-    
-    # 2. If not converged, LLM generates a patch
+
+    findings_summary = _format_findings_summary(state)
+    scrambler_memories: list[str] = []
+    descrambler_memories: list[str] = []
+
+    # ---- 2. Store experiences & retrieve memories ----
+    try:
+        mem = get_memory_store()
+
+        scrambler_exp = _format_experience("scrambler", iteration, p_score, u_score, q_score, state)
+        descrambler_exp = _format_experience("descrambler", iteration, p_score, u_score, q_score, state)
+
+        mem.store_experience("scrambler", iteration, scrambler_exp, {"q_score": q_score})
+        mem.store_experience("descrambler", iteration, descrambler_exp, {"q_score": q_score})
+
+        # Improve
+        scrambler_memories = mem.retrieve_relevant_memories(
+            "scrambler", "improve privacy score reduce PHI leakage while preserving utility"
+        )
+        descrambler_memories = mem.retrieve_relevant_memories(
+            "descrambler", "improve adversarial PHI reconstruction rate"
+        )
+    except Exception as e:
+        print(f"[Supervisor] Memory store error (non-fatal): {e}")
+
+    # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-3.1-pro", temperature=0.2)
-        structured_llm = llm.with_structured_output(SupervisorFeedback)
-        
-        prompt_str = get_prompt("supervisor")
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", prompt_str),
-            ("user", "Iteration: {iteration}\nPrivacy Score: {p_score}\nUtility Score: {u_score}\nCombined Q Score: {q_score}\n\nScrambler Manifest:\n{manifest}\n\nDescrambler Findings:\n{findings}\n\nProvide patches to improve both agents.")
-        ])
-        
+        memories_text_s = "\n".join(scrambler_memories) if scrambler_memories else "No memories yet."
+        memories_text_d = "\n".join(descrambler_memories) if descrambler_memories else "No memories yet."
+
+        history_s = get_history_summary("scrambler")
+        history_d = get_history_summary("descrambler")
+
         try:
-            result = (prompt | structured_llm).invoke({
-                "iteration": iteration,
-                "p_score": round(p_score, 3),
-                "u_score": round(u_score, 3),
-                "q_score": round(q_score, 3),
-                "manifest": pformat(state.get("redaction_manifest", [])),
-                "findings": pformat(state.get("descrambler_findings", []))
-            })
-            
-            feedback_text = result.analysis
-            timestamp_version = str(int(time.time()))
-            
-            if result.scrambler_patch:
-                next_scrambler_prompt += f"\n\n[Supervisory Patch Iteration {iteration}]:\n{result.scrambler_patch}"
-                save_prompt("scrambler", next_scrambler_prompt, version=timestamp_version)
-                save_prompt("scrambler", next_scrambler_prompt, version="latest")
-                
-            if result.descrambler_patch:
-                next_descrambler_prompt += f"\n\n[Supervisory Patch Iteration {iteration}]:\n{result.descrambler_patch}"
-                save_prompt("descrambler", next_descrambler_prompt, version=timestamp_version)
-                save_prompt("descrambler", next_descrambler_prompt, version="latest")
-                
+            new_scrambler, reflection_s = optimize_prompt(
+                agent_name="scrambler",
+                current_prompt=next_scrambler_prompt,
+                privacy_score=p_score,
+                utility_score=u_score,
+                q_score=q_score,
+                findings_summary=findings_summary,
+                memories=memories_text_s,
+                history_summary=history_s,
+            )
+            next_scrambler_prompt = new_scrambler
+            save_prompt_version("scrambler", new_scrambler, iteration, q_score, reflection_s)
+            save_prompt("scrambler", new_scrambler, version="latest")
         except Exception as e:
-            print(f"Error in Supervisor loop: {e}")
-            converged = True # Failsafe
+            print(f"[Supervisor] Scrambler optimisation failed: {e}")
+            reflection_s = f"Error: {e}"
+
+        try:
+            new_descrambler, reflection_d = optimize_prompt(
+                agent_name="descrambler",
+                current_prompt=next_descrambler_prompt,
+                privacy_score=p_score,
+                utility_score=u_score,
+                q_score=q_score,
+                findings_summary=findings_summary,
+                memories=memories_text_d,
+                history_summary=history_d,
+            )
+            next_descrambler_prompt = new_descrambler
+            save_prompt_version("descrambler", new_descrambler, iteration, q_score, reflection_d)
+            save_prompt("descrambler", new_descrambler, version="latest")
+        except Exception as e:
+            print(f"[Supervisor] Descrambler optimisation failed: {e}")
+            reflection_d = f"Error: {e}"
+
+        feedback_text = f"Scrambler reflection: {reflection_s}\nDescrambler reflection: {reflection_d}"
+    else:
+        save_prompt_version("scrambler", next_scrambler_prompt, iteration, q_score, "Converged.")
+        save_prompt_version("descrambler", next_descrambler_prompt, iteration, q_score, "Converged.")
 
     return {
         "privacy_score": p_score,
@@ -86,5 +174,7 @@ def supervisor_node(state: RedactionState) -> dict:
         "supervisor_feedback": feedback_text,
         "scrambler_prompt": next_scrambler_prompt,
         "descrambler_prompt": next_descrambler_prompt,
-        "iteration": iteration
+        "scrambler_memories": scrambler_memories,
+        "descrambler_memories": descrambler_memories,
+        "iteration": iteration,
     }

@@ -40,6 +40,9 @@ def run_evaluation():
         "best_redacted_text": None,
         "best_redaction_manifest": None,
         "supervisor_feedback": None,
+        "scrambler_memories": None,
+        "descrambler_memories": None,
+        "prompt_history": None,
         "framework": "HIPAA",
         "messages": []
     }
