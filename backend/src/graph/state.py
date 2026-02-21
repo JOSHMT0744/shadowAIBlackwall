@@ -46,5 +46,9 @@ class RedactionState(TypedDict):
     descrambler_prompt: str
     supervisor_feedback: Optional[str]
     converged: bool
-    
+
+    scrambler_memories: Optional[list[str]]
+    descrambler_memories: Optional[list[str]]
+    prompt_history: Optional[list[dict]]
+
     messages: Annotated[Sequence[BaseMessage], operator.add]

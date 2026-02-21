@@ -1,9 +1,9 @@
 from langgraph.graph import StateGraph, END
 from .state import RedactionState
 
-from backend.src.agents.scrambler import scrambler_node
-from backend.src.agents.descrambler import descrambler_node
-from backend.src.agents.supervisor import supervisor_node
+from src.agents.scrambler import scrambler_node
+from src.agents.descrambler import descrambler_node
+from src.agents.supervisor import supervisor_node
 
 def create_arl_workflow() -> StateGraph:
     """

@@ -1,12 +1,15 @@
 """Scrambler agent implementation for document obfuscation."""
 import os
 from typing import List
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
-from backend.src.graph.state import RedactionState
-from backend.src.prompts.store import get_prompt
-from backend.src.config import ALL_SENSITIVE_CATEGORIES
+
+from src.graph.state import RedactionState
+from src.prompts.store import get_prompt
+from src.config import ALL_SENSITIVE_CATEGORIES
+
 
 class RedactionEntryPydantic(BaseModel):
     """Pydantic model for a single redaction entry."""
@@ -19,6 +22,7 @@ class RedactionEntryPydantic(BaseModel):
     )
     reasoning: str = Field(description="Why this substitution was chosen.")
 
+
 class RedactionResult(BaseModel):
     """Output model for scrambler redaction results."""
     redacted_text: str = Field(
@@ -27,6 +31,7 @@ class RedactionResult(BaseModel):
     manifest: List[RedactionEntryPydantic] = Field(
         description="List of all redactions made to the text."
     )
+
 
 def scrambler_node(state: RedactionState) -> dict:
     """Scrambler agent node for document obfuscation."""
@@ -51,7 +56,7 @@ def scrambler_node(state: RedactionState) -> dict:
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", prompt_str),
-        ("user", "Please redact the following document:\n\n{original_document}")
+        ("user", "Please redact the following document:\n\n{original_document}"),
     ])
 
     chain = prompt | structured_llm
@@ -72,5 +77,5 @@ def scrambler_node(state: RedactionState) -> dict:
 
     return {
         "redacted_text": redacted_text,
-        "redaction_manifest": manifest
+        "redaction_manifest": manifest,
     }
