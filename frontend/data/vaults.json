@@ -218,7 +218,7 @@
           "name": "DERMATOLOGY BIOPSY REPORT",
           "category": "Dermatology",
           "code": 913,
-          "status": "new"
+          "status": "unsecured"
         }
       ],
       "pendingUploads": [
@@ -280,6 +280,49 @@
           "name": "EMERGENCY PROCEDURE LOG",
           "category": "Emergency",
           "code": 438,
+          "status": "unsecured"
+        }
+      ],
+      "pendingUploads": []
+    },
+    "vexpharma-solutions": {
+      "name": "VexPharma Solutions",
+      "code": 62,
+      "items": [
+        {
+          "name": "LABORATORY ASSESSMENT FORM",
+          "category": "Hepatology",
+          "code": 564,
+          "status": "unsecured"
+        },
+        {
+          "name": "MEDICAL ASSESSMENT FORM",
+          "category": "Neurology",
+          "code": 792,
+          "status": "unsecured"
+        },
+        {
+          "name": "PATHOLOGY BIOPSY RESULTS",
+          "category": "Consent",
+          "code": 878,
+          "status": "unsecured"
+        },
+        {
+          "name": "EMERGENCY EVALUATION REPORT",
+          "category": "Consent",
+          "code": 725,
+          "status": "unsecured"
+        },
+        {
+          "name": "RADIOLOGY IMAGING REQUEST",
+          "category": "Forensic",
+          "code": 355,
+          "status": "unsecured"
+        },
+        {
+          "name": "PATIENT TREATMENT PLAN",
+          "category": "Pharmacy",
+          "code": 444,
           "status": "unsecured"
         }
       ],
