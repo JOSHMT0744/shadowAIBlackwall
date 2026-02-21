@@ -6,7 +6,7 @@ An agentic AI security obfuscator designed to redact sensitive information from 
 
 shadowAIBlackwall uses an adversarial multi-agent system built on **LangGraph** to automate redaction and verification. Three agents work in a loop:
 
-- **Scrambler (Redactor):** Obfuscates PHI with realistic surrogates while preserving meaning.
+- **Scrambler (Redactor):** Replaces PHI with short, context-aware **abstract references** (e.g. "the patient", "the facility") while preserving meaning and sentence flow. The scrambler has a fixed **immutable goal** (defined in code as `SCRAMBLER_IMMUTABLE_GOAL`) that is never overwritten by the supervisor; only the execution instructions evolve across iterations.
 - **Descrambler (Evaluator):** Acts as an adversary and tries to reconstruct redacted PHI from the obfuscated text.
 - **Supervisor:** Scores both agents (privacy + utility), stores experience in **Mem0**, and uses **DSPy GEPA** to evolve their system prompts for the next round.
 
@@ -27,7 +27,7 @@ The loop runs until the combined quality score **Q** is high enough or the maxim
    - Stores this iteration’s experience in Mem0 for both agents.
    - Retrieves relevant past memories for scrambler and descrambler.
    - If not converged: runs the GEPA reflective optimizer to produce new full system prompts, saves them to prompt history, and passes them (and the retrieved memories) into state for the next iteration.
-   - Sets `converged` to true if **Q ≥ 0.85** or **iteration ≥ max_iterations**.
+   - Sets `converged` to true if **Q ≥ 0.92** or **iteration ≥ max_iterations**.
 6. **Conditional edge:** If `converged`, the graph ends; otherwise the next node is **Scrambler** again (same state, updated prompts and memories).
 7. **Output:** The API returns the best redacted text (by Q), manifest, findings, scores, iteration count, and converged flag.
 
@@ -125,7 +125,7 @@ When `ground_truth_phi` is missing, privacy defaults to 1.0; utility falls back 
   - When the descrambler correctly infers ground-truth PHI, **P2** drops (reconstruction rate goes up), so **P** and thus **Q** drop. When the descrambler finds little or nothing that matches ground truth, P2 and P are high—the scrambler’s obfuscation is effective.
 
 - **Q** is the single number the loop optimizes: **Q = 0.7×P + 0.3×U**.  
-  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.85** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
+  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.92** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
 
 ---
 
@@ -184,7 +184,7 @@ python scripts/evaluate.py
 
 This loads `backend/src/data/synthetic/sample_01.json`, runs the LangGraph workflow with **streaming**, and prints per-node updates (scrambler manifest count, descrambler findings count, supervisor P/U/Q and feedback). It uses `ground_truth_phi` from the JSON for privacy scoring.
 
-To use another sample, change the path in `scripts/evaluate.py` (e.g. `sample_02.json`).
+To use another sample, change the path in `scripts/evaluate.py` (e.g. `sample_02.json`). To **profile runtime bottlenecks**, run with `--profile` (per-node and supervisor sub-step timings) or `--profile-cprofile` (adds cProfile and prints top 40 by cumulative time).
 
 ### Option 3: Generate synthetic data first
 

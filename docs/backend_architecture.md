@@ -26,7 +26,7 @@ The core state object passed between nodes in the graph includes:
 - `scrambler_prompt`: (str) Current scrambler instructions.
 - `descrambler_prompt`: (str) Current descrambler instructions.
 - `supervisor_feedback`: (str) Feedback patch for self-adaptation.
-- `converged`: (bool) If Q >= 0.85 or max iterations reached.
+- `converged`: (bool) If Q >= 0.92 or max iterations reached.
 
 ### 2. The Nodes (Agents)
 
@@ -48,7 +48,7 @@ The core state object passed between nodes in the graph includes:
 - **Execution**:
   - Calculates `privacy_score` based on ground truth / NER vs Descrambler success.
   - Calculates `utility_score` based on embedding similarity and over-redaction penalty.
-  - Combines into `combined_score` (Target: >= 0.85).
+  - Combines into `combined_score` (Target: >= 0.92).
   - Prompts agents for "Self-Reflection" (RL-lite) via prompt patches if not converged.
   - Sets `converged` flag.
 

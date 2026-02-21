@@ -132,7 +132,7 @@ def _ensure_dspy_configured() -> None:
         model="gemini/gemini-2.5-pro",
         api_key=api_key,
         temperature=0.1,
-        max_tokens=3096,
+        max_tokens=2048,
     )
     dspy.configure(lm=lm)
     _lm_configured = True
