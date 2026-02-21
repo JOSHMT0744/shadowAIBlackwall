@@ -48,57 +48,96 @@ const CONTENT: Block[] = [
   },
 ];
 
-// ── Scramble logic ────────────────────────────────────────────────────────────
+// ── Abstraction mapping (disabled for now) ───────────────────────────────────
 
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const SCRAMBLE_INTERVAL = 50;
+// ── Scramble engine ──────────────────────────────────────────────────────────
 
-function scrambleText(text: string): string {
-  return text
-    .split("")
-    .map((ch) =>
-      ch === " " ? " " : CHARS[Math.floor(Math.random() * CHARS.length)]
-    )
-    .join("");
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const TICK_MS = 40;
+const SCRAMBLE_LEAD_TICKS = 15;
+const BLACKOUT_EVERY = 2;
+
+function randomChar(): string {
+  return CHARS[Math.floor(Math.random() * CHARS.length)];
 }
 
-function ScrambleSpan({ word }: { word: string }) {
-  const [display, setDisplay] = useState(() => scrambleText(word));
-  const [hovered, setHovered] = useState(false);
-  const frameRef = useRef<ReturnType<typeof setInterval> | null>(null);
+function scrambleArr(len: number, source: string): string[] {
+  const arr: string[] = [];
+  for (let i = 0; i < len; i++) {
+    arr.push(source[i] === " " ? " " : randomChar());
+  }
+  return arr;
+}
+
+function ScrambleSpan({ original }: { original: string }) {
+  const [chars, setChars] = useState<string[]>(() => scrambleArr(original.length, original));
+  const [mask, setMask] = useState<boolean[]>(() =>
+    Array(original.length).fill(false)
+  );
 
   useEffect(() => {
-    if (hovered) {
-      if (frameRef.current) clearInterval(frameRef.current);
-      frameRef.current = null;
-      setDisplay(word);
-    } else {
-      frameRef.current = setInterval(() => {
-        setDisplay(scrambleText(word));
-      }, SCRAMBLE_INTERVAL);
-    }
-    return () => {
-      if (frameRef.current) clearInterval(frameRef.current);
-    };
-  }, [hovered, word]);
+    const len = original.length;
+    let tick = 0;
+    let blackedCount = 0;
+    let done = false;
+
+    setChars(scrambleArr(len, original));
+    setMask(Array(len).fill(false));
+
+    const interval = setInterval(() => {
+      if (done) return;
+      tick++;
+
+      setChars(scrambleArr(len, original));
+
+      if (tick > SCRAMBLE_LEAD_TICKS && tick % BLACKOUT_EVERY === 0 && blackedCount < len) {
+        const idx = blackedCount++;
+        setMask((prev) => {
+          const n = [...prev];
+          n[idx] = true;
+          return n;
+        });
+      }
+
+      if (blackedCount >= len) {
+        done = true;
+        clearInterval(interval);
+      }
+    }, TICK_MS);
+
+    return () => clearInterval(interval);
+  }, [original]);
 
   return (
-    <span
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="cursor-pointer select-none font-mono"
-    >
-      {display}
+    <span className="font-mono select-none inline-flex">
+      {chars.map((ch, i) => (
+        <span
+          key={i}
+          style={{
+            backgroundColor: mask[i] ? "rgb(23,23,23)" : "transparent",
+            color: mask[i] ? "rgb(23,23,23)" : "inherit",
+            transition: "background-color 80ms ease, color 80ms ease",
+          }}
+        >
+          {ch === " " ? "\u00A0" : ch}
+        </span>
+      ))}
     </span>
   );
 }
 
 // ── Text parsers ──────────────────────────────────────────────────────────────
 
-function parseBoldSegment(text: string, keyPrefix: string): React.ReactNode[] {
+function parseBoldSegment(
+  text: string,
+  keyPrefix: string
+): React.ReactNode[] {
   return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
-      <strong key={`${keyPrefix}-b${i}`} className="font-semibold text-neutral-900">
+      <strong
+        key={`${keyPrefix}-b${i}`}
+        className="font-semibold text-neutral-900"
+      >
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -107,18 +146,47 @@ function parseBoldSegment(text: string, keyPrefix: string): React.ReactNode[] {
   );
 }
 
-function parseText(text: string, keyPrefix: string): React.ReactNode[] {
-  const segments = text.split(/({{.*?}})/g);
+function mergeAdjacentScrambles(segments: string[]): string[] {
+  const merged: string[] = [];
+  let i = 0;
+  while (i < segments.length) {
+    if (segments[i].startsWith("{{") && segments[i].endsWith("}}")) {
+      let combined = segments[i].slice(2, -2);
+      while (
+        i + 2 < segments.length &&
+        /^\s+$/.test(segments[i + 1]) &&
+        segments[i + 2].startsWith("{{") &&
+        segments[i + 2].endsWith("}}")
+      ) {
+        combined += segments[i + 1] + segments[i + 2].slice(2, -2);
+        i += 2;
+      }
+      merged.push(`{{${combined}}}`);
+    } else {
+      merged.push(segments[i]);
+    }
+    i++;
+  }
+  return merged;
+}
+
+function parseText(
+  text: string,
+  keyPrefix: string,
+  resetKey: number
+): React.ReactNode[] {
+  const rawSegments = text.split(/({{.*?}})/g);
+  const segments = mergeAdjacentScrambles(rawSegments);
+
   return segments.flatMap((seg, i) => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
-      const words = seg.slice(2, -2).split(" ");
-      return words.flatMap((word, j) => {
-        const nodes: React.ReactNode[] = [
-          <ScrambleSpan key={`${keyPrefix}-s${i}-${j}`} word={word} />,
-        ];
-        if (j < words.length - 1) nodes.push(" ");
-        return nodes;
-      });
+      const phrase = seg.slice(2, -2);
+      return [
+        <ScrambleSpan
+          key={`${keyPrefix}-s${i}-${resetKey}`}
+          original={phrase}
+        />,
+      ];
     }
     return parseBoldSegment(seg, `${keyPrefix}-${i}`);
   });
@@ -126,38 +194,53 @@ function parseText(text: string, keyPrefix: string): React.ReactNode[] {
 
 // ── Block renderer ────────────────────────────────────────────────────────────
 
-function renderBlock(block: Block, i: number) {
+function renderBlock(block: Block, i: number, resetKey: number) {
   switch (block.type) {
     case "title":
       return (
-        <h1 key={i} className="text-[2.25rem] leading-tight font-bold text-neutral-900 mb-6">
-          {parseText(block.text, `t${i}`)}
+        <h1
+          key={i}
+          className="text-[2.25rem] leading-tight font-bold text-neutral-900 mb-6"
+        >
+          {parseText(block.text, `t${i}`, resetKey)}
         </h1>
       );
     case "h2":
       return (
-        <h2 key={i} className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">
-          {parseText(block.text, `h2${i}`)}
+        <h2
+          key={i}
+          className="text-2xl font-semibold text-neutral-900 mt-10 mb-3"
+        >
+          {parseText(block.text, `h2${i}`, resetKey)}
         </h2>
       );
     case "h3":
       return (
-        <h3 key={i} className="text-lg font-semibold text-neutral-900 mt-7 mb-2">
-          {parseText(block.text, `h3${i}`)}
+        <h3
+          key={i}
+          className="text-lg font-semibold text-neutral-900 mt-7 mb-2"
+        >
+          {parseText(block.text, `h3${i}`, resetKey)}
         </h3>
       );
     case "p":
       return (
-        <p key={i} className="text-[0.95rem] leading-relaxed text-neutral-700 mb-4">
-          {parseText(block.text, `p${i}`)}
+        <p
+          key={i}
+          className="text-[0.95rem] leading-relaxed text-neutral-700 mb-4"
+        >
+          {parseText(block.text, `p${i}`, resetKey)}
         </p>
       );
     case "list":
       return (
         <ul key={i} className="list-disc pl-6 mb-4 space-y-2">
           {block.items.map((item, j) => (
-            <li key={j} className="text-[0.95rem] leading-relaxed text-neutral-700">
-              {parseText(item, `l${i}-${j}`)}
+            <li
+              key={j}
+              className="text-[0.95rem] leading-relaxed text-neutral-700"
+            >
+              {parseText(item, `l${i}-${j}`, resetKey)}
             </li>
           ))}
         </ul>
@@ -168,10 +251,20 @@ function renderBlock(block: Block, i: number) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 const Page = () => {
+  const [resetKey, setResetKey] = useState(0);
+
   return (
-    <div className="w-full h-screen flex p-12 bg-neutral-200 justify-center items-center">
-      <div className="w-xl h-full rounded-lg shadow-2xl overflow-y-auto scrollbar-hide bg-white p-10">
-        {CONTENT.map(renderBlock)}
+    <div className="w-full h-screen flex flex-col p-12 bg-neutral-200 items-center">
+      <div className="mb-4 shrink-0">
+        <button
+          onClick={() => setResetKey((k) => k + 1)}
+          className="px-4 py-2 text-sm font-medium bg-neutral-900 text-neutral-50 rounded hover:bg-neutral-700 transition-colors"
+        >
+          Reset Document
+        </button>
+      </div>
+      <div className="w-xl flex-1 min-h-0 rounded-lg shadow-2xl overflow-y-auto scrollbar-hide bg-white p-10">
+        {CONTENT.map((block, i) => renderBlock(block, i, resetKey))}
       </div>
     </div>
   );
