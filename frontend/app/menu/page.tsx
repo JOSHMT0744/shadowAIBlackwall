@@ -497,6 +497,10 @@ const Page = () => {
               0%, 100% { opacity: 1; }
               50% { opacity: 0.2; }
             }
+            @keyframes helixScroll {
+              0% { transform: translateY(0); }
+              100% { transform: translateY(-50%); }
+            }
           `}</style>
           <div
             className={[
@@ -521,7 +525,10 @@ const Page = () => {
                     </span>
                   </div>
                 )}
-                <div className="w-1/3 cursor-pointer h-full bg-neutral-320 flex flex-col p-2">
+                <div
+                  className="w-1/3 cursor-pointer h-full bg-neutral-320 flex flex-col p-2"
+                  onClick={() => router.push("/core")}
+                >
                   <div className="bg-neutral-50 text-sm py-2 px-4 w-fit flex space-x-2 items-center">
                     <div
                       className="w-2 h-2 bg-neutral-950 rounded-full"
@@ -565,8 +572,55 @@ const Page = () => {
                     />
                     <span>DAEMON EMISSIONS</span>
                   </div>
-                  <div className="flex-1 w-full flex justify-center items-center text-center">
-                    <h2 className="text-7xl font-unique">EMT</h2>
+                  <div className="flex-1 w-full relative overflow-hidden">
+                    <div
+                      style={{ animation: "helixScroll 10s linear infinite" }}
+                      className="flex flex-col items-center"
+                    >
+                      {[...Array(2)].map((_, dup) => {
+                        const bases = ["T", "C", "G", "A", "G", "A", "T", "C", "G", "T", "A", "C"];
+                        const comps: Record<string, string> = { T: "A", A: "T", C: "G", G: "C" };
+                        const steps = 12;
+                        return bases.map((b, i) => {
+                          const t = (i % steps) / steps;
+                          const raw = Math.sin(t * Math.PI);
+                          const spread = Math.pow(raw, 0.6);
+                          const gap = Math.round(spread * 12);
+                          const c = comps[b];
+                          if (gap === 0) {
+                            return (
+                              <div
+                                key={`${dup}-${i}`}
+                                className="flex justify-center font-unique text-xl text-neutral-950"
+                                style={{ lineHeight: "1.8" }}
+                              >
+                                <span>{b}{c}</span>
+                              </div>
+                            );
+                          }
+                          const dots = "·".repeat(gap);
+                          return (
+                            <div
+                              key={`${dup}-${i}`}
+                              className="flex justify-center font-unique text-xl text-neutral-950 whitespace-nowrap"
+                              style={{ lineHeight: "1.8" }}
+                            >
+                              <span>{b}</span>
+                              <span className="text-sm flex items-center mx-1">{dots}</span>
+                              <span>{c}</span>
+                            </div>
+                          );
+                        });
+                      })}
+                    </div>
+                    <div
+                      className="absolute top-0 left-0 right-0 h-20 pointer-events-none z-10"
+                      style={{ background: "linear-gradient(to bottom, #c8c8c8 30%, transparent)" }}
+                    />
+                    <div
+                      className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none z-10"
+                      style={{ background: "linear-gradient(to top, #c8c8c8 30%, transparent)" }}
+                    />
                   </div>
                   <div className="h-18 w-full flex space-x-2">
                     <div className="w-7/8 h-full bg-neutral-200">

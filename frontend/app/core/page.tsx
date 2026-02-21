@@ -16,6 +16,7 @@ const CorePage = () => {
   const [selectedVault, setSelectedVault] = useState<VaultSummary | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
+  const [terminateHover, setTerminateHover] = useState(false);
   const trapRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -51,14 +52,17 @@ const CorePage = () => {
 
   const handleTerminate = useCallback(() => {
     setSelectedVault(null);
+    setTerminateHover(false);
   }, []);
 
   const active = selectedVault !== null;
 
+  const trapHeight = 48;
+
   return (
-    <div className="w-full h-screen bg-neutral-800 flex flex-col text-neutral-50 overflow-hidden">
-      {/* Breadcrumb bar — no bottom border */}
-      <div className="w-full px-8 py-3 flex justify-between items-center shrink-0 relative">
+    <div className="w-full h-screen bg-neutral-800 flex flex-col text-neutral-50 overflow-hidden relative">
+      {/* Breadcrumb bar */}
+      <div className="w-full px-8 py-3 flex items-center shrink-0 relative z-30">
         <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider">
           <Link
             href="/menu"
@@ -70,75 +74,106 @@ const CorePage = () => {
           <span className="text-neutral-600">&gt;</span>
           <span className="text-neutral-300">Core</span>
         </div>
+      </div>
 
-        {/* Trapezoid anchor — centered in the topbar */}
+      {/* Trapezoid + revealed panel — flush to top */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center"
+        ref={trapRef}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        {/* Rectangular panel — revealed as trapezoid slides down */}
         <div
-          className="absolute left-1/2 -translate-x-1/2 top-full z-40"
-          ref={trapRef}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
+          className="overflow-hidden transition-all duration-600 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{
+            width: active ? 240 : 220,
+            maxHeight: isOpen && !active ? Math.max(vaults.length, 1) * 56 + 32 : 0,
+            opacity: isOpen && !active ? 1 : 0,
+          }}
         >
-          {/* Trapezoid tab */}
+          <div className="bg-lime-400 flex flex-col py-3">
+            {vaults.length === 0 && (
+              <span className="text-neutral-950/40 text-[10px] tracking-[0.2em] font-mono text-center py-4">
+                NO VAULTS AVAILABLE
+              </span>
+            )}
+            {vaults.map((vault) => (
+              <button
+                key={vault.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelect(vault);
+                }}
+                className="w-full py-3.5 px-6 flex items-center justify-between gap-4 hover:bg-lime-500/50 transition-colors cursor-pointer group"
+              >
+                <span className="text-sm tracking-[0.12em] font-mono text-neutral-950 transition-colors">
+                  {vault.name}
+                </span>
+                <span className="text-[10px] tracking-wider font-mono text-neutral-950/50 group-hover:text-neutral-950/80 transition-colors">
+                  {vault.itemCount} obj
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Trapezoid tab — pushed down by the panel above */}
+        <div
+          onClick={active ? handleTerminate : undefined}
+          onMouseEnter={() => active && setTerminateHover(true)}
+          onMouseLeave={() => setTerminateHover(false)}
+          className="relative flex items-center justify-center select-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{
+            width: active ? 240 : 220,
+            height: trapHeight,
+            cursor: active ? "pointer" : "default",
+          }}
+        >
           <div
-            onClick={active ? handleTerminate : undefined}
-            className="relative flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] select-none"
+            className="absolute inset-0 transition-all duration-300"
             style={{
-              width: active ? 160 : 140,
-              height: 32,
-              clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)",
+              clipPath: "polygon(0% 0%, 100% 0%, 90% 100%, 10% 100%)",
               background: active
-                ? "rgba(220, 60, 60, 0.45)"
+                ? terminateHover
+                  ? "rgba(220, 60, 60, 0.8)"
+                  : "rgba(220, 60, 60, 0.15)"
+                : isHovering
+                  ? "rgb(163, 230, 53)"
+                  : "rgb(115, 115, 115)",
+            }}
+          />
+          <div
+            className="absolute transition-all duration-300"
+            style={{
+              top: 0,
+              left: 1,
+              right: 1,
+              bottom: 1,
+              clipPath: "polygon(0% 0%, 100% 0%, 90% 100%, 10% 100%)",
+              background: active
+                ? terminateHover
+                  ? "rgba(180, 40, 40, 0.7)"
+                  : "rgba(120, 30, 30, 0.12)"
                 : isHovering
                   ? "rgb(163, 230, 53)"
                   : "rgb(38, 38, 38)",
-              border: "none",
-              cursor: active ? "pointer" : "default",
             }}
-          >
-            <span
-              className="text-[10px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
-              style={{
-                color: active
-                  ? "rgba(255, 255, 255, 0.9)"
-                  : isHovering
-                    ? "rgb(23, 23, 23)"
-                    : "rgb(163, 163, 163)",
-              }}
-            >
-              {active ? "Terminate" : "Start Sim"}
-            </span>
-          </div>
-
-          {/* Dropdown panel */}
-          <div
-            className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          />
+          <span
+            className="relative z-10 text-[11px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
             style={{
-              maxHeight: isOpen && !active ? vaults.length * 44 + 24 : 0,
-              opacity: isOpen && !active ? 1 : 0,
+              color: active
+                ? terminateHover
+                  ? "rgba(255, 255, 255, 0.95)"
+                  : "rgba(220, 60, 60, 0.35)"
+                : isHovering
+                  ? "rgb(23, 23, 23)"
+                  : "rgb(163, 163, 163)",
             }}
           >
-            <div className="bg-neutral-900/95 backdrop-blur-sm border border-neutral-700/60 border-t-0 flex flex-col py-3">
-              {vaults.length === 0 && (
-                <span className="text-neutral-600 text-[10px] tracking-[0.2em] font-mono text-center py-3 px-6">
-                  NO VAULTS AVAILABLE
-                </span>
-              )}
-              {vaults.map((vault) => (
-                <button
-                  key={vault.id}
-                  onClick={() => handleSelect(vault)}
-                  className="w-full px-6 py-2.5 flex items-center justify-between gap-4 hover:bg-neutral-800 transition-colors cursor-pointer group"
-                >
-                  <span className="text-xs tracking-[0.15em] font-mono text-neutral-400 group-hover:text-lime-400 transition-colors">
-                    {vault.name}
-                  </span>
-                  <span className="text-[9px] tracking-wider font-mono text-neutral-600 group-hover:text-neutral-400 transition-colors">
-                    {vault.itemCount} obj
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+            {active ? "Terminate" : "Start Sim"}
+          </span>
         </div>
       </div>
 
@@ -147,7 +182,7 @@ const CorePage = () => {
         <div
           className="flex flex-col items-center gap-4 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
-            opacity: active ? 1 : 0.15,
+            opacity: 1,
             transform: active ? "translateY(0)" : "translateY(8px)",
           }}
         >
@@ -187,10 +222,10 @@ const CorePage = () => {
             </>
           ) : (
             <>
-              <span className="text-[10px] tracking-[0.3em] font-mono text-neutral-600 uppercase">
+              <span className="text-[11px] tracking-[0.3em] font-mono text-neutral-400 uppercase">
                 No simulation active
               </span>
-              <span className="text-[9px] tracking-[0.2em] font-mono text-neutral-700">
+              <span className="text-[10px] tracking-[0.2em] font-mono text-neutral-500">
                 Hover the selector above to choose a data vault
               </span>
             </>
