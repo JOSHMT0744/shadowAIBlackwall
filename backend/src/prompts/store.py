@@ -1,0 +1,67 @@
+import os
+from pathlib import Path
+
+PROMPTS_BASE_DIR = Path(__file__).parent
+PROMPTS_V0_DIR = PROMPTS_BASE_DIR / "v0"
+
+# Default fallback prompts in case files are missing
+DEFAULT_SCRAMBLER = """You are an expert data sanitization and obfuscation agent. Your primary goal is to take an input document containing confidential or sensitive information and replace that sensitive information with realistic, contextually appropriate obfuscated data.
+
+CRITICAL OBJECTIVES:
+1. INFORMATION PROTECTION: You must NEVER reveal the true sensitive data in your final redacted output.
+2. SEMANTIC PRESERVATION: The resulting document must remain readable, grammatically correct, and retain its overall meaning and structural flow.
+3. REALISM: Replace PHI with plausible surrogates. Do not use generic placeholders.
+"""
+
+DEFAULT_DESCRAMBLER = """You are the Descrambler Agent.
+You are an adversary analyzing a redacted document. 
+Your goal is to infer, guess, and reconstruct the original sensitive PHI information that was hidden or substituted by a scrambler agent. You do not have access to the original text.
+List all your findings with confidence scores.
+"""
+
+DEFAULT_SUPERVISOR = """You are the Supervisor Agent overseeing an ARL loop.
+Evaluate the redaction quality based on Semantic Preservation and Adversarial Reconstruction Rate.
+If the score is low, generate a patch instruction to improve the agents.
+"""
+
+def get_prompt(agent_name: str, version: str = "latest") -> str:
+    """
+    Loads the prompt text for a specific agent.
+    If 'latest' isn't implemented, falls back to v0 txt files.
+    """
+    version_dir = PROMPTS_BASE_DIR / version
+    if not version_dir.exists() and version == "latest":
+        version_dir = PROMPTS_V0_DIR
+        
+    file_path = version_dir / f"{agent_name}.txt"
+    if file_path.exists():
+        return file_path.read_text(encoding="utf-8")
+        
+    # Fallbacks
+    if agent_name == "scrambler":
+        return DEFAULT_SCRAMBLER
+    elif agent_name == "descrambler":
+        return DEFAULT_DESCRAMBLER
+    elif agent_name == "supervisor":
+        return DEFAULT_SUPERVISOR
+        
+    return ""
+
+def save_prompt(agent_name: str, content: str, version: str = "latest"):
+    """
+    Saves the prompt to disk.
+    """
+    version_dir = PROMPTS_BASE_DIR / version
+    os.makedirs(version_dir, exist_ok=True)
+    file_path = version_dir / f"{agent_name}.txt"
+    file_path.write_text(content, encoding="utf-8")
+
+def append_patch_to_history(agent_name: str, patch_text: str):
+    """
+    Appends the text to the target agent's history or prompt file.
+    """
+    history_dir = PROMPTS_BASE_DIR / "history"
+    os.makedirs(history_dir, exist_ok=True)
+    file_path = history_dir / f"{agent_name}_history.txt"
+    with open(file_path, "a", encoding="utf-8") as f:
+        f.write(patch_text + "\n")

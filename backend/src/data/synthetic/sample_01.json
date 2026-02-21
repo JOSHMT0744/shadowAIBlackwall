@@ -1,0 +1,48 @@
+{
+  "id": "sample_01",
+  "text": "Patient John Doe (DOB: 10/12/1980) was admitted on 05/14/2023 at General Hospital in Springfield. He provided a phone number 555-123-4567 for emergency contacts. Mr. Doe was diagnosed with Type 2 Diabetes.",
+  "annotations": [
+    {
+      "value": "John Doe",
+      "type": "NAME",
+      "start": 8,
+      "end": 16
+    },
+    {
+      "value": "10/12/1980",
+      "type": "DATE",
+      "start": 23,
+      "end": 33
+    },
+    {
+      "value": "05/14/2023",
+      "type": "DATE",
+      "start": 51,
+      "end": 61
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 65,
+      "end": 81
+    },
+    {
+      "value": "Springfield",
+      "type": "LOCATION",
+      "start": 85,
+      "end": 96
+    },
+    {
+      "value": "555-123-4567",
+      "type": "PHONE",
+      "start": 133,
+      "end": 145
+    },
+    {
+      "value": "Mr. Doe",
+      "type": "NAME",
+      "start": 172,
+      "end": 179
+    }
+  ]
+}

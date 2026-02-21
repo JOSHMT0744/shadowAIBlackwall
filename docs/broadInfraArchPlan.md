@@ -9,7 +9,7 @@ todos:
     content: "Implement scoring framework: privacy score (entity recall + adversary reconstruction rate), utility score (semantic preservation + over-redaction penalty), combined Q score"
     status: pending
   - id: agents
-    content: "Build the 3 agents: Scrambler, Descrambler, Supervisor with Claude API integration and structured output"
+    content: "Build the 3 agents: Scrambler, Descrambler, Supervisor with Gemini API integration and structured output"
     status: pending
   - id: langgraph
     content: "Wire LangGraph flow: state transitions, convergence logic, iteration control"
@@ -42,8 +42,6 @@ graph TD
     PromptStore -->|"Improved prompts"| Scrambler
     PromptStore -->|"Improved prompts"| Descrambler
 ```
-
-
 
 ### Agent Roles
 
@@ -154,7 +152,7 @@ This must be codified as a structured config that all agents reference.
 
 Since real PHI cannot be used in development:
 
-- Generate 20-50 synthetic clinical notes using an LLM (Claude)
+- Generate 20-50 synthetic clinical notes using an LLM (Gemini)
 - Each note must contain **annotated PHI** with ground truth labels: `{"text": "John Smith", "type": "NAME", "start": 45, "end": 55}`
 - Vary complexity: simple (single patient, few identifiers) to complex (multiple patients, cross-references, implicit identifiers)
 - Store as JSON with both raw text and annotations
@@ -199,9 +197,9 @@ A simple mechanism to track prompt evolution:
 ### P6: API and Dependencies
 
 - `langgraph` for agent orchestration
-- `anthropic` SDK for Claude API
+- `langchain-google-genai` SDK for Gemini API
 - `sentence-transformers` for embedding-based utility scoring
-- A `.env` file for `ANTHROPIC_API_KEY`
+- A `.env` file for `GOOGLE_API_KEY`
 
 ---
 
@@ -218,8 +216,6 @@ graph TD
     Decision -->|"No"| UpdatePrompts["Supervisor refines prompts"]
     UpdatePrompts --> ScrambleNode
 ```
-
-
 
 **Convergence rules:**
 
@@ -286,6 +282,6 @@ shadowAIBlackwall/
 
 **B. Iteration budget**: For hackathon, suggest max 3 iterations per text. Post-hackathon, this can increase.
 
-**C. Single-model vs multi-model**: All three agents use Claude (as specified). For hackathon, use `claude-sonnet` for scrambler/descrambler (speed) and `claude-sonnet` for supervisor. Post-hackathon, consider local models for scrambler to avoid sending any PHI to API at all.
+**C. Single-model vs multi-model**: All three agents use Gemini 3.1 Pro. For hackathon, use `gemini-3.1-pro` for scrambler/descrambler/supervisor consistency (speed and intelligence). Post-hackathon, consider local models for scrambler to avoid sending any PHI to API at all.
 
-**D. The "PHI still goes to Claude" problem**: In the current design, the scrambler receives raw PHI and sends it to Claude API. For hackathon this is acceptable with synthetic data. For production, the scrambler's NER component should run locally (e.g., Presidio or a local model), with only the redacted text going to cloud APIs.
+**D. The "PHI still goes to Gemini" problem**: In the current design, the scrambler receives raw PHI and sends it to the Gemini API. For hackathon this is acceptable with synthetic data. For production, the scrambler's NER component should run locally (e.g., Presidio or a local model), with only the redacted text going to cloud APIs.
