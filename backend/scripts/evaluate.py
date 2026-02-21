@@ -2,8 +2,8 @@ import json
 import os
 from pathlib import Path
 
-from backend.src.graph.flow import create_arl_workflow
-from backend.src.prompts.store import get_prompt
+from src.graph.flow import create_arl_workflow
+from src.prompts.store import get_prompt
 
 def load_data():
     data_path = Path(__file__).parent.parent / "src" / "data" / "synthetic" / "sample_01.json"
