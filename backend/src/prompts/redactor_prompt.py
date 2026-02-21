@@ -1,4 +1,9 @@
-from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate
+"""Redactor prompt template and system messages."""
+from langchain_core.prompts import (
+    ChatPromptTemplate,
+    SystemMessagePromptTemplate,
+    HumanMessagePromptTemplate,
+)
 
 REDACTOR_SYSTEM_PROMPT = """You are an expert data sanitization and obfuscation agent. Your primary goal is to take an input document containing confidential or sensitive information and replace that sensitive information with realistic, contextually appropriate obfuscated data.
 
@@ -14,11 +19,12 @@ Always output a JSON structure containing:
 Ensure the original intent of the text is preserved while making it impossible for an adversary to guess the original sensitive values.
 """
 
+
 def get_redactor_prompt_template() -> ChatPromptTemplate:
-    """
-    Returns the ChatPromptTemplate for the Redactor agent.
-    """
+    """Return the ChatPromptTemplate for the Redactor agent."""
     return ChatPromptTemplate.from_messages([
         SystemMessagePromptTemplate.from_template(REDACTOR_SYSTEM_PROMPT),
-        HumanMessagePromptTemplate.from_template("Please redact the following document:\n\n{original_document}")
+        HumanMessagePromptTemplate.from_template(
+            "Please redact the following document:\n\n{original_document}"
+        )
     ])

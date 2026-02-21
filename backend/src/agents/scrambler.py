@@ -1,5 +1,5 @@
-from __future__ import annotations
-
+"""Scrambler agent implementation for document obfuscation."""
+import os
 from typing import List
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -12,40 +12,47 @@ from src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class RedactionEntryPydantic(BaseModel):
+    """Pydantic model for a single redaction entry."""
     original: str = Field(description="The original sensitive text.")
-    redacted: str = Field(description="The obfuscated/surrogate text used as a replacement.")
-    category: str = Field(description="The HIPAA category (e.g. NAME, DATE, SSN).")
+    redacted: str = Field(
+        description="The obfuscated/surrogate text used as a replacement."
+    )
+    category: str = Field(
+        description="The HIPAA category (e.g. NAME, DATE, SSN)."
+    )
     reasoning: str = Field(description="Why this substitution was chosen.")
 
 
 class RedactionResult(BaseModel):
-    redacted_text: str = Field(description="The finalized obfuscated document with realistic fake substitutions.")
-    manifest: List[RedactionEntryPydantic] = Field(description="List of all redactions made to the text.")
+    """Output model for scrambler redaction results."""
+    redacted_text: str = Field(
+        description="The finalized obfuscated document with realistic fake substitutions."
+    )
+    manifest: List[RedactionEntryPydantic] = Field(
+        description="List of all redactions made to the text."
+    )
 
 
 def scrambler_node(state: RedactionState) -> dict:
-    """Scrambler agent node: obfuscate sensitive information while
-    preserving semantic meaning.  Memories from prior iterations are
-    injected as additional context when available."""
+    """Scrambler agent node for document obfuscation."""
+    # Initialize the LLM with 1.5 Pro
+    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0.0)
 
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+    # Bind structured output
     structured_llm = llm.with_structured_output(RedactionResult)
 
-    prompt_str = state.get("scrambler_prompt") or get_prompt("scrambler", version="latest")
+    # Get prompt text
+    prompt_str = state.get("scrambler_prompt")
+    if not prompt_str:
+        prompt_str = get_prompt("scrambler", version="latest")
 
     framework = state.get("framework", "HIPAA")
-    categories = ALL_SENSITIVE_CATEGORIES.get(framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"])
+    categories = ALL_SENSITIVE_CATEGORIES.get(
+        framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"]
+    )
     categories_str = "\n".join(f"- {cat}" for cat in categories)
-    prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
-    memories = state.get("scrambler_memories") or []
-    if memories:
-        memories_block = "\n".join(f"- {m}" for m in memories)
-        prompt_str += (
-            "\n\nLEARNINGS FROM PREVIOUS ITERATIONS:\n"
-            "Use these insights to avoid repeating past mistakes.\n"
-            f"{memories_block}"
-        )
+    prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", prompt_str),
@@ -54,9 +61,11 @@ def scrambler_node(state: RedactionState) -> dict:
 
     chain = prompt | structured_llm
 
+    # Execute chain
     doc = state.get("original_text", "")
+
     redacted_text = doc
-    manifest: list[dict] = []
+    manifest = []
 
     try:
         if doc:

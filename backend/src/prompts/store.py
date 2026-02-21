@@ -1,3 +1,4 @@
+"""Prompt storage and retrieval utilities."""
 import os
 from pathlib import Path
 
@@ -16,7 +17,7 @@ CRITICAL OBJECTIVES:
 """
 
 DEFAULT_DESCRAMBLER = """You are the Descrambler Agent.
-You are an adversary analyzing a redacted document. 
+You are an adversary analyzing a redacted document.
 Your goal is to infer, guess, and reconstruct the original sensitive PHI information that was hidden or substituted by a scrambler agent. You do not have access to the original text.
 List all your findings with confidence scores.
 """
@@ -26,32 +27,9 @@ Evaluate the redaction quality based on Semantic Preservation and Adversarial Re
 If the score is low, generate a patch instruction to improve the agents.
 """
 
-_DEFAULTS = {
-    "scrambler": DEFAULT_SCRAMBLER,
-    "descrambler": DEFAULT_DESCRAMBLER,
-    "supervisor": DEFAULT_SUPERVISOR,
-}
-
 
 def get_prompt(agent_name: str, version: str = "latest") -> str:
-    """Load the prompt for *agent_name*.
-
-    Resolution order:
-      1. Structured JSON history (best or latest depending on *version*).
-      2. Versioned .txt file on disk (``latest/`` or ``v0/``).
-      3. Hard-coded default constant.
-    """
-    # 1 -- structured history
-    if version == "best":
-        hist_prompt = get_best_prompt(agent_name)
-        if hist_prompt:
-            return hist_prompt
-
-    hist_prompt = get_latest_prompt(agent_name)
-    if hist_prompt:
-        return hist_prompt
-
-    # 2 -- file-based versions
+    """Load prompt text for a specific agent."""
     version_dir = PROMPTS_BASE_DIR / version
     if not version_dir.exists() and version == "latest":
         version_dir = PROMPTS_V0_DIR
@@ -60,9 +38,15 @@ def get_prompt(agent_name: str, version: str = "latest") -> str:
     if file_path.exists():
         return file_path.read_text(encoding="utf-8")
 
-    # 3 -- hard-coded defaults
-    return _DEFAULTS.get(agent_name, "")
+    # Fallbacks
+    if agent_name == "scrambler":
+        return DEFAULT_SCRAMBLER
+    if agent_name == "descrambler":
+        return DEFAULT_DESCRAMBLER
+    if agent_name == "supervisor":
+        return DEFAULT_SUPERVISOR
 
+    return ""
 
 def save_prompt(agent_name: str, content: str, version: str = "latest"):
     """Save *content* as the prompt file for *agent_name* at *version*."""
