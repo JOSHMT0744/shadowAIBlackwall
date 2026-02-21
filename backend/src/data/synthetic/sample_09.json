@@ -1,0 +1,132 @@
+{
+  "id": "sample_09",
+  "text": "# Clinical Report - Cardiology\n\n**Report date:** 03/04/2025\n\n## Patient Demographics\n\n- **Name:** Michael Williams\n- **Date of birth:** 30/07/1971\n- **MRN:** MRN-01017752\n- **Address:** 116 Church Road, Bristol, 71 546\n- **Phone:** 555-788-8657\n- **Email:** michael.williams@demo.net\n- **Health plan / Account:** HP-76792111\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Jennifer Miller\n- **Admission date:** 07/07/2024\n- **Discharge date:** 21/12/2025\n\n## History and Chief Complaint\n\nPatient Michael Williams was admitted on 07/07/2024 to General Hospital. Contact number on file: 555-788-8657. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 03/04/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Jennifer Miller.\n",
+  "annotations": [
+    {
+      "value": "03/04/2025",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Michael Williams",
+      "type": "NAME",
+      "start": 98,
+      "end": 114
+    },
+    {
+      "value": "30/07/1971",
+      "type": "DATE",
+      "start": 136,
+      "end": 146
+    },
+    {
+      "value": "MRN-01017752",
+      "type": "MRN",
+      "start": 158,
+      "end": 170
+    },
+    {
+      "value": "116 Church Road",
+      "type": "GEOGRAPHIC",
+      "start": 186,
+      "end": 201
+    },
+    {
+      "value": "Bristol",
+      "type": "GEOGRAPHIC",
+      "start": 203,
+      "end": 210
+    },
+    {
+      "value": "71 546",
+      "type": "GEOGRAPHIC",
+      "start": 212,
+      "end": 218
+    },
+    {
+      "value": "555-788-8657",
+      "type": "TELEPHONE",
+      "start": 232,
+      "end": 244
+    },
+    {
+      "value": "michael.williams@demo.net",
+      "type": "EMAIL",
+      "start": 258,
+      "end": 283
+    },
+    {
+      "value": "HP-76792111",
+      "type": "ACCOUNT_NUMBER",
+      "start": 313,
+      "end": 324
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 367,
+      "end": 383
+    },
+    {
+      "value": "Dr Jennifer Miller",
+      "type": "NAME",
+      "start": 411,
+      "end": 429
+    },
+    {
+      "value": "07/07/2024",
+      "type": "DATE",
+      "start": 452,
+      "end": 462
+    },
+    {
+      "value": "21/12/2025",
+      "type": "DATE",
+      "start": 485,
+      "end": 495
+    },
+    {
+      "value": "Michael Williams",
+      "type": "NAME",
+      "start": 537,
+      "end": 553
+    },
+    {
+      "value": "07/07/2024",
+      "type": "DATE",
+      "start": 570,
+      "end": 580
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 584,
+      "end": 600
+    },
+    {
+      "value": "555-788-8657",
+      "type": "TELEPHONE",
+      "start": 626,
+      "end": 638
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 745,
+      "end": 761
+    },
+    {
+      "value": "03/04/2025",
+      "type": "DATE",
+      "start": 765,
+      "end": 775
+    },
+    {
+      "value": "Dr Jennifer Miller",
+      "type": "NAME",
+      "start": 910,
+      "end": 928
+    }
+  ]
+}

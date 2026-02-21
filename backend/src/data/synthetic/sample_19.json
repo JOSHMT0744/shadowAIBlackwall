@@ -1,0 +1,132 @@
+{
+  "id": "sample_19",
+  "text": "# Clinical Report - Orthopedic\n\n**Report date:** 03/07/2025\n\n## Patient Demographics\n\n- **Name:** Elizabeth Davis\n- **Date of birth:** 27/04/1993\n- **MRN:** MRN-43820158\n- **Address:** 138 Victoria St, Springfield, 49 650\n- **Phone:** 555-076-7279\n- **Email:** elizabeth.davis@demo.net\n- **Health plan / Account:** HP-31062216\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Elizabeth Jones\n- **Admission date:** 24/02/2024\n- **Discharge date:** 26/06/2025\n\n## History and Chief Complaint\n\nPatient Elizabeth Davis was admitted on 24/02/2024 to General Hospital. Contact number on file: 555-076-7279. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 03/07/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Elizabeth Jones.\n",
+  "annotations": [
+    {
+      "value": "03/07/2025",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Elizabeth Davis",
+      "type": "NAME",
+      "start": 98,
+      "end": 113
+    },
+    {
+      "value": "27/04/1993",
+      "type": "DATE",
+      "start": 135,
+      "end": 145
+    },
+    {
+      "value": "MRN-43820158",
+      "type": "MRN",
+      "start": 157,
+      "end": 169
+    },
+    {
+      "value": "138 Victoria St",
+      "type": "GEOGRAPHIC",
+      "start": 185,
+      "end": 200
+    },
+    {
+      "value": "Springfield",
+      "type": "GEOGRAPHIC",
+      "start": 202,
+      "end": 213
+    },
+    {
+      "value": "49 650",
+      "type": "GEOGRAPHIC",
+      "start": 215,
+      "end": 221
+    },
+    {
+      "value": "555-076-7279",
+      "type": "TELEPHONE",
+      "start": 235,
+      "end": 247
+    },
+    {
+      "value": "elizabeth.davis@demo.net",
+      "type": "EMAIL",
+      "start": 261,
+      "end": 285
+    },
+    {
+      "value": "HP-31062216",
+      "type": "ACCOUNT_NUMBER",
+      "start": 315,
+      "end": 326
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 369,
+      "end": 385
+    },
+    {
+      "value": "Dr Elizabeth Jones",
+      "type": "NAME",
+      "start": 413,
+      "end": 431
+    },
+    {
+      "value": "24/02/2024",
+      "type": "DATE",
+      "start": 454,
+      "end": 464
+    },
+    {
+      "value": "26/06/2025",
+      "type": "DATE",
+      "start": 487,
+      "end": 497
+    },
+    {
+      "value": "Elizabeth Davis",
+      "type": "NAME",
+      "start": 539,
+      "end": 554
+    },
+    {
+      "value": "24/02/2024",
+      "type": "DATE",
+      "start": 571,
+      "end": 581
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 585,
+      "end": 601
+    },
+    {
+      "value": "555-076-7279",
+      "type": "TELEPHONE",
+      "start": 627,
+      "end": 639
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 746,
+      "end": 762
+    },
+    {
+      "value": "03/07/2025",
+      "type": "DATE",
+      "start": 766,
+      "end": 776
+    },
+    {
+      "value": "Dr Elizabeth Jones",
+      "type": "NAME",
+      "start": 911,
+      "end": 929
+    }
+  ]
+}

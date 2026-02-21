@@ -1,0 +1,144 @@
+{
+  "id": "sample_20",
+  "text": "# Clinical Report - Cardiology\n\n**Report date:** 27/01/2026\n\n## Patient Demographics\n\n- **Name:** John Smith\n- **Date of birth:** 24/09/2006\n- **MRN:** MRN-22745758\n- **Address:** 26 Church Road, Birmingham, 96 189\n- **Phone:** 555-244-0631\n- **Fax:** 555-685-7659\n- **Email:** john.smith@example.com\n- **SSN:** 532-97-3150\n- **Health plan / Account:** HP-14081950\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Linda Davis\n- **Admission date:** 06/04/2024\n- **Discharge date:** 13/01/2026\n\n## History and Chief Complaint\n\nPatient John Smith was admitted on 06/04/2024 to General Hospital. Contact number on file: 555-244-0631. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 27/01/2026. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Linda Davis.\n",
+  "annotations": [
+    {
+      "value": "27/01/2026",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "John Smith",
+      "type": "NAME",
+      "start": 98,
+      "end": 108
+    },
+    {
+      "value": "24/09/2006",
+      "type": "DATE",
+      "start": 130,
+      "end": 140
+    },
+    {
+      "value": "MRN-22745758",
+      "type": "MRN",
+      "start": 152,
+      "end": 164
+    },
+    {
+      "value": "26 Church Road",
+      "type": "GEOGRAPHIC",
+      "start": 180,
+      "end": 194
+    },
+    {
+      "value": "Birmingham",
+      "type": "GEOGRAPHIC",
+      "start": 196,
+      "end": 206
+    },
+    {
+      "value": "96 189",
+      "type": "GEOGRAPHIC",
+      "start": 208,
+      "end": 214
+    },
+    {
+      "value": "555-244-0631",
+      "type": "TELEPHONE",
+      "start": 228,
+      "end": 240
+    },
+    {
+      "value": "555-685-7659",
+      "type": "FAX",
+      "start": 252,
+      "end": 264
+    },
+    {
+      "value": "john.smith@example.com",
+      "type": "EMAIL",
+      "start": 278,
+      "end": 300
+    },
+    {
+      "value": "532-97-3150",
+      "type": "SSN",
+      "start": 312,
+      "end": 323
+    },
+    {
+      "value": "HP-14081950",
+      "type": "ACCOUNT_NUMBER",
+      "start": 353,
+      "end": 364
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 407,
+      "end": 423
+    },
+    {
+      "value": "Dr Linda Davis",
+      "type": "NAME",
+      "start": 451,
+      "end": 465
+    },
+    {
+      "value": "06/04/2024",
+      "type": "DATE",
+      "start": 488,
+      "end": 498
+    },
+    {
+      "value": "13/01/2026",
+      "type": "DATE",
+      "start": 521,
+      "end": 531
+    },
+    {
+      "value": "John Smith",
+      "type": "NAME",
+      "start": 573,
+      "end": 583
+    },
+    {
+      "value": "06/04/2024",
+      "type": "DATE",
+      "start": 600,
+      "end": 610
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 614,
+      "end": 630
+    },
+    {
+      "value": "555-244-0631",
+      "type": "TELEPHONE",
+      "start": 656,
+      "end": 668
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 775,
+      "end": 791
+    },
+    {
+      "value": "27/01/2026",
+      "type": "DATE",
+      "start": 795,
+      "end": 805
+    },
+    {
+      "value": "Dr Linda Davis",
+      "type": "NAME",
+      "start": 940,
+      "end": 954
+    }
+  ]
+}
