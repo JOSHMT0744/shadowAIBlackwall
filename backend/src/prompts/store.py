@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from src.prompts.history import get_best_prompt, get_latest_prompt
+
 PROMPTS_BASE_DIR = Path(__file__).parent
 PROMPTS_V0_DIR = PROMPTS_BASE_DIR / "v0"
 
@@ -24,42 +26,54 @@ Evaluate the redaction quality based on Semantic Preservation and Adversarial Re
 If the score is low, generate a patch instruction to improve the agents.
 """
 
+_DEFAULTS = {
+    "scrambler": DEFAULT_SCRAMBLER,
+    "descrambler": DEFAULT_DESCRAMBLER,
+    "supervisor": DEFAULT_SUPERVISOR,
+}
+
+
 def get_prompt(agent_name: str, version: str = "latest") -> str:
+    """Load the prompt for *agent_name*.
+
+    Resolution order:
+      1. Structured JSON history (best or latest depending on *version*).
+      2. Versioned .txt file on disk (``latest/`` or ``v0/``).
+      3. Hard-coded default constant.
     """
-    Loads the prompt text for a specific agent.
-    If 'latest' isn't implemented, falls back to v0 txt files.
-    """
+    # 1 -- structured history
+    if version == "best":
+        hist_prompt = get_best_prompt(agent_name)
+        if hist_prompt:
+            return hist_prompt
+
+    hist_prompt = get_latest_prompt(agent_name)
+    if hist_prompt:
+        return hist_prompt
+
+    # 2 -- file-based versions
     version_dir = PROMPTS_BASE_DIR / version
     if not version_dir.exists() and version == "latest":
         version_dir = PROMPTS_V0_DIR
-        
+
     file_path = version_dir / f"{agent_name}.txt"
     if file_path.exists():
         return file_path.read_text(encoding="utf-8")
-        
-    # Fallbacks
-    if agent_name == "scrambler":
-        return DEFAULT_SCRAMBLER
-    elif agent_name == "descrambler":
-        return DEFAULT_DESCRAMBLER
-    elif agent_name == "supervisor":
-        return DEFAULT_SUPERVISOR
-        
-    return ""
+
+    # 3 -- hard-coded defaults
+    return _DEFAULTS.get(agent_name, "")
+
 
 def save_prompt(agent_name: str, content: str, version: str = "latest"):
-    """
-    Saves the prompt to disk.
-    """
+    """Save *content* as the prompt file for *agent_name* at *version*."""
     version_dir = PROMPTS_BASE_DIR / version
     os.makedirs(version_dir, exist_ok=True)
     file_path = version_dir / f"{agent_name}.txt"
     file_path.write_text(content, encoding="utf-8")
 
+
 def append_patch_to_history(agent_name: str, patch_text: str):
-    """
-    Appends the text to the target agent's history or prompt file.
-    """
+    """Append *patch_text* to the legacy plain-text history file."""
     history_dir = PROMPTS_BASE_DIR / "history"
     os.makedirs(history_dir, exist_ok=True)
     file_path = history_dir / f"{agent_name}_history.txt"
