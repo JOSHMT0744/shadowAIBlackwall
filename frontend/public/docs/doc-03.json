@@ -1,0 +1,19 @@
+[
+  { "type": "title", "text": "Surgical Consent Form" },
+  { "type": "h2", "text": "Procedure Details" },
+  { "type": "p", "text": "Procedure: Laparoscopic cholecystectomy for symptomatic cholelithiasis. The patient has been informed of the nature, purpose, and anticipated benefits of the proposed procedure. The surgeon has explained the surgical approach, expected recovery timeline of 1–2 weeks, and the likelihood of symptom resolution." },
+  { "type": "h2", "text": "Risks and Complications" },
+  { "type": "p", "text": "The following risks have been discussed with the patient in detail:" },
+  { "type": "list", "items": [
+    "Bleeding requiring transfusion or reoperation",
+    "Infection at the surgical site or intra-abdominal abscess",
+    "Bile duct injury (incidence approximately 0.3–0.5%)",
+    "Conversion to open cholecystectomy if laparoscopic approach is not feasible",
+    "Adverse reaction to general anesthesia",
+    "Deep vein thrombosis or pulmonary embolism"
+  ]},
+  { "type": "h2", "text": "Alternatives Discussed" },
+  { "type": "p", "text": "Conservative management with dietary modification was discussed as an alternative. Ursodeoxycholic acid for stone dissolution was considered but deemed unlikely to be effective given the size and composition of the calculi. The patient understands that declining surgery may result in recurrent biliary colic or progression to acute cholecystitis." },
+  { "type": "h2", "text": "Patient Acknowledgment" },
+  { "type": "p", "text": "The patient confirms understanding of the above information and consents to proceed with the scheduled procedure. All questions have been answered to the patient's satisfaction. A signed copy has been provided to the patient and placed in the medical record." }
+]

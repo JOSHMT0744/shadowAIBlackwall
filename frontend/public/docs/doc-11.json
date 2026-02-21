@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "Post-Operative Care Plan" },
+  { "type": "h2", "text": "Procedure Summary" },
+  { "type": "p", "text": "Patient underwent uncomplicated laparoscopic appendectomy for acute non-perforated appendicitis. Operative time: 47 minutes. Estimated blood loss: minimal (<50 mL). Patient tolerated the procedure well and was transferred to PACU in stable condition." },
+  { "type": "h2", "text": "Immediate Post-Operative Orders" },
+  { "type": "list", "items": [
+    "NPO until fully awake, then advance to clear liquids as tolerated",
+    "IV normal saline at 125 mL/hr until tolerating oral fluids",
+    "Acetaminophen 1000 mg IV every 6 hours",
+    "Ketorolac 15 mg IV every 6 hours x 48 hours",
+    "Ondansetron 4 mg IV as needed for nausea",
+    "Incentive spirometry every 1 hour while awake"
+  ]},
+  { "type": "h2", "text": "Discharge Criteria" },
+  { "type": "p", "text": "Patient may be discharged when the following criteria are met: tolerating solid food without emesis, pain controlled on oral analgesics, afebrile for 12 hours, ambulating independently, and voiding without difficulty. Anticipated discharge: post-operative day 1." },
+  { "type": "h3", "text": "Wound Care" },
+  { "type": "p", "text": "Trocar sites closed with subcuticular sutures and covered with sterile adhesive strips. Dressings may be removed after 48 hours. Incisions should be kept clean and dry. No submerging in water for 2 weeks. Follow up with surgery clinic in 10–14 days for wound check." }
+]

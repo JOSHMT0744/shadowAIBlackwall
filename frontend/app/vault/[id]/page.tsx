@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Upload } from "lucide-react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 type Status = "secured" | "unsecured" | "compromised" | "new";
 
@@ -34,13 +36,24 @@ const STAGGER_MS = 50;
 const FADE_MS = 250;
 const TYPE_CHAR_MS = 20;
 
+const GHOST_COLOR = "rgb(245,158,11)";
+
 const VaultPage = () => {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { setSegment, setAction } = useBreadcrumb();
 
+  const deletedIdx = searchParams.get("deletedIdx");
+  const deletedName = searchParams.get("deletedName");
+
+  const [vaultName, setVaultName] = useState("");
   const [items, setItems] = useState<DocItem[]>([]);
   const [initialCount, setInitialCount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const isProtected = id === "example";
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [revealedCount, setRevealedCount] = useState(0);
@@ -50,16 +63,56 @@ const VaultPage = () => {
   const prevSnap = useRef<Record<number, { angleDeg: number; isLeft: boolean }>>({});
   const frozenPos = useRef<Record<number, { angleDeg: number; isLeft: boolean }>>({});
 
+  const [ghostIdx, setGhostIdx] = useState<number | null>(null);
+  const [ghostSliding, setGhostSliding] = useState(false);
+
   useEffect(() => {
     fetch(`/api/vaults/${id}`)
       .then((r) => r.json())
       .then((vault) => {
-        setItems(vault.items ?? []);
-        setInitialCount(vault.items?.length ?? 0);
+        let fetchedItems: DocItem[] = vault.items ?? [];
+        const delIdx = deletedIdx !== null ? Number(deletedIdx) : null;
+
+        if (delIdx !== null && !isNaN(delIdx) && deletedName) {
+          const ghost: DocItem = {
+            name: decodeURIComponent(deletedName),
+            category: "",
+            code: 0,
+            status: "secured",
+          };
+          fetchedItems = [
+            ...fetchedItems.slice(0, delIdx),
+            ghost,
+            ...fetchedItems.slice(delIdx),
+          ];
+          setGhostIdx(delIdx);
+        }
+
+        setVaultName(vault.name ?? id);
+        setItems(fetchedItems);
+        setInitialCount(fetchedItems.length);
         setPendingCount(vault.pendingUploads?.length ?? 0);
         setLoading(false);
+        setSegment({ vaultId: id, vaultName: vault.name ?? id });
       });
-  }, [id]);
+  }, [id, setSegment, deletedIdx, deletedName]);
+
+  useEffect(() => {
+    if (isProtected) {
+      setAction(null);
+    } else {
+      setAction(
+        <button
+          onClick={() => setConfirmOpen(true)}
+          className="flex items-center gap-2 px-4 py-1.5 bg-neutral-900 border border-amber-500/40 text-amber-400 text-xs font-mono tracking-[0.15em] uppercase cursor-pointer hover:border-amber-400 hover:text-amber-300 transition-colors"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          DELETE VAULT
+        </button>
+      );
+    }
+    return () => setAction(null);
+  }, [isProtected, setAction]);
 
   const positions = useMemo(
     () =>
@@ -140,6 +193,21 @@ const VaultPage = () => {
     return () => clearInterval(tid);
   }, [loading, initialCount]);
 
+  useEffect(() => {
+    if (ghostIdx === null || loading) return;
+    const staggerDone = initialCount * STAGGER_MS + 200;
+
+    const t1 = setTimeout(() => setGhostSliding(true), staggerDone);
+    const t2 = setTimeout(() => {
+      setItems((prev) => prev.filter((_, i) => i !== ghostIdx));
+      setGhostIdx(null);
+      setGhostSliding(false);
+      window.history.replaceState({}, "", `/vault/${id}`);
+    }, staggerDone + 700);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [ghostIdx, loading, initialCount, id]);
+
   const handleUpload = useCallback(() => {
     fetch(`/api/vaults/${id}/items`, {
       method: "POST",
@@ -162,6 +230,19 @@ const VaultPage = () => {
       });
   }, [id]);
 
+  const handleDeleteVault = useCallback(async () => {
+    setConfirmOpen(false);
+    await fetch(`/api/vaults/${id}`, { method: "DELETE" });
+    router.push("/menu");
+  }, [id, router]);
+
+  const handleDocClick = useCallback(
+    (idx: number) => {
+      router.push(`/vault/${id}/${idx}`);
+    },
+    [id, router]
+  );
+
   const hovered =
     hoveredIndex !== null && hoveredIndex < items.length
       ? { item: items[hoveredIndex], pos: positions[hoveredIndex] }
@@ -169,164 +250,194 @@ const VaultPage = () => {
 
   if (loading) {
     return (
-      <div className="w-screen h-screen bg-neutral-800 flex items-center justify-center">
+      <div className="w-full h-full flex items-center justify-center">
         <span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">LOADING...</span>
       </div>
     );
   }
 
   return (
-    <div className="w-screen h-screen bg-neutral-800 relative overflow-hidden select-none">
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5">
-        <button
-          onClick={handleUpload}
-          className="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer"
+    <>
+      <div className="w-full h-full relative overflow-hidden select-none">
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5">
+          <button
+            onClick={handleUpload}
+            className="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer"
+          >
+            <Upload className="h-5 w-5" />
+          </button>
+          <span className="text-[10px] tracking-[0.2em] text-neutral-500 font-mono">
+            secure.link
+          </span>
+        </div>
+
+        <div
+          className="absolute left-1/2 top-1/2"
+          style={{ width: 0, height: 0 }}
         >
-          <Upload className="h-5 w-5" />
-        </button>
-        <span className="text-[10px] tracking-[0.2em] text-neutral-500 font-mono">
-          secure.link
-        </span>
-      </div>
+          {items.map((item, i) => {
+            const { angle, cos } = positions[i];
+            const isFading = fadingOut.has(i);
+            const isTyping = typeProgress[i] !== undefined;
+            const frozen = frozenPos.current[i];
 
-      <div
-        className="absolute left-1/2 top-1/2"
-        style={{ width: 0, height: 0 }}
-      >
-        {items.map((item, i) => {
-          const { angle, cos } = positions[i];
-          const isFading = fadingOut.has(i);
-          const isTyping = typeProgress[i] !== undefined;
-          const frozen = frozenPos.current[i];
+            const angleDeg = isFading && frozen
+              ? frozen.angleDeg
+              : (angle * 180) / Math.PI;
+            const isLeft = isFading && frozen
+              ? frozen.isLeft
+              : cos < -0.01;
 
-          const angleDeg = isFading && frozen
-            ? frozen.angleDeg
-            : (angle * 180) / Math.PI;
-          const isLeft = isFading && frozen
-            ? frozen.isLeft
-            : cos < -0.01;
+            const isGhost = ghostIdx !== null && i === ghostIdx;
+            const isActive = hoveredIndex === i && !isGhost;
+            const palette = STATUS_COLOR[item.status];
+            const isOriginal = i < initialCount;
+            const revealed = isOriginal
+              ? revealOrder[i] < revealedCount
+              : freshIndices.has(i);
 
-          const isActive = hoveredIndex === i;
-          const palette = STATUS_COLOR[item.status];
-          const isOriginal = i < initialCount;
-          const revealed = isOriginal
-            ? revealOrder[i] < revealedCount
-            : freshIndices.has(i);
-          const r = revealed
-            ? RADIUS + (isActive ? HOVER_PUSH : 0)
-            : isOriginal ? RADIUS : RADIUS + 180;
+            const baseR = revealed
+              ? RADIUS + (isActive ? HOVER_PUSH : 0)
+              : isOriginal ? RADIUS : RADIUS + 180;
+            const r = isGhost && ghostSliding ? RADIUS + 360 : baseR;
 
-          const displayText = isTyping
-            ? item.name.slice(0, typeProgress[i])
-            : item.name;
+            const displayText = isTyping
+              ? item.name.slice(0, typeProgress[i])
+              : item.name;
 
-          return (
-            <span
-              key={`${item.name}-${i}`}
-              onMouseEnter={() => setHoveredIndex(i)}
-              onMouseLeave={() => setHoveredIndex(null)}
-              className="absolute whitespace-nowrap cursor-pointer text-xs tracking-[0.18em] font-medium font-mono"
-              style={{
-                left: 0,
-                top: 0,
-                color: isActive ? palette.hover : palette.base,
-                opacity: isFading ? 0 : revealed ? 1 : 0,
-                transformOrigin: "0 0",
-                transform: isLeft
-                  ? `rotate(${angleDeg}deg) translateX(${r}px) rotate(180deg) translateX(-100%) translateY(-50%)`
-                  : `rotate(${angleDeg}deg) translateX(${r}px) translateY(-50%)`,
-                transition: isFading
-                  ? "opacity 250ms ease"
-                  : "transform 500ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease, opacity 250ms ease",
-              }}
-            >
-              {displayText}
-            </span>
-          );
-        })}
-      </div>
+            const itemColor = isGhost
+              ? GHOST_COLOR
+              : isActive ? palette.hover : palette.base;
+            const itemOpacity = isGhost && ghostSliding
+              ? 0
+              : isFading ? 0 : revealed ? 1 : 0;
 
-      <div
-        className="absolute left-1/2 top-1/2 pointer-events-none z-30"
-        style={{
-          transform: hovered
-            ? `translate(calc(-50% + ${hovered.pos.cos * CARD_OFFSET}px), calc(-50% + ${hovered.pos.sin * CARD_OFFSET}px))`
-            : "translate(-50%, -50%)",
-          opacity: hovered ? 1 : 0,
-          transition:
-            "transform 350ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease",
-        }}
-      >
-        <div className="flex items-center gap-2 mb-1.5">
-          {hovered && (
-            <>
-              <div
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  backgroundColor:
-                    hovered.item.status === "compromised"
-                      ? "rgb(220,60,60)"
-                      : hovered.item.status === "new"
-                        ? "rgb(163,230,53)"
-                        : hovered.item.status === "secured"
-                          ? "rgb(200,200,200)"
-                          : "rgb(115,115,115)",
-                }}
-              />
+            return (
               <span
-                className="text-[9px] tracking-[0.2em] font-mono uppercase"
+                key={isGhost ? `ghost-${item.name}` : `${item.name}-${i}`}
+                onMouseEnter={isGhost ? undefined : () => setHoveredIndex(i)}
+                onMouseLeave={isGhost ? undefined : () => setHoveredIndex(null)}
+                onClick={isGhost ? undefined : () => handleDocClick(i)}
+                className={`absolute whitespace-nowrap text-xs tracking-[0.18em] font-medium font-mono ${isGhost ? "pointer-events-none" : "cursor-pointer"}`}
                 style={{
-                  color:
-                    hovered.item.status === "compromised"
-                      ? "rgb(220,60,60)"
-                      : hovered.item.status === "new"
-                        ? "rgb(163,230,53)"
-                        : "rgb(163,163,163)",
+                  left: 0,
+                  top: 0,
+                  color: itemColor,
+                  opacity: itemOpacity,
+                  transformOrigin: "0 0",
+                  transform: isLeft
+                    ? `rotate(${angleDeg}deg) translateX(${r}px) rotate(180deg) translateX(-100%) translateY(-50%)`
+                    : `rotate(${angleDeg}deg) translateX(${r}px) translateY(-50%)`,
+                  transition: isGhost
+                    ? "transform 650ms cubic-bezier(0.16, 1, 0.3, 1), opacity 650ms ease"
+                    : isFading
+                      ? "opacity 250ms ease"
+                      : "transform 500ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease, opacity 250ms ease",
                 }}
               >
-                {STATUS_LABEL[hovered.item.status]}
+                {displayText}
               </span>
-            </>
-          )}
+            );
+          })}
         </div>
-        <div className="flex shadow-2xl">
-          <div
-            className="bg-white flex flex-col justify-between p-4"
-            style={{ width: 140, height: 90 }}
-          >
-            <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
-              {hovered
-                ? `INSTA_${String(hovered.item.code).padStart(2, "0")}_STG01-1`
-                : "\u00A0"}
-            </span>
-            <span className="text-lg font-medium text-neutral-900 leading-tight">
-              {hovered?.item.category ?? "\u00A0"}
-            </span>
+
+        <div
+          className="absolute left-1/2 top-1/2 pointer-events-none z-30"
+          style={{
+            transform: hovered
+              ? `translate(calc(-50% + ${hovered.pos.cos * CARD_OFFSET}px), calc(-50% + ${hovered.pos.sin * CARD_OFFSET}px))`
+              : "translate(-50%, -50%)",
+            opacity: hovered ? 1 : 0,
+            transition:
+              "transform 350ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease",
+          }}
+        >
+          <div className="flex items-center gap-2 mb-1.5">
+            {hovered && (
+              <>
+                <div
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{
+                    backgroundColor:
+                      hovered.item.status === "compromised"
+                        ? "rgb(220,60,60)"
+                        : hovered.item.status === "new"
+                          ? "rgb(163,230,53)"
+                          : hovered.item.status === "secured"
+                            ? "rgb(200,200,200)"
+                            : "rgb(115,115,115)",
+                  }}
+                />
+                <span
+                  className="text-[9px] tracking-[0.2em] font-mono uppercase"
+                  style={{
+                    color:
+                      hovered.item.status === "compromised"
+                        ? "rgb(220,60,60)"
+                        : hovered.item.status === "new"
+                          ? "rgb(163,230,53)"
+                          : "rgb(163,163,163)",
+                  }}
+                >
+                  {STATUS_LABEL[hovered.item.status]}
+                </span>
+              </>
+            )}
           </div>
-          <div
-            className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200"
-            style={{ width: 100, height: 90 }}
-          >
-            <div className="flex justify-between items-start">
-              <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
-                {hovered ? `SGQA_RF_${hovered.item.code}` : "\u00A0"}
+          <div className="flex shadow-2xl">
+            <div
+              className="bg-white flex flex-col justify-between p-4"
+              style={{ width: 140, height: 90 }}
+            >
+              <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
+                {hovered
+                  ? `INSTA_${String(hovered.item.code).padStart(2, "0")}_STG01-1`
+                  : "\u00A0"}
+              </span>
+              <span className="text-lg font-medium text-neutral-900 leading-tight">
+                {hovered?.item.category ?? "\u00A0"}
               </span>
             </div>
-            <span className="text-3xl font-medium text-neutral-900 leading-none">
-              {hovered?.item.code ?? "\u00A0"}
-            </span>
+            <div
+              className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200"
+              style={{ width: 100, height: 90 }}
+            >
+              <div className="flex justify-between items-start">
+                <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
+                  {hovered ? `SGQA_RF_${hovered.item.code}` : "\u00A0"}
+                </span>
+              </div>
+              <span className="text-3xl font-medium text-neutral-900 leading-none">
+                {hovered?.item.code ?? "\u00A0"}
+              </span>
+            </div>
           </div>
+        </div>
+
+        <div className="absolute bottom-6 right-8 flex items-center gap-2">
+          <span className="text-lime-600 text-xs">&#9679;</span>
+          <span className="text-neutral-600 text-xs tracking-widest font-mono">
+            blackwall.med
+          </span>
         </div>
       </div>
 
-      <div className="absolute bottom-6 right-8 flex items-center gap-2">
-        <span className="text-lime-600 text-xs">&#9679;</span>
-        <span className="text-neutral-600 text-xs tracking-widest font-mono">
-          blackwall.med
-        </span>
-      </div>
-    </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete Vault"
+        message={`Are you sure you want to delete the vault "${vaultName}"? All documents inside will be permanently removed.`}
+        confirmLabel="DELETE"
+        onConfirm={handleDeleteVault}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </>
   );
 };
 
-export default VaultPage;
+const VaultPageWrapper = () => (
+  <Suspense fallback={<div className="w-full h-full flex items-center justify-center"><span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">LOADING...</span></div>}>
+    <VaultPage />
+  </Suspense>
+);
+
+export default VaultPageWrapper;

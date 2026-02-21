@@ -1,0 +1,17 @@
+[
+  { "type": "title", "text": "Anesthesia Pre-Operative Evaluation" },
+  { "type": "h2", "text": "Patient Assessment" },
+  { "type": "p", "text": "55-year-old male scheduled for elective total knee arthroplasty under general anesthesia. ASA Physical Status Classification: III (controlled hypertension, BMI 34). Airway assessment reveals Mallampati Class II with adequate thyromental distance and full cervical range of motion." },
+  { "type": "h3", "text": "Comorbidities" },
+  { "type": "list", "items": [
+    "Hypertension — controlled on lisinopril 20 mg daily",
+    "Obesity (BMI 34) — no diagnosed obstructive sleep apnea",
+    "Type 2 Diabetes Mellitus — HbA1c 6.9%, on metformin",
+    "GERD — on pantoprazole 40 mg daily",
+    "No history of difficult intubation or adverse anesthesia events"
+  ]},
+  { "type": "h2", "text": "Anesthetic Plan" },
+  { "type": "p", "text": "General endotracheal anesthesia with induction using propofol, fentanyl, and rocuronium. Maintenance with sevoflurane in oxygen/air mixture. Adductor canal nerve block planned for post-operative analgesia. Multimodal pain management protocol to include acetaminophen, ketorolac, and PCA morphine." },
+  { "type": "h2", "text": "Pre-Operative Instructions" },
+  { "type": "p", "text": "NPO after midnight. Continue antihypertensive medication morning of surgery with a sip of water. Hold metformin 48 hours prior. Hold aspirin 7 days prior (cleared with orthopedic surgeon). Type and screen ordered. Informed consent for anesthesia obtained." }
+]

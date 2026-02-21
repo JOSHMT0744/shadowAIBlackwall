@@ -1,0 +1,19 @@
+[
+  { "type": "title", "text": "Immunization Record" },
+  { "type": "h2", "text": "Vaccination History" },
+  { "type": "p", "text": "This record documents the complete immunization history for a 28-year-old male patient. All vaccinations have been verified against primary care records and the national immunization registry. The patient's vaccination status is current for age and occupational requirements as a healthcare worker." },
+  { "type": "h3", "text": "Completed Vaccinations" },
+  { "type": "list", "items": [
+    "Hepatitis B series (3 doses) — completed 2018, titer confirmed protective",
+    "MMR (2 doses) — childhood series, titer confirmed immune",
+    "Varicella (2 doses) — childhood series",
+    "Tdap — last booster 2023-03-15",
+    "Influenza — 2024-2025 seasonal (administered 2024-10-01)",
+    "COVID-19 — primary series + 2 boosters (last dose 2024-09-20)",
+    "Meningococcal ACWY — 2020"
+  ]},
+  { "type": "h2", "text": "Upcoming Vaccinations" },
+  { "type": "p", "text": "Annual influenza vaccination due October 2025. Tdap booster due 2033. No additional vaccinations required at this time based on current CDC guidelines and occupational exposure profile." },
+  { "type": "h2", "text": "Contraindications and Allergies" },
+  { "type": "p", "text": "No known allergies to vaccine components. No history of anaphylaxis or severe adverse reactions to any prior vaccination. No contraindications identified." }
+]

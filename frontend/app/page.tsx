@@ -83,7 +83,7 @@ const Page = () => {
   const handleClick = () => {
     setFading(true);
     setTimeout(() => {
-      router.push("/menu");
+      router.push("/menu?intro=1");
     }, 600);
   };
 

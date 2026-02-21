@@ -1,0 +1,19 @@
+[
+  { "type": "title", "text": "Electrocardiogram Report" },
+  { "type": "h2", "text": "Technical Parameters" },
+  { "type": "p", "text": "Standard 12-lead ECG recorded at rest. Paper speed 25 mm/s, calibration 10 mm/mV. Tracing quality: good. No significant artifact. Patient was in supine position, cooperative, and asymptomatic at the time of recording." },
+  { "type": "h2", "text": "Interpretation" },
+  { "type": "h3", "text": "Rate and Rhythm" },
+  { "type": "p", "text": "Ventricular rate: 72 bpm. Regular sinus rhythm. Normal P-wave morphology with a consistent PR interval of 168 ms. No ectopic beats or pauses identified." },
+  { "type": "h3", "text": "Intervals and Axis" },
+  { "type": "list", "items": [
+    "PR Interval: 168 ms (normal: 120–200 ms)",
+    "QRS Duration: 92 ms (normal: <120 ms)",
+    "QTc Interval: 421 ms (normal: <450 ms for males)",
+    "Frontal Axis: +45° (normal)"
+  ]},
+  { "type": "h3", "text": "Morphology" },
+  { "type": "p", "text": "Normal R-wave progression across precordial leads. No ST-segment elevation or depression. No pathological Q-waves. T-waves upright in all expected leads. No evidence of left ventricular hypertrophy by voltage criteria." },
+  { "type": "h2", "text": "Conclusion" },
+  { "type": "p", "text": "Normal sinus rhythm. Normal ECG. No acute ischemic changes. No arrhythmia detected. Compare with prior tracings if available." }
+]

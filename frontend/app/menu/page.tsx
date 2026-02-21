@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useRef, useEffect, useState, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useGlitch } from "react-powerglitch";
 import { generateMedCoName } from "@/lib/nameGenerator";
 
@@ -285,13 +285,15 @@ const MAX_UPLOAD_SLOTS = 4;
 
 const Page = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isIntro = searchParams.get("intro") === "1";
   const cols = 12;
   const rows = 8;
   const maxDiag = cols - 1 + rows - 1;
-  const [visible, setVisible] = useState(false);
-  const [activeDiag, setActiveDiag] = useState(-1);
-  const [transitionDone, setTransitionDone] = useState(false);
-  const [contentVisible, setContentVisible] = useState(false);
+  const [visible, setVisible] = useState(!isIntro);
+  const [activeDiag, setActiveDiag] = useState(isIntro ? -1 : maxDiag);
+  const [transitionDone, setTransitionDone] = useState(!isIntro);
+  const [contentVisible, setContentVisible] = useState(!isIntro);
 
   const [progress, setProgress] = useState(0);
   const [topNum, setTopNum] = useState(0);
@@ -335,6 +337,8 @@ const Page = () => {
   }, [transitionDone, triggerRandomGlitch]);
 
   useEffect(() => {
+    if (!isIntro) return;
+
     setVisible(false);
     setActiveDiag(-1);
     setTransitionDone(false);
@@ -360,7 +364,7 @@ const Page = () => {
       clearTimeout(startTimeout);
       if (interval) clearInterval(interval);
     };
-  }, [maxDiag]);
+  }, [maxDiag, isIntro]);
 
   useEffect(() => {
     if (activeDiag !== maxDiag) return;
@@ -479,7 +483,7 @@ const Page = () => {
   }
 
   return (
-    <div className="w-screen h-screen bg-white relative overflow-hidden">
+    <div className={`w-screen h-screen relative overflow-hidden ${isIntro ? "bg-white" : "bg-neutral-800"}`}>
       <div
         className={`absolute inset-0 grid transition-opacity duration-200 ease-in ${
           visible ? "opacity-100" : "opacity-0"
@@ -590,4 +594,10 @@ const Page = () => {
   );
 };
 
-export default Page;
+const PageWrapper = () => (
+  <Suspense fallback={<div className="w-screen h-screen bg-neutral-800" />}>
+    <Page />
+  </Suspense>
+);
+
+export default PageWrapper;

@@ -6,6 +6,7 @@ export interface DocItem {
   category: string;
   code: number;
   status: "secured" | "unsecured" | "compromised" | "new";
+  docFile?: string;
 }
 
 export interface Vault {
