@@ -8,7 +8,7 @@ improved system prompts for the next iteration.
 
 from __future__ import annotations
 
-from pprint import pformat
+import time
 
 from src.graph.state import RedactionState
 from src.memory.agent_memory import get_memory_store
@@ -64,11 +64,33 @@ def _format_experience(
         )
 
 
+def _format_supervisor_experience(
+    iteration: int,
+    p_score: float,
+    u_score: float,
+    q_score: float,
+    converged: bool,
+    findings_summary: str,
+    feedback_text: str,
+) -> str:
+    """Compose the experience text to store in Mem0 for the supervisor node."""
+    return (
+        f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+        f"Converged={converged}. {findings_summary}"
+        + (f" Supervisor feedback: {feedback_text[:500]}" if feedback_text else "")
+    )
+
+
 def supervisor_node(state: RedactionState) -> dict:
     """Supervisor node: score, memorise, reflect, and optimise prompts."""
+    profile = state.get("profile") is True
+    profile_timings = list(state.get("profile_timings") or [])
 
     # ---- 1. Scoring ----
+    t0 = time.perf_counter()
     p_score, u_score, q_score = calculate_q_score(state, alpha=0.7)
+    if profile:
+        profile_timings.append({"step": "supervisor.scoring", "duration_sec": time.perf_counter() - t0})
 
     current_best_q = state.get("best_q_score") or 0.0
     is_new_best = q_score > current_best_q
@@ -95,6 +117,7 @@ def supervisor_node(state: RedactionState) -> dict:
     descrambler_memories: list[str] = []
 
     # ---- 2. Store experiences & retrieve memories ----
+    t_mem_start = time.perf_counter()
     try:
         mem = get_memory_store()
 
@@ -113,6 +136,8 @@ def supervisor_node(state: RedactionState) -> dict:
         )
     except Exception as e:
         print(f"[Supervisor] Memory store error (non-fatal): {e}")
+    if profile:
+        profile_timings.append({"step": "supervisor.memory", "duration_sec": time.perf_counter() - t_mem_start})
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
@@ -123,6 +148,8 @@ def supervisor_node(state: RedactionState) -> dict:
         history_d = get_history_summary("descrambler")
 
         try:
+            if profile:
+                t0 = time.perf_counter()
             new_scrambler, reflection_s = optimize_prompt(
                 agent_name="scrambler",
                 current_prompt=next_scrambler_prompt,
@@ -133,6 +160,8 @@ def supervisor_node(state: RedactionState) -> dict:
                 memories=memories_text_s,
                 history_summary=history_s,
             )
+            if profile:
+                profile_timings.append({"step": "supervisor.gepa_scrambler", "duration_sec": time.perf_counter() - t0})
             next_scrambler_prompt = new_scrambler
             save_prompt_version("scrambler", new_scrambler, iteration, q_score, reflection_s)
             save_prompt("scrambler", new_scrambler, version="latest")
@@ -141,6 +170,8 @@ def supervisor_node(state: RedactionState) -> dict:
             reflection_s = f"Error: {e}"
 
         try:
+            if profile:
+                t0 = time.perf_counter()
             new_descrambler, reflection_d = optimize_prompt(
                 agent_name="descrambler",
                 current_prompt=next_descrambler_prompt,
@@ -151,6 +182,8 @@ def supervisor_node(state: RedactionState) -> dict:
                 memories=memories_text_d,
                 history_summary=history_d,
             )
+            if profile:
+                profile_timings.append({"step": "supervisor.gepa_descrambler", "duration_sec": time.perf_counter() - t0})
             next_descrambler_prompt = new_descrambler
             save_prompt_version("descrambler", new_descrambler, iteration, q_score, reflection_d)
             save_prompt("descrambler", new_descrambler, version="latest")
@@ -163,7 +196,17 @@ def supervisor_node(state: RedactionState) -> dict:
         save_prompt_version("scrambler", next_scrambler_prompt, iteration, q_score, "Converged.")
         save_prompt_version("descrambler", next_descrambler_prompt, iteration, q_score, "Converged.")
 
-    return {
+    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
+    try:
+        mem = get_memory_store()
+        supervisor_exp = _format_supervisor_experience(
+            iteration, p_score, u_score, q_score, converged, findings_summary, feedback_text
+        )
+        mem.store_experience("supervisor", iteration, supervisor_exp, {"q_score": q_score})
+    except Exception as e:
+        print(f"[Supervisor] Memory store error (supervisor experience, non-fatal): {e}")
+
+    out = {
         "privacy_score": p_score,
         "utility_score": u_score,
         "combined_score": q_score,
@@ -178,3 +221,6 @@ def supervisor_node(state: RedactionState) -> dict:
         "descrambler_memories": descrambler_memories,
         "iteration": iteration,
     }
+    if profile:
+        out["profile_timings"] = profile_timings
+    return out

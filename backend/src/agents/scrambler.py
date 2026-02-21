@@ -7,31 +7,41 @@ from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from src.graph.state import RedactionState
-from src.prompts.store import get_prompt
+from src.prompts.store import get_prompt, SCRAMBLER_IMMUTABLE_GOAL
 from src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class RedactionEntryPydantic(BaseModel):
     original: str = Field(description="The original sensitive text.")
-    redacted: str = Field(description="The obfuscated/surrogate text used as a replacement.")
-    category: str = Field(description="The HIPAA category (e.g. NAME, DATE, SSN).")
-    reasoning: str = Field(description="Why this substitution was chosen.")
+    redacted: str = Field(
+        description="Abstract reference that preserves sentence flow "
+        "(e.g. 'the patient', 'the admission date'). Not a surrogate value.",
+    )
+    category: str = Field(description="The PHI category (e.g. NAME, DATE, SSN).")
+    reasoning: str = Field(description="Why this abstract reference was chosen and how it fits the sentence.")
 
 
 class RedactionResult(BaseModel):
-    redacted_text: str = Field(description="The finalized obfuscated document with realistic fake substitutions.")
-    manifest: List[RedactionEntryPydantic] = Field(description="List of all redactions made to the text.")
+    redacted_text: str = Field(
+        description="The document with all PHI replaced by short, context-aware abstract references "
+        "so the text remains grammatically correct and coherent.",
+    )
+    manifest: List[RedactionEntryPydantic] = Field(description="List of all abstractions made to the text.")
 
 
 def scrambler_node(state: RedactionState) -> dict:
-    """Scrambler agent node: obfuscate sensitive information while
-    preserving semantic meaning.  Memories from prior iterations are
-    injected as additional context when available."""
+    """Scrambler agent node: abstract PHI with context-aware references
+    while preserving semantic meaning.  Memories from prior iterations
+    are injected as additional context when available."""
 
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
     structured_llm = llm.with_structured_output(RedactionResult)
 
-    prompt_str = state.get("scrambler_prompt") or get_prompt("scrambler", version="latest")
+    # Build full prompt: immutable goal (fixed) + improvable body (evolves)
+    improvable = state.get("scrambler_prompt") or get_prompt("scrambler", version="latest")
+    if improvable.startswith(SCRAMBLER_IMMUTABLE_GOAL):
+        improvable = improvable[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
+    prompt_str = SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
 
     framework = state.get("framework", "HIPAA")
     categories = ALL_SENSITIVE_CATEGORIES.get(framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"])

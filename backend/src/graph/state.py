@@ -45,4 +45,8 @@ class RedactionState(TypedDict):
     descrambler_memories: Optional[list[str]]
     prompt_history: Optional[list[dict]]
 
+    # Profiling: when True, nodes record timings into profile_timings
+    profile: Optional[bool]
+    profile_timings: Optional[list[dict]]
+
     messages: Annotated[Sequence[BaseMessage], operator.add]
