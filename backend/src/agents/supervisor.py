@@ -8,19 +8,20 @@ from backend.src.prompts.store import get_prompt, save_prompt
 from backend.src.scoring.combined import calculate_q_score
 
 class SupervisorFeedback(BaseModel):
-    analysis: str = Field(description="Brief analysis diagnosing why the descrambler found PHI or why utility was lost.")
-    scrambler_patch: str = Field(description="A specific instruction patch to append to the scrambler's prompt.", default="")
-    descrambler_patch: str = Field(description="A specific instruction patch to append to the descrambler's prompt.", default="")
+    analysis: str = Field(description="Diagnosis of scoring performance. Priority: P1 leaks > P2 reconstruction > U over-redaction.")
+    scrambler_patch: str = Field(description="Directives for the scrambler to fix leaks or recover utility.", default="")
+    descrambler_patch: str = Field(description="Directives for the descrambler to improve reconstruction.", default="")
 
 def supervisor_node(state: RedactionState) -> dict:
     """
     The Supervisor Agent node:
-    Scores both agents and controls the self-modification loop via RL-lite patching.
+    Scores both agents and controls the self-modification loop.
+    Implements 'Security First' logic: P1 leak = instant failure.
+    Utility requirements tighten exponentially over iterations.
     """
-    # 1. Scoring using real metrics logic
+    # 1. Calculate scores
     p_score, u_score, q_score = calculate_q_score(state, alpha=0.7)
     
-    # 1b. Track the best score
     current_best_q = state.get("best_q_score") or 0.0
     is_new_best = q_score > current_best_q
     
@@ -31,26 +32,41 @@ def supervisor_node(state: RedactionState) -> dict:
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
     
+    # Convergence threshold
     converged = q_score >= 0.85 or iteration >= max_iter
     
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
     next_descrambler_prompt = state.get("descrambler_prompt") or get_prompt("descrambler")
     
-    # 2. If not converged, LLM generates a patch
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-3.1-pro", temperature=0.2)
+        llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0.1)
         structured_llm = llm.with_structured_output(SupervisorFeedback)
         
-        prompt_str = get_prompt("supervisor")
+        # System prompt with ARL rules
+        prompt_str = f"""
+You are the Supervisor oversees a high-stakes ARL redaction loop.
+Current Strategy: SECURITY DOMINANCE.
+
+SCORING RULES:
+1. P1 (Privacy Leak): If ANY ground-truth PHI remains in the text, Privacy=0 and Q-Score=0. THIS IS A CRITICAL FAILURE.
+2. U2 (Over-Redaction): We allow heavy scrubbing in early rounds, but if the Descrambler fails (P2 is high), we TIGHTEN the requirement for original text recovery.
+
+PRIORITIES:
+1. Fix all P1 Leaks (Missing information).
+2. Harden P2 (Adversary success).
+3. If P=1.0, recover U (Utility) by reducing over-scrubbing.
+"""
+        
         prompt = ChatPromptTemplate.from_messages([
             ("system", prompt_str),
-            ("user", "Iteration: {iteration}\nPrivacy Score: {p_score}\nUtility Score: {u_score}\nCombined Q Score: {q_score}\n\nScrambler Manifest:\n{manifest}\n\nDescrambler Findings:\n{findings}\n\nProvide patches to improve both agents.")
+            ("user", "Iteration: {iteration}/{max_iter}\nPrivacy Score: {p_score}\nUtility Score: {u_score}\nCombined Q Score: {q_score}\n\nManifest:\n{manifest}\n\nFindings:\n{findings}\n\nPatches?")
         ])
         
         try:
             result = (prompt | structured_llm).invoke({
                 "iteration": iteration,
+                "max_iter": max_iter,
                 "p_score": round(p_score, 3),
                 "u_score": round(u_score, 3),
                 "q_score": round(q_score, 3),
@@ -59,21 +75,18 @@ def supervisor_node(state: RedactionState) -> dict:
             })
             
             feedback_text = result.analysis
-            timestamp_version = str(int(time.time()))
             
             if result.scrambler_patch:
-                next_scrambler_prompt += f"\n\n[Supervisory Patch Iteration {iteration}]:\n{result.scrambler_patch}"
-                save_prompt("scrambler", next_scrambler_prompt, version=timestamp_version)
+                next_scrambler_prompt += f"\n\n[ADMIN_PATCH ITER_{iteration}]:\n{result.scrambler_patch}"
                 save_prompt("scrambler", next_scrambler_prompt, version="latest")
                 
             if result.descrambler_patch:
-                next_descrambler_prompt += f"\n\n[Supervisory Patch Iteration {iteration}]:\n{result.descrambler_patch}"
-                save_prompt("descrambler", next_descrambler_prompt, version=timestamp_version)
+                next_descrambler_prompt += f"\n\n[ADMIN_PATCH ITER_{iteration}]:\n{result.descrambler_patch}"
                 save_prompt("descrambler", next_descrambler_prompt, version="latest")
                 
         except Exception as e:
-            print(f"Error in Supervisor loop: {e}")
-            converged = True # Failsafe
+            print(f"Supervisor Node Error: {e}")
+            converged = True
 
     return {
         "privacy_score": p_score,

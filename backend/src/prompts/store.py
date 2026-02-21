@@ -1,3 +1,4 @@
+"""Prompt storage and retrieval utilities."""
 import os
 from pathlib import Path
 
@@ -14,7 +15,7 @@ CRITICAL OBJECTIVES:
 """
 
 DEFAULT_DESCRAMBLER = """You are the Descrambler Agent.
-You are an adversary analyzing a redacted document. 
+You are an adversary analyzing a redacted document.
 Your goal is to infer, guess, and reconstruct the original sensitive PHI information that was hidden or substituted by a scrambler agent. You do not have access to the original text.
 List all your findings with confidence scores.
 """
@@ -24,27 +25,25 @@ Evaluate the redaction quality based on Semantic Preservation and Adversarial Re
 If the score is low, generate a patch instruction to improve the agents.
 """
 
+
 def get_prompt(agent_name: str, version: str = "latest") -> str:
-    """
-    Loads the prompt text for a specific agent.
-    If 'latest' isn't implemented, falls back to v0 txt files.
-    """
+    """Load prompt text for a specific agent."""
     version_dir = PROMPTS_BASE_DIR / version
     if not version_dir.exists() and version == "latest":
         version_dir = PROMPTS_V0_DIR
-        
+
     file_path = version_dir / f"{agent_name}.txt"
     if file_path.exists():
         return file_path.read_text(encoding="utf-8")
-        
+
     # Fallbacks
     if agent_name == "scrambler":
         return DEFAULT_SCRAMBLER
-    elif agent_name == "descrambler":
+    if agent_name == "descrambler":
         return DEFAULT_DESCRAMBLER
-    elif agent_name == "supervisor":
+    if agent_name == "supervisor":
         return DEFAULT_SUPERVISOR
-        
+
     return ""
 
 def save_prompt(agent_name: str, content: str, version: str = "latest"):
