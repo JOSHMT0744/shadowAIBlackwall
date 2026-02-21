@@ -7,6 +7,47 @@ const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const ORIGINAL = "Blackwall";
 const SCRAMBLE_INTERVAL = 50;
 
+const BlackwallLogo = ({ height = 48 }: { height?: number }) => {
+  const rows = [
+    { h: 12, side: "right" },
+    { h: 20, side: "left" },
+    { h: 28, side: "right" },
+    { h: 40, side: "left" },
+  ] as const;
+
+  const totalH = 100;
+  const w = 100;
+  const half = w / 2;
+  const aspect = w / totalH;
+
+  let y = 0;
+  const rects = rows.map((row) => {
+    const rect = { x: row.side === "right" ? half : 0, y, w: half, h: row.h };
+    y += row.h;
+    return rect;
+  });
+
+  return (
+    <svg
+      height={height}
+      width={height * aspect}
+      viewBox={`0 0 ${w} ${totalH}`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {rects.map((r, i) => (
+        <rect
+          key={i}
+          x={r.x}
+          y={r.y}
+          width={r.w}
+          height={r.h}
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  );
+};
+
 function scrambleText(text: string): string {
   return text
     .split("")
@@ -51,13 +92,16 @@ const Page = () => {
       className="relative p-16 flex items-center h-screen w-full bg-neutral-800 cursor-pointer"
       onClick={handleClick}
     >
-      <span
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className="font-unique text-neutral-50 text-5xl font-semibold tracking-tighter leading-none select-none"
-      >
-        {display}
-      </span>
+      <div className="flex items-center gap-4 text-neutral-50">
+        <BlackwallLogo height={48} />
+        <span
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          className="font-unique text-5xl font-semibold tracking-tighter leading-none select-none"
+        >
+          {display}
+        </span>
+      </div>
 
       <div
         className={`fixed inset-0 bg-white pointer-events-none transition-opacity duration-500 ease-in-out ${
