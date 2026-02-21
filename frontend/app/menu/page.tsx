@@ -3,6 +3,14 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useGlitch } from "react-powerglitch";
+import { generateMedCoName } from "@/lib/nameGenerator";
+
+interface VaultSummary {
+  id: string;
+  name: string;
+  code: number;
+  itemCount: number;
+}
 
 const UploadCard = ({
   onClick,
@@ -63,6 +71,99 @@ const UploadCard = ({
         />
         <div className="absolute top-0 left-0 w-3 h-3 bg-neutral-600" />
         <div className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-600" />
+      </div>
+    </div>
+  );
+};
+
+const VaultCard = ({
+  vault,
+  onClick,
+}: {
+  vault: VaultSummary;
+  onClick: () => void;
+}) => (
+  <div
+    className="w-1/3 cursor-pointer h-full bg-neutral-900 border border-neutral-600 flex flex-col p-2"
+    onClick={onClick}
+  >
+    <div className="flex-1 w-full flex flex-col justify-center items-center">
+      <h2 className="text-5xl font-unique text-lime-400">{vault.name}</h2>
+    </div>
+    <div className="flex flex-col gap-1">
+      <p className="text-xs text-neutral-300 tracking-wider">Data Objects</p>
+      <div className="h-18 w-full flex space-x-2">
+        <div className="w-full h-full bg-neutral-200">
+          <div className="h-full w-full bg-neutral-50 justify-center p-2 flex flex-col">
+            <h3 className="text-5xl text-neutral-900">{vault.itemCount}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const NamingDialog = ({
+  open,
+  onClose,
+  onCreate,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (name: string) => void;
+}) => {
+  const [name, setName] = useState(() => generateMedCoName());
+
+  useEffect(() => {
+    if (open) setName(generateMedCoName());
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      onClick={onClose}
+    >
+      <div className="absolute inset-0 bg-black/60" />
+      <div
+        className="relative bg-neutral-900 border border-neutral-600 p-8 flex flex-col gap-6 w-[420px]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 className="text-sm tracking-[0.2em] text-neutral-400 font-mono uppercase">
+          Create Vault
+        </h3>
+        <div className="flex flex-col gap-2">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="bg-neutral-800 border border-neutral-600 text-neutral-50 px-4 py-3 text-lg font-unique tracking-wide focus:outline-none focus:border-lime-400 transition-colors"
+            autoFocus
+          />
+          <button
+            onClick={() => setName(generateMedCoName())}
+            className="text-xs text-neutral-500 hover:text-lime-400 tracking-[0.15em] font-mono self-start cursor-pointer transition-colors"
+          >
+            GENERATE NAME
+          </button>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={() => {
+              if (name.trim()) onCreate(name.trim());
+            }}
+            className="flex-1 py-3 bg-neutral-50 text-neutral-900 text-sm tracking-wider font-medium hover:bg-lime-400 transition-colors cursor-pointer"
+          >
+            CREATE
+          </button>
+          <button
+            onClick={onClose}
+            className="flex-1 py-3 border border-neutral-600 text-neutral-400 text-sm tracking-wider hover:text-neutral-50 transition-colors cursor-pointer"
+          >
+            CANCEL
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -180,6 +281,7 @@ const NotchedCell = ({
 };
 
 const TOTAL = 3200;
+const MAX_UPLOAD_SLOTS = 4;
 
 const Page = () => {
   const router = useRouter();
@@ -196,16 +298,27 @@ const Page = () => {
   const [botNum, setBotNum] = useState(0);
   const progressRef = useRef(0);
 
+  const [vaults, setVaults] = useState<VaultSummary[]>([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const uploadSlotCount = Math.max(0, MAX_UPLOAD_SLOTS - Math.max(0, vaults.length - 1));
   const [glitchTriggers, setGlitchTriggers] = useState([0, 0, 0, 0]);
 
+  useEffect(() => {
+    fetch("/api/vaults")
+      .then((r) => r.json())
+      .then((data: VaultSummary[]) => setVaults(data));
+  }, []);
+
   const triggerRandomGlitch = useCallback(() => {
-    const idx = Math.floor(Math.random() * 4);
+    if (uploadSlotCount === 0) return;
+    const idx = Math.floor(Math.random() * uploadSlotCount);
     setGlitchTriggers((prev) => {
       const next = [...prev];
       next[idx]++;
       return next;
     });
-  }, []);
+  }, [uploadSlotCount]);
 
   useEffect(() => {
     if (!transitionDone) return;
@@ -301,6 +414,70 @@ const Page = () => {
     setBotNum(Math.floor(ratio * 12));
   }, [progress]);
 
+  const handleCreateVault = useCallback(
+    async (name: string) => {
+      setDialogOpen(false);
+      const res = await fetch("/api/vaults", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const created = await res.json();
+      if (created.id) {
+        setVaults((prev) => [...prev, created]);
+        router.push(`/vault/${created.id}`);
+      }
+    },
+    [router]
+  );
+
+  const firstVault = vaults[0];
+  const extraVaults = vaults.slice(1);
+
+  const topRowSlots: React.ReactNode[] = [];
+  const botRowSlots: React.ReactNode[] = [];
+
+  let uploadIdx = 0;
+
+  if (extraVaults.length >= 1) {
+    topRowSlots.push(
+      <VaultCard
+        key={extraVaults[0].id}
+        vault={extraVaults[0]}
+        onClick={() => router.push(`/vault/${extraVaults[0].id}`)}
+      />
+    );
+  } else {
+    topRowSlots.push(
+      <UploadCard
+        key="upload-top"
+        onClick={() => setDialogOpen(true)}
+        glitchTrigger={glitchTriggers[uploadIdx++]}
+      />
+    );
+  }
+
+  for (let i = 1; i < 4; i++) {
+    const evIdx = i;
+    if (evIdx < extraVaults.length) {
+      botRowSlots.push(
+        <VaultCard
+          key={extraVaults[evIdx].id}
+          vault={extraVaults[evIdx]}
+          onClick={() => router.push(`/vault/${extraVaults[evIdx].id}`)}
+        />
+      );
+    } else {
+      botRowSlots.push(
+        <UploadCard
+          key={`upload-bot-${i}`}
+          onClick={() => setDialogOpen(true)}
+          glitchTrigger={glitchTriggers[uploadIdx++]}
+        />
+      );
+    }
+  }
+
   return (
     <div className="w-screen h-screen bg-white relative overflow-hidden">
       <div
@@ -349,23 +526,18 @@ const Page = () => {
           >
             <div className="bg-neutral-800 w-full h-full p-16 space-y-6">
               <div className="h-1/2 w-full flex space-x-4">
-                <div className="w-1/3 cursor-pointer h-full bg-neutral-900 border border-neutral-600 flex flex-col p-2">
-                  <div className="flex-1 w-full flex flex-col justify-center items-center">
-                    <h2 className="text-5xl font-unique text-lime-400">Fake Name</h2>
+                {firstVault ? (
+                  <VaultCard
+                    vault={firstVault}
+                    onClick={() => router.push(`/vault/${firstVault.id}`)}
+                  />
+                ) : (
+                  <div className="w-1/3 cursor-pointer h-full bg-neutral-900 border border-neutral-600 flex flex-col p-2 items-center justify-center">
+                    <span className="text-neutral-600 text-xs tracking-[0.2em] font-mono">
+                      NO VAULTS
+                    </span>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-xs text-neutral-300 tracking-wider">
-                      Data Objects
-                    </p>
-                    <div className="h-18 w-full flex space-x-2">
-                      <div className="w-full h-full bg-neutral-200">
-                        <div className="h-full w-full bg-neutral-50 justify-center p-2 flex flex-col">
-                          <h3 className="text-5xl text-neutral-900">122</h3>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                )}
                 <div className="w-1/3 cursor-pointer h-full bg-neutral-320 flex flex-col p-2">
                   <div className="bg-neutral-50 text-sm py-2 px-4 w-fit flex space-x-2 items-center">
                     <div
@@ -399,15 +571,19 @@ const Page = () => {
                     </div>
                   </div>
                 </div>
-                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[0]} />
+                {topRowSlots}
               </div>
               <div className="h-1/2 w-full flex space-x-4">
-                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[1]} />
-                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[2]} />
-                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[3]} />
+                {botRowSlots}
               </div>
             </div>
           </div>
+
+          <NamingDialog
+            open={dialogOpen}
+            onClose={() => setDialogOpen(false)}
+            onCreate={handleCreateVault}
+          />
         </>
       )}
     </div>

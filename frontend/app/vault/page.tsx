@@ -1,7 +1,14 @@
-import React from "react";
+"use client";
 
-const page = () => {
-  return <div>page</div>;
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+const VaultRedirect = () => {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/menu");
+  }, [router]);
+  return null;
 };
 
-export default page;
+export default VaultRedirect;
