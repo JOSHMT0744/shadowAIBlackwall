@@ -1,0 +1,18 @@
+**Clinical Trial Plan & Subject Report - Protocol GX-4451**
+**Report Generated:** 15/10/2024
+
+**Principal Investigator:** Dr Robert Jones
+**Facility:** Clinical Research Unit, General Hospital
+**Study Coordinator Contact (Fax):** 555-376-3761
+
+**Section 1: Subject Identification & Eligibility**
+
+This document outlines the enrollment plan for subject Mary Williams (DOB: 14/05/1971) into the GX-4451 antifibrotic agent efficacy study the subject's unique identifier for this trial is her existing Medical Record Number MRN-31404833 and her address of record is 135 Station Road, Manchester, 95 366 which was verified during her last assesment. The patient was referred by Dr Robert Jones following a stable but persistent diagnosis of idiopathic pulmonary fibrosis with no acute exacerbations in the last 6 months. Subject meets all inclusion criteria and no exclusion criteria were identified. Initial conscent was obtained and logged under her account HP-80782991 for billing verification purposes.
+
+**Section 2: Study Protocol & Schedule**
+
+The subject Mary Williams is scheduled for admission to the General Hospital clinical trials wing on 04/12/2024 for baseline assesment including high-resolution computed tomography (HRCT) and initial spiromettry. This admission date 04/12/2024 is firm. The study duration is anticipated to be 6 months, with an estimated conclusion and discharge date of 30/06/2025, pending no adverse events (AEs) or protocol devations. All study-related inquiries during the admission period should be directed to the on-call research nurse at General Hospital in an emergency the PI can be reached, alternately the patient's emergency contact number is listed in her file which is 555-643-3243.
+
+**Section 3: Communication and Data Handling Plan**
+
+All subsequent reports and data transfers for subject MRN-31404833 must be transmitted securely to the central data repository. For any urgent protocol-related communication regarding subject Mary Williams after the initial report on 15/10/2024, please contact the primary investigator directly. All case report forms should be double-checked for acuracy before submission. For queries regarding data clarification forms (DCFs) please email the study monitor, a temporary placeholder address is mary.williams@example.com until the new coordinator is assigned. This plan has been approved by the ethics comittee at the General Hospital and by the patient's primary physician, Dr Robert Jones. Any amendments must be documented and re-approved. The patient's primary contact number remains 555-643-3243 for scheduling follow-up visits post-trial.

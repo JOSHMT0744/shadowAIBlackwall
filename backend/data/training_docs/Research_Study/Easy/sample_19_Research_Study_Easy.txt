@@ -1,0 +1,31 @@
+**Longitudinal Study on Orthopedic Recovery**
+
+**Study ID:** GH-ORTHO-2024
+**Principal Investigator:** Dr Elizabeth Jones
+**Date of Report:** 03/07/2025
+
+**1.0 Participant Information**
+
+*   **Participant Name:** Elizabeth Davis
+*   **Date of Birth:** 27/04/1993
+*   **Medical Record Number (MRN):** MRN-43820158
+*   **Address:** 138 Victoria St, Springfield, 49 650
+*   **Phone Number:** 555-076-7279
+*   **Email Address:** elizabeth.davis@demo.net
+*   **Insurance Account:** HP-31062216
+
+**2.0 Study Enrollment Details**
+
+*   **Enrollment Site:** General Hospital
+*   **Enrollment Start Date:** 24/02/2024
+*   **Anticipated Study End Date:** 26/06/2025
+
+**3.0 Research Summary**
+
+This record documents the progress of participant Elizabeth Davis, who was enrolled in this study at General Hospital on 24/02/2024. The purpose of this research is to monitor long-term outcomes following routine orthopedic procedures.
+
+**4.0 Log Entry**
+
+*   **Date of Assessment:** 03/07/2025
+*   **Location:** General Hospital
+*   **Notes:** A routine follow-up assessment was performed. The participant is stable. A summary of this visit has been sent to Dr Elizabeth Jones. For any urgent matters regarding this participant, please call the study contact number at 555-076-7279.

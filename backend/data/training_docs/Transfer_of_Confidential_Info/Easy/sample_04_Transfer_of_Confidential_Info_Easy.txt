@@ -1,0 +1,28 @@
+**CONFIDENTIAL INFORMATION TRANSFER**
+
+**DATE:** 04/01/2025
+**TO:** Dr John Johnson
+**FROM:** General Hospital
+**FAX:** 555-733-2520
+
+**SUBJECT:** Transfer of Records for Patient: James Martinez, MRN-50094269
+
+**PATIENT DETAILS**
+
+*   **Full Name:** James Martinez
+*   **Date of Birth:** 29/01/1956
+*   **Medical Record Number (MRN):** MRN-50094269
+*   **Address:** 80 Station Road, Springfield, 39 719
+*   **Primary Phone:** 555-105-9097
+*   **Email Address:** james.martinez@test.org
+
+**CASE INFORMATION**
+
+*   **Referring Physician:** Dr John Johnson
+*   **Treating Facility:** General Hospital
+*   **Admission Date:** 27/11/2024
+*   **Discharge Date:** 05/08/2025
+
+**MESSAGE**
+
+Attached are the records for James Martinez regarding his stay at General Hospital starting 27/11/2024. A discharge summary was completed on 04/01/2025. The patient can be reached at 555-105-9097. Please direct any inquiries to our records department.

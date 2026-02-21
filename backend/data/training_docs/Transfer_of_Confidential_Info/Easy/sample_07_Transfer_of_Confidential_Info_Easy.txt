@@ -1,0 +1,29 @@
+**CONFIDENTIAL INFORMATION TRANSFER MEMORANDUM**
+
+**TO:** Receiving Medical Records Department
+**FROM:** General Hospital Records Administration
+**DATE:** 04/06/2025
+**SUBJECT:** Transfer of Confidential Records for William Miller, MRN-76443523
+
+This document contains confidential patient information. Please handle it in accordance with all privacy regulations.
+
+**PATIENT IDENTIFICATION**
+- **Full Name:** William Miller
+- **Date of Birth:** 20/08/1983
+- **Medical Record Number (MRN):** MRN-76443523
+- **Health Plan Account:** HP-14840751
+
+**CONTACT INFORMATION**
+- **Address:** 136 Park Avenue, Durham, 59 980
+- **Primary Phone:** 555-071-6444
+- **Fax Number:** 555-380-0756
+- **Email Address:** william.miller@example.com
+
+**ENCOUNTER DETAILS**
+- **Treating Facility:** General Hospital
+- **Referring Physician:** Dr Michael Rodriguez
+- **Admission Date:** 12/03/2025
+- **Discharge Date:** 20/10/2025
+
+**SUMMARY NOTE**
+This is a summary of care for William Miller. He was admitted to General Hospital on 12/03/2025. His contact phone number on file is 555-071-6444. The most recent assessment was conducted at General Hospital on 04/06/2025. A copy of that report was sent to Dr Michael Rodriguez.

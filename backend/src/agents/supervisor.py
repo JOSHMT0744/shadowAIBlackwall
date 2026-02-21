@@ -40,7 +40,7 @@ def supervisor_node(state: RedactionState) -> dict:
     next_descrambler_prompt = state.get("descrambler_prompt") or get_prompt("descrambler")
     
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0.1)
+        llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
         structured_llm = llm.with_structured_output(SupervisorFeedback)
         
         # System prompt with ARL rules

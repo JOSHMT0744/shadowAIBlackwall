@@ -1,0 +1,22 @@
+Confidential Document - Property of General Hospital Research Division
+
+**Clinical Trial Plan: A Phase III, Double-Blind, Placebo-Controlled Study to Evaluate the Efficacy and Safety of CardioReg-X in Geriatric Patients with Essential Hypertension**
+
+**Prtocol ID:** CRX-GH-2024-003
+**Effective Date:** 04/01/2025
+
+**1.0 Introduction & Rationale**
+
+This document outlines the protocol for a clinical investigation into CardioReg-X. The study aims to determine the pharmacokinetics and therapeutic efficacy of a novel ACE inhibitor in an elderly population. The primary endpoint will be the change in mean 24-hour ambulatory systolic blood pressure (SBP) from baseline to Week 12. The principal investigator for this study is Dr John Johnson, based at the central study site, General Hospital.
+
+**2.0 Subject Selection and Enrollment**
+
+Inclusion criteria requires patients over 65 with a documented history of hypertension. The initial and sole subject for this single-patient compassionate use arm of the study is James Martinez (DOB 29/01/1956), who underwent preliminary screening and was consented on 27/11/2024. The subject's unique identifier for the duration of this trial will be his existing medical record number, MRN-50094269. All electronic communication regarding subject status should be directed to the study coordinator and cross-referenced with the subject's designated e-mail, james.martinez@test.org for logging purposes. The patient James Martinez met all criteria during his initial assesment.
+
+**3.0 Study Methodology & Procedures**
+
+Following the baseline visit conducted at General Hospital on 27/11/2024 the subject will begin a 12-week treatment period. The investigational medicinal product (IMP) will be delivered directly to the subjects primary residence which is listed in the file as 80 Station Road, Springfield, 39 719, and delivery confirmations will be coordinated via the subject's listed telephone number 555-105-9097. The titration schedule requires weekly telephone follow-ups; if the subject cannot be reached at his primary line (555-105-9097) after three attempts, a home visit will be triggered. Vital signs, AEs (adverse events), and concomitant medications will be documented at each point of contact. This study is projected to conclude on or before 05/08/2025.
+
+**4.0 Data Reporting and Correspondence**
+
+All case report forms (CRFs) must be completed within 48 hours of a subject encounter. Any serious adverse event (SAE) requires immediate notification. A completed SAE form must be sent via secure fax to the office of Dr John Johnson the PI for this study at 555-733-2520. All original source documents and patient records will be maintained and archived at the initiating site, General Hospital, for a period of no less than 15 years post-study completion. Final report generated 04/01/2025.

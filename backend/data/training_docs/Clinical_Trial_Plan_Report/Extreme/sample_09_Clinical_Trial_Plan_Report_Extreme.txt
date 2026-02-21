@@ -1,0 +1,81 @@
+**CONFIDENTIAL**
+
+**Clinical Trial Protocol: CARDIO-ADVANCE-3**
+
+**Protocol Version:** 3.1
+**NCT Identifier:** NCT09218843
+**Sponsor:** FuturaGen Pharmaceuticals
+
+**Date of Protocol:** 03/04/2025
+
+---
+
+### **1.0 ADMINISTRATIVE INFORMATION**
+
+**1.1 Principal Investigator (PI):** Dr. Alistair Finch, MD, PhD
+
+**1.2 Co-Investigator(s) at Primary Site (General Hospital):**
+- Dr. Eleanor Vance, Cardiology
+- Dr. Samuel Chen, Biostatistics
+Note: Consultation records from external physicians, such as the referral note from Dr Jennifer Miller for a reference patient (see Appendix C), must be included in the Trial Master File (TMF).
+
+---
+
+### **3.0 SUBJECT SELECTION AND ENROLLMENT**
+
+**3.1 Inclusion Criteria**
+
+Subjects must meet ALL of the following criteria to be eligible for enrollment:
+1.  Age 45-75 years.
+2.  Documented history of stable coronary artery disease.
+3.  Signed Informed Consent Form (ICF).
+
+**3.2 Exclusion Criteria**
+
+Subjects meeting ANY of the following criteria are NOT eligible:
+1.  Acute myocardial infarction within 6 months of the screening visit.
+2.  Participation in another investigational drug trial within 90 days.
+3.  Residence outside the primary catchment area (e.g., beyond the greater Bristol metropolitan region).
+
+**3.3 Subject Profile Example (For Training Purposes)**
+
+To illustrate the screening process, consider the following anonymized profile based on a historical patient record. A prospective candidate, let's call him Michael Williams, was first evaluated for a precursor study following an index event logged on 07/07/2024. This subject (internal trial ID T-881; original hospital identifier MRN-01017752) provides a useful baseline for our recruitment team. The subject's projected study completion and final data lock is estimated for 21/12/2025.
+
+---
+
+### **7.0 DATA MANAGEMENT AND RECORD KEEPING**
+
+**7.1 Source Data Verification (SDV)**
+
+Monitors will perform 100% SDV on critical data points. This includes verifying subject identifiers against source hospital records. For instance, the subject identified as T-881, Michael Williams, has records originating from the General Hospital system.
+
+**7.2 Electronic Data Capture (EDC)**
+
+All trial data will be entered into the MedStat EDC system. Legacy data must be transcribed accurately. Note on a recent data import test: A file from General Hospital dated 03/04/2025 contained contact information that required manual validation. The primary telephone number listed for subject T-881 was 555-788-8657; this must be cross-referenced with the ICF. All email correspondence (e.g., scheduling reminders sent to michael.williams@demo.net) will be logged via a separate communications tracking module.
+
+---
+
+**APPENDIX B: Sample Data Extraction from Legacy E.H.R.**
+
+The following is a machine-readable text block representing a typical patient data import from the General Hospital (GH) mainframe system. Parsing protocols must account for such formatting inconsistencies.
+
+`>>BEGIN_RECORD`
+`PAT_ID:MRN-01017752//PAT_NAME:Michael Williams//DOB:30/07/1971//`
+`CONTACT_INFO:PRIMARY_TEL=555-788-8657;`
+`ADDR:116 Church Road`
+`Bristol`
+`71 546.`
+`INSURANCE_DATA:PAYER=HealthPlus;POLICY_ID=HP-76792111.`
+`>>END_RECORD`
+
+---
+
+**APPENDIX C: Referenced Historical Consultation Note (Excerpt)**
+
+**SUBJECT:** Anonymized Patient Profile [Reference Only]
+**DATE OF ASSESSMENT:** 03/04/2025
+**FACILITY OF ASSESSMENT:** General Hospital
+**REFERRING MD:** Dr Jennifer Miller
+
+**HISTORY:**
+The patient, admitted initially on 07/07/2024, is being followed for routine assessment. This individual's case demonstrates the target demographic for the CARDIO-ADVANCE-3 trial. Review of demographics confirms stable residence and contactability, which is a key feasibility requirement.

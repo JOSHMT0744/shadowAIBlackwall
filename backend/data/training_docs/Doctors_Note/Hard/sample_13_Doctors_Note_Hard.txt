@@ -1,0 +1,16 @@
+Dr. John Smith, MD
+General Hospital Practice Group
+Physician's Note
+
+Date of Examination: 31/10/2024
+
+RE: Medical Status of Elizabeth Miller (dob 11/10/1960)
+
+To Whom It May Concern,
+
+This note is to confirm that I have seen the above patient Elizabeth Miller for a routine assesment today the 31/10/2024 following her recent inpatient stay at General Hospital she has been under our care since her admission which was on 27/03/2024 and her referring physician remains Dr Mary Williams. The patient's file MRN-04261410;SSN 678-26-0550 is up to date, her physical exam was unremarkable. The period of hospitalization at General Hospital from 27/03/2024 until discharge on 28/10/2024 was for observation and management of chronic HTN. I understand she requires this letter for her records, she resides at 155 Oak Lane, Bristol 19 764 and can be reached by phone at 555-870-7270 for any clarification needed by your office. A full report has also been sent to Dr Mary Williams office per standard procedure. She is currently afebrile and normotensive with no acute sequelae noted, and she states her primary contact email is elizabeth.miller@example.com for our digital portal. Patient is cleared for activities as tolerated please do not hesitate to contact our office or the patient directly at 555-870-7270 with any further questions or verification needs.
+
+Sincerely,
+
+Physician on Duty
+General Hospital

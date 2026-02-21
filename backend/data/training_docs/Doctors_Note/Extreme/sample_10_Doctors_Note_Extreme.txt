@@ -1,0 +1,33 @@
+**ORTHOPEDIC CONSULTATION NOTE**
+*An affiliate of the Greater Leeds Health Network*
+
+**DATE OF SERVICE:** 21 / 08 / 2025
+**ATTENDING:** Dr. A. Smith, MD
+
+**PATIENT IDENTIFICATION:**
+Name: Garcia,
+Linda
+DOB: 18-NOV-1964 (Pt. self-confirms date as 18/11/1964)
+Address on file:
+21 Victoria St
+Leeds,
+Postal code: 62 205
+Pt. Record ID (internal): P-3490-MRN-36786780. Billed under plan HP-42655093.
+
+**SUBJECTIVE:**
+This is a follow-up visit for patient Linda Garcia, referred by primary care provider Dr Linda Jones for ongoing orthopedic assessment. Patient presents today (21/08/2025) for routine evaluation post-admission to General Hospital. The admission, which commenced on 05/01/2025, was for observation. Patient denies any acute complaints. She states her best contact number is still the one we have on record, 555-121-0736, and she can receive test result notifications via her email, which she wrote down for us as linda.garcia@test.org.
+
+**PAST MEDICAL HISTORY / RECORD REVIEW:**
+Review of chart from the main General Hospital system. Initial inpatient consult was on 05/01/2025. It is noted there is a data entry anomaly in the system showing a discharge date of 07/08/2024, which predates the admission; this appears to be an error from a prior, unrelated visit and should be disregarded for this episode of care. The patient, Linda Garcia, confirms she was seen at General Hospital this year.
+
+**ASSESSMENT & PLAN:**
+Patient is clinically stable. No new orthopedic concerns raised.
+1.  Continue current conservative management.
+2.  Follow-up in 6 months or PRN for any change in status.
+3.  A summary of this visit has been prepared for the referring physician. Per office protocol, all faxes to Dr Linda Jones' clinic are sent to their secure line, 555-925-1170.
+4.  Patient advised to use the main hospital line for scheduling but can reach our nurse triage directly using her verified callback number (555-121-0736) if needed.
+
+Electronically Signed,
+Dr. A. Smith, MD
+Orthopedics, General Hospital Network
+Report finalized: Aug 21, 2025

@@ -1,0 +1,17 @@
+CardioVascular Dynamics Initiative (CVDI) - Subject File Review
+Protocol ID: CVDI-2024-GH-08B
+
+Subject Enrollment and Data Abstraction Log
+Entry Date: 06/07/2025
+
+1.0 Subject Identification and Baseline Data
+
+The paticipant, identified for this retrospective cohort analysis is Patricia Miller born on 07/04/1962, assigned study ID based on her existing medical record number MRN-34935658. All informed consent forms were signed and are on file any questions can be directed to the study coordinator via email at patricia.miller@example.com which is the contact we have for her. Residential data indicates a stable address at 77 Oak Lane, Durham, facilitating longitudinal follow-up the postal code is 07 186. The participant’s primary care liason, Dr Michael Williams, provided initial referral documentation for enrollment. For cross-referencing with federal health databases, the subject's unique identifier is 527-37-5384.
+
+2.0 Clinical Event Timeline and Assesment
+
+Subject enrollment commenced following an index admission at General Hospital on 26/12/2024, the primary complaint was non-acute allowing for baseline echocardiographic parameters to be established. The subject Patricia Miller remained under observation for an extended period, with a final discharge noted on 07/07/2025. Her billing and insurance data is cross-linked with account HP-10423879 for study cost-analysis. Throughout the admission which began on 26/12/2024, all telemetry data was captured and stored on the secure server at General Hospital. For direct contact or urgent updates the number we used was 555-995-3445 though all formal communications were sent via postal mail or secure message.
+
+3.0 Data Analysis and Further Correspondence
+
+The final assesment conducted at General Hospital on 06/07/2025 indicated no significant changes in LVEF or other key cardiac biomarkers, she is considered a stable control subject for this arm of the study. All subsequent data requests or reports should be faxed to the main research office at 555-432-9811 for proper logging in the study database It is imperative that Dr Michael Williams recieves a copy of this summary for continuity of care. The phone contact we have confirmed is 555-995-3445.

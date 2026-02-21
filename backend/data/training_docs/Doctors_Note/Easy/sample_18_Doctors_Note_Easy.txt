@@ -1,0 +1,28 @@
+**Dr. James Garcia, MD**
+General Hospital Medical Group
+Phone: 555-356-5444 | Fax: 555-452-3064
+
+**Date:** 02/06/2024
+
+**PATIENT INFORMATION**
+**Name:** William Smith
+**Date of Birth:** 03/02/1956
+**Address:** 106 High Street, Leeds, 56 451
+**MRN:** MRN-71602568
+**SSN:** 500-05-5694
+**Health Plan:** HP-14320430
+**Email:** william.smith@demo.net
+
+**RE: Medical Visit Confirmation**
+
+To Whom It May Concern:
+
+This letter is to confirm that William Smith was seen at General Hospital on 02/06/2024 for a scheduled medical evaluation.
+
+We reviewed his case, including his admission to General Hospital on 23/05/2025 and subsequent discharge on 21/03/2024. The patient is in stable condition and is cleared to resume normal activities.
+
+Please feel free to contact my office at 555-356-5444 with any questions.
+
+Sincerely,
+
+Dr James Garcia

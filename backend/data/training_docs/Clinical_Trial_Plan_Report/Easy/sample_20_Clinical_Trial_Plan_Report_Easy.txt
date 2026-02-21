@@ -1,0 +1,29 @@
+**Clinical Trial Plan/Report**
+
+**Protocol ID:** CT-CARD-004
+**Report Generation Date:** 27/01/2026
+
+**Section 1: Subject Demographics**
+
+- **Subject Name:** John Smith
+- **Date of Birth:** 24/09/2006
+- **Medical Record Number (MRN):** MRN-22745758
+- **Social Security Number (SSN):** 532-97-3150
+- **Health Plan Account:** HP-14081950
+- **Full Address:** 26 Church Road, Birmingham, 96 189
+- **Primary Phone Number:** 555-244-0631
+- **Fax Number:** 555-685-7659
+- **Email Address:** john.smith@example.com
+
+**Section 2: Trial Information**
+
+- **Principal Investigator:** Dr Linda Davis
+- **Clinical Site:** General Hospital
+- **Subject Enrollment Date:** 06/04/2024
+- **Projected Trial Completion Date:** 13/01/2026
+
+**Section 3: Status Summary**
+
+This report summarizes the participation of subject John Smith in the clinical trial conducted at General Hospital. The subject was enrolled on 06/04/2024 by the principal investigator, Dr Linda Davis. All communications regarding this subject should reference MRN-22745758. The contact phone number for the subject is 555-244-0631.
+
+A routine assessment was performed at General Hospital on 27/01/2026. The subject remains in stable condition and continues to be monitored as per the study protocol. The responsible facility remains General Hospital.

@@ -1,0 +1,37 @@
+**Longitudinal Health Monitoring Study - Participant Record**
+
+**Study ID:** LHM-2024-009
+
+**Principal Investigator:** Dr Robert Miller
+
+**Date of Record Creation:** 11/06/2024
+
+**Study Site:** General Hospital
+
+---
+
+**Participant Details**
+
+*   **Participant Name:** Mary Smith
+*   **Date of Birth:** 19/03/1984
+*   **Medical Record Number (MRN):** MRN-07625936
+*   **Address:** 80 Oak Lane, Manchester, 21 869
+*   **Contact Phone:** 555-053-4761
+*   **Contact Email:** mary.smith@test.org
+*   **Fax Number:** 555-867-5698
+
+---
+
+**Study Enrollment Information**
+
+*   **Referring Physician:** Dr Robert Miller
+*   **Enrollment Date:** 25/06/2024
+*   **Study Start Date:** 25/06/2024
+*   **Anticipated End Date:** 21/01/2025
+
+---
+
+**Study Notes**
+
+**Entry Date: 11/06/2024**
+Participant Mary Smith was enrolled in the study at General Hospital. The initial screening was conducted at General Hospital. All participant contact information has been verified. The primary phone number is 555-053-4761.

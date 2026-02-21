@@ -1,0 +1,51 @@
+A Longitudinal Study on Inter-System Patient Record Portability
+
+Authored by: Dr. A. Wembley, PhD, Institute for Clinical Data Science
+
+Date of Publication Draft: 07/07/2027
+
+**ABSTRACT**
+
+This study examines the challenges of maintaining data integrity for patients receiving care across multiple facilities. We analyze a single patient's journey over a one-year period to highlight critical data transfer failure points. The focus is on a specific case originating from the Bristol area, demonstrating how fragmented records can impact continuity of care. The findings propose a unified data protocol.
+
+**1.0 METHODOLOGY**
+
+Selection criteria for our index case required a subject with records distributed across at least two clinical information systems. The subject was selected from a cohort of patients enrolled for longitudinal monitoring post-2024.
+Data extraction was performed on 28/06/2025 from the primary repository at
+General Hospital.
+Anonymization note: To preserve privacy in this pre-publication draft, all identifying information is supposed to be masked. The following details are placeholders for the final redaction process.
+
+Case Identifier: GH-LR-01
+Participant Name: Linda Rodriguez
+DoB: 28/04/1990
+
+**2.0 CASE PRESENTATION: Subject GH-LR-01**
+
+The participant's journey highlights significant data discrepancies. Initial enrollment into our monitoring program was logged on 14/11/2025 at the central research site, the General Hospital campus. This was subsequent to a routine discharge event which occurred much earlier, on 22/02/2025, from an affiliate outpatient clinic (records for this event were incomplete).
+
+The participant's demographic data itself showed signs of fragmentation.
+The primary address on file was listed as coming from a database updated last year:
+Record {
+    Street: 58 Station Road
+    City: Bristol
+    Post: 59 917
+}
+
+The referring physician, a Dr Robert Garcia, was correctly noted in the initial intake paperwork. However, a system audit on 28/06/2025 failed to link his provider ID to the inpatient stay record at General Hospital. This is a critical failure in the continuity chain. The original referral from Dr Robert Garcia was based on assessments conducted prior to the study enrollment date of 14/11/2025.
+
+**3.0 ANALYSIS OF DATA ARTIFACTS**
+
+We analyzed several data artifacts associated with the case for Linda Rodriguez.
+The primary Medical Record Number (MRN) was stable across systems;
+the assigned value is MRN-75761649.
+However, the associated insurance identifier was not. The active plan code,
+HP-55032107, was only present in the billing system, not the clinical EHR.
+
+Communication logs provide further examples.
+An automated system correctly used the primary contact number (a note in the log read: "SMS_CONF_SENT_TO_555-978-3056").
+In contrast, an administrative request for external records was erroneously sent to a legacy machine at the affiliated clinic, a fax with number 555-667-6398, which has been decommissioned since 2023.
+
+**4.0 APPENDIX - RAW DATA SAMPLE LOG**
+
+// Data Stream Capture from GH System Sync //
+`{event:"RECORD_UPDATE", timestamp:"1687910400", user:"sys_admin", details:"Manual sync triggered for P.t. record MRN-75761649. Cross-referencing insurance policy HP-55032107. Discrepancy noted in contact details. Primary phone 555-978-3056 confirmed. Secondary contact (email: linda.rodriguez@test.org) flagged for validation."}`

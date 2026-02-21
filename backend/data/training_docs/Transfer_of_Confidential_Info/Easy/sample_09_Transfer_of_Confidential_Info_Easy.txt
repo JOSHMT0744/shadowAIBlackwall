@@ -1,0 +1,29 @@
+CONFIDENTIAL INFORMATION TRANSFER
+
+TO: Referring Physician Services
+FROM: Records Department, General Hospital
+DATE: 03/04/2025
+SUBJECT: Transfer of Records for Patient: Michael Williams
+
+This document accompanies the transfer of medical records for the following patient, as requested by Dr Jennifer Miller.
+
+***PATIENT IDENTIFICATION***
+
+Patient Name: Michael Williams
+Date of Birth: 30/07/1971
+Medical Record Number: MRN-01017752
+Health Plan Number: HP-76792111
+Address: 116 Church Road, Bristol, 71 546
+Phone: 555-788-8657
+Email: michael.williams@demo.net
+
+***ENCLOSED RECORD SUMMARY***
+
+Facility of Record: General Hospital
+Admission Date: 07/07/2024
+Projected Discharge Date: 21/12/2025
+Date of Last Report: 03/04/2025
+
+***NOTES***
+
+The patient, Michael Williams, was admitted to General Hospital on 07/07/2024. The primary contact number listed for the patient during this admission was 555-788-8657. All enclosed documentation originates from General Hospital. Please direct any correspondence to Dr Jennifer Miller.

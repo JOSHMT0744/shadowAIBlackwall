@@ -30,8 +30,8 @@ class RedactionResult(BaseModel):
 
 def scrambler_node(state: RedactionState) -> dict:
     """Scrambler agent node for document obfuscation."""
-    # Initialize the LLM with 1.5 Pro
-    llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro", temperature=0.0)
+    # Initialize the LLM with 2.5 Pro
+    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.0)
 
     # Bind structured output
     structured_llm = llm.with_structured_output(RedactionResult)
