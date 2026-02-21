@@ -5,7 +5,7 @@ An agentic AI security obfuscator designed to redact sensitive information from 
 ## Project Overview
 shadowAIBlackwall uses an adversarial multi-agent system built on **LangGraph** to automate the redaction and verification process. The system consists of three primary agents:
 - **Redactor (The Scrambler):** Obfuscates sensitive data with minimal information loss.
-- **Evaluator (The Unscrabler):** Attempts to reconstruct redacted information as an adversary.
+- **Evaluator (The Descrambler):** Attempts to reconstruct redacted information as an adversary.
 - **Supervisor:** Orchestrates the competition and ensures both agents improve through self-modification and reinforcement learning.
 
 ## Technical Documentation
