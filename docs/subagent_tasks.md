@@ -1,62 +1,66 @@
-# Subagent Tasks: Backend Development
+# Subagent Tasks: LangGraph Adversarial Redaction Engine
 
-This document outlines the tasks required for the subagents to build the backend of the **shadowAIBlackwall** application. The backend is an Adversarial Reinforcement Learning (ARL) framework built with LangGraph and the Claude API.
+This document outlines the tasks required for the subagents to build the backend of the **shadowAIBlackwall** application, aligned with the `docs/broadInfraArchPlan.md`.
 
-## Phase 1: Core Agent Implementation
+## Phase 1: Core Agent Implementation (COMPLETED)
 
-### Task 1.1: Implement the Redactor Agent
+- [x] Implement the Scrambler Agent.
+- [x] Implement the Descrambler Agent.
+- [x] Implement the Supervisor Agent.
 
-- [x] Create `backend/src/agents/redactor.py`.
-- [x] Implement a LangChain `ChatAnthropic` runnable using Claude API.
-- [x] Define the base prompt instructing the Redactor to obfuscate data with minimal information loss.
-- [x] Structure the output using Pydantic to ensure it returns cleanly formatted redacted text.
+## Phase 2: LangGraph Orchestration (COMPLETED)
 
-### Task 1.2: Implement the Evaluator Agent
+- [x] Define Graph State (`RedactionState`).
+- [x] Build the Workflow Loop.
 
-- [x] Create `backend/src/agents/evaluator.py`.
-- [x] Implement a LangChain `ChatAnthropic` runnable.
-- [x] Define the base prompt instructing the Evaluator to play the role of an adversary trying to guess obfuscated information.
-- [x] Structure the output using Pydantic (e.g., a structured list of guessed values).
+### Task 1.1: Implement the Scrambler Agent
+
+- [x] Ensure `backend/src/agents/scrambler.py` is fully implemented using Claude API.
+- [x] Configure `structured_output` to produce both `redacted_text` and a `redaction_manifest` (what was changed and why).
+- [x] Implement reading the `scrambler_prompt` from state or local prompt store.
+
+### Task 1.2: Implement the Descrambler Agent
+
+- [x] Ensure `backend/src/agents/descrambler.py` is fully implemented using Claude API.
+- [x] Configure `structured_output` to produce `descrambler_findings` (suspected PHI and confidence scores).
+- [x] Restrict input to strictly ONLY the `redacted_text` (no original document access).
 
 ### Task 1.3: Implement the Supervisor Agent
 
-- [ ] Create `backend/src/agents/supervisor.py`.
-- [ ] Implement the scoring logic for both agents based on the adversarial results.
-- [ ] Create the logic to prompt the Redactor/Evaluator for a "self-reflection" and "prompt rewrite" when scores are low.
-- [ ] Implement a mechanism to store and load the evolving prompts.
+- [x] Implement `backend/src/agents/supervisor.py`.
+- [x] Integrate the Scoring logic for P (Privacy) and U (Utility) to calculate Q score.
+- [x] Implement the prompt-patching logic "RL-lite" where the supervisor provides a textual patch for the next iteration.
 
-## Phase 2: LangGraph Orchestration
+## Phase 3: Utilities and Scoring (COMPLETED)
 
-### Task 2.1: Define Graph State
+- [x] Scoring Framework Implementation (P & U calculation).
 
-- [ ] Create `backend/src/graph/state.py`.
-- [ ] Define a `TypedDict` or Pydantic model `AgentEvolutionState` that stores the original doc, map, redacted doc, guesses, scores, and messages.
+### Task 3.1: Scoring Framework Implementation
 
-### Task 2.2: Build the Workflow
+- [x] Create `backend/src/scoring/privacy.py` (P1 and P2 calculation).
+- [x] Create `backend/src/scoring/utility.py` (U1 and U2 calculation, requiring `sentence-transformers`).
+- [x] Create `backend/src/scoring/combined.py` (Q score calculation).
 
-- [ ] Create `backend/src/graph/workflow.py`.
-- [ ] Initialize the `StateGraph`.
-- [ ] Add the Redactor, Evaluator, and Supervisor nodes.
-- [ ] Define the edges establishing the adversarial turn-based loop (Redactor -> Evaluator -> Supervisor).
-- [ ] Implement conditional edges from the Supervisor to handle the self-modification loop (whether to iterate or end).
+## Phase 4: MVP Integration & Testing (FOR SUBAGENTS)
 
-## Phase 3: Utilities and Tooling
+### Task 4.1: API Layer Setup
 
-### Task 3.1: Scoring & Metrics Utilities
+- [x] Create `backend/src/main.py`.
+- [x] Implement a FastAPI application.
+- [x] Create a `POST /api/redact` endpoint that accepts text, runs the LangGraph loop, and returns the final `RedactionState`. (Claimed by AntiGravity)
 
-- [ ] Create `backend/src/utils/metrics.py`.
-- [ ] Implement an information loss metric (e.g., using a lightweight HuggingFace embedding model for cosine similarity).
-- [ ] Implement a redaction accuracy metric (comparing Evaluator guesses against the true confidential map).
+### Task 4.2: Prompt Versioning & Persistence (COMPLETED)
 
-### Task 3.2: Local Execution & Testing
+- [x] Update `backend/src/prompts/store.py` to allow writing prompts to disk. (Claimed by AntiGravity - DONE)
+- [x] Ensure that when the Supervisor generates a patch, it gets appended to the version history of the Scrambler/Descrambler prompt files. (Claimed by AntiGravity - DONE)
 
-- [ ] Update `backend/main.py` or create a Jupyter notebook to run tests.
-- [ ] Write integration tests for a full round of the LangGraph execution using dummy API keys or a mocked LLM.
+### Task 4.3: Configuration and Data Dictionaries (COMPLETED - ARCHITECT)
 
----
+- [x] Set up `backend/src/config.py` with 18 HIPAA Safe Harbor definitions and GDPR PII categories.
+- [x] Subagents must inject these config constants into the prompt templates based on the payload (e.g., redact for HIPAA vs redact for GDPR). (Claimed by AntiGravity)
 
-**Note for Subagents**:
+### Task 4.4: End-to-End Evaluation Script
 
-- Ensure all code strictly uses the Anthropic Claude API for LLM integrations.
-- Focus on robust Pydantic parsing for inter-agent communication boundaries.
-- Adhere to the architecture defined in `docs/backend_architecture.md`.
+- [x] Create `backend/scripts/evaluate.py`. (Claimed by AntiGravity - DONE)
+- [x] Load the synthetic data from `sample_01.json`. (Claimed by AntiGravity - DONE)
+- [x] Run the workflow synchronously and print out the progression of P, U, and Q scores across iterations. (Claimed by AntiGravity - DONE)
