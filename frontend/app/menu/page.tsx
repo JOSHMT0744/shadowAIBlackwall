@@ -1,6 +1,72 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { useGlitch } from "react-powerglitch";
+
+const UploadCard = ({
+  onClick,
+  glitchTrigger,
+}: {
+  onClick: () => void;
+  glitchTrigger: number;
+}) => {
+  const glitch = useGlitch({
+    playMode: "manual",
+    createContainers: false,
+    hideOverflow: false,
+    timing: {
+      duration: 600,
+      iterations: 1,
+    },
+    glitchTimeSpan: false,
+    shake: {
+      velocity: 15,
+      amplitudeX: 0.05,
+      amplitudeY: 0.02,
+    },
+    slice: {
+      count: 6,
+      velocity: 12,
+      minHeight: 0.02,
+      maxHeight: 0.15,
+      hueRotate: false,
+    },
+    pulse: false,
+  });
+
+  useEffect(() => {
+    if (glitchTrigger === 0) return;
+    glitch.startGlitch();
+    const t = setTimeout(() => glitch.stopGlitch(), 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [glitchTrigger]);
+
+  return (
+    <div
+      className="w-1/3 h-full opacity-50 cursor-pointer"
+      onClick={onClick}
+    >
+      <div ref={glitch.ref} className="relative overflow-hidden w-full h-full">
+        <div className="absolute inset-0 w-full h-full z-10 flex items-end p-4 px-8">
+          <div className="w-full py-4 bg-neutral-800 border border-neutral-600 text-neutral-500 text-2xl flex items-center justify-center">
+            Upload
+          </div>
+        </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom left, transparent calc(50% - 0.75px), rgb(82,82,82) calc(50% - 0.75px), rgb(82,82,82) calc(50% + 0.75px), transparent calc(50% + 0.75px))",
+          }}
+        />
+        <div className="absolute top-0 left-0 w-3 h-3 bg-neutral-600" />
+        <div className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-600" />
+      </div>
+    </div>
+  );
+};
 
 const NotchedCell = ({
   row,
@@ -116,6 +182,7 @@ const NotchedCell = ({
 const TOTAL = 3200;
 
 const Page = () => {
+  const router = useRouter();
   const cols = 12;
   const rows = 8;
   const maxDiag = cols - 1 + rows - 1;
@@ -128,6 +195,31 @@ const Page = () => {
   const [topNum, setTopNum] = useState(0);
   const [botNum, setBotNum] = useState(0);
   const progressRef = useRef(0);
+
+  const [glitchTriggers, setGlitchTriggers] = useState([0, 0, 0, 0]);
+
+  const triggerRandomGlitch = useCallback(() => {
+    const idx = Math.floor(Math.random() * 4);
+    setGlitchTriggers((prev) => {
+      const next = [...prev];
+      next[idx]++;
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!transitionDone) return;
+    let timeout: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const delay = 1500 + Math.random() * 2000;
+      timeout = setTimeout(() => {
+        triggerRandomGlitch();
+        schedule();
+      }, delay);
+    };
+    schedule();
+    return () => clearTimeout(timeout);
+  }, [transitionDone, triggerRandomGlitch]);
 
   useEffect(() => {
     setVisible(false);
@@ -171,33 +263,33 @@ const Page = () => {
 
   useEffect(() => {
     if (!transitionDone) return;
+    let alive = true;
     let interval: ReturnType<typeof setInterval> | undefined;
     let resetTimeout: ReturnType<typeof setTimeout> | undefined;
 
     const startCycle = () => {
+      if (!alive) return;
+      progressRef.current = 0;
+      setProgress(0);
+
       interval = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= TOTAL) {
-            if (interval) clearInterval(interval);
-            interval = undefined;
-            resetTimeout = setTimeout(() => {
-              setProgress(0);
-              progressRef.current = 0;
-              startCycle();
-            }, 2000);
-            return TOTAL;
-          }
-          const increment = Math.floor(Math.random() * 18) + 3;
-          const next = Math.min(prev + increment, TOTAL);
-          progressRef.current = next;
-          return next;
-        });
+        if (!alive) { clearInterval(interval!); return; }
+        const next = Math.min(progressRef.current + Math.floor(Math.random() * 18) + 3, TOTAL);
+        progressRef.current = next;
+        setProgress(next);
+
+        if (next >= TOTAL) {
+          clearInterval(interval!);
+          interval = undefined;
+          resetTimeout = setTimeout(() => startCycle(), 2000);
+        }
       }, 50);
     };
 
     startCycle();
 
     return () => {
+      alive = false;
       if (interval) clearInterval(interval);
       if (resetTimeout) clearTimeout(resetTimeout);
     };
@@ -307,72 +399,12 @@ const Page = () => {
                     </div>
                   </div>
                 </div>
-                <div className="w-1/3 h-full relative overflow-hidden opacity-50">
-                  <div className="absolute inset-0 w-full h-full z-10 flex items-end p-4 px-8">
-                    <div className="w-full py-4 bg-neutral-800 border border-neutral-600 text-neutral-500 text-2xl flex items-center justify-center">
-                      Offline
-                    </div>
-                  </div>
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom left, transparent calc(50% - 0.75px), rgb(82,82,82) calc(50% - 0.75px), rgb(82,82,82) calc(50% + 0.75px), transparent calc(50% + 0.75px))",
-                    }}
-                  />
-                  <div className="absolute top-0 left-0 w-3 h-3 bg-neutral-600" />
-                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-600" />
-                </div>
+                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[0]} />
               </div>
               <div className="h-1/2 w-full flex space-x-4">
-                <div className="w-1/3 h-full relative overflow-hidden opacity-50">
-                  <div className="absolute inset-0 w-full h-full z-10 flex items-end p-4 px-8">
-                    <div className="w-full py-4 bg-neutral-800 border border-neutral-600 text-neutral-500 text-2xl flex items-center justify-center">
-                      Offline
-                    </div>
-                  </div>
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom left, transparent calc(50% - 0.75px), rgb(82,82,82) calc(50% - 0.75px), rgb(82,82,82) calc(50% + 0.75px), transparent calc(50% + 0.75px))",
-                    }}
-                  />
-                  <div className="absolute top-0 left-0 w-3 h-3 bg-neutral-600" />
-                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-600" />
-                </div>
-                <div className="w-1/3 h-full relative overflow-hidden opacity-50">
-                  <div className="absolute inset-0 w-full h-full z-10 flex items-end p-4 px-8">
-                    <div className="w-full py-4 bg-neutral-800 border border-neutral-600 text-neutral-500 text-2xl flex items-center justify-center">
-                      Offline
-                    </div>
-                  </div>
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom left, transparent calc(50% - 0.75px), rgb(82,82,82) calc(50% - 0.75px), rgb(82,82,82) calc(50% + 0.75px), transparent calc(50% + 0.75px))",
-                    }}
-                  />
-                  <div className="absolute top-0 left-0 w-3 h-3 bg-neutral-600" />
-                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-600" />
-                </div>
-                <div className="w-1/3 h-full relative overflow-hidden opacity-50">
-                  <div className="absolute inset-0 w-full h-full z-10 flex items-end p-4 px-8">
-                    <div className="w-full py-4 bg-neutral-800 border border-neutral-600 text-neutral-500 text-2xl flex items-center justify-center">
-                      Offline
-                    </div>
-                  </div>
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom left, transparent calc(50% - 0.75px), rgb(82,82,82) calc(50% - 0.75px), rgb(82,82,82) calc(50% + 0.75px), transparent calc(50% + 0.75px))",
-                    }}
-                  />
-                  <div className="absolute top-0 left-0 w-3 h-3 bg-neutral-600" />
-                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-neutral-600" />
-                </div>
+                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[1]} />
+                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[2]} />
+                <UploadCard onClick={() => router.push("/upload")} glitchTrigger={glitchTriggers[3]} />
               </div>
             </div>
           </div>

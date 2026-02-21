@@ -11,6 +11,7 @@
   --color-neutral-320: #c8c8c8;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-space-mono: var(--font-space-mono);
   --font-unique: var(--font-unique);
 }
 
@@ -24,7 +25,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-space-mono), monospace;
 }
 
 @keyframes blink {

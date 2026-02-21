@@ -48,7 +48,15 @@ const CONTENT: Block[] = [
   },
 ];
 
-// ── Abstraction mapping (disabled for now) ───────────────────────────────────
+// ── Abstraction mapping ──────────────────────────────────────────────────────
+
+const ABSTRACTIONS: Record<string, string> = {
+  "Cash flow": "Financial Metric",
+  cash: "currency",
+  Berlin: "German City",
+  Financial: "Monetary",
+  "12 FTEs": "employee count",
+};
 
 // ── Scramble engine ──────────────────────────────────────────────────────────
 
@@ -56,70 +64,180 @@ const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const TICK_MS = 40;
 const SCRAMBLE_LEAD_TICKS = 15;
 const BLACKOUT_EVERY = 2;
+const BLACKED_WAIT_TICKS = Math.ceil(2000 / TICK_MS);
+const REVEAL_EVERY = 2;
+const ADJUST_EVERY = 3;
 
 function randomChar(): string {
   return CHARS[Math.floor(Math.random() * CHARS.length)];
 }
 
-function scrambleArr(len: number, source: string): string[] {
-  const arr: string[] = [];
-  for (let i = 0; i < len; i++) {
-    arr.push(source[i] === " " ? " " : randomChar());
-  }
-  return arr;
-}
+type Slot = {
+  char: string;
+  blacked: boolean;
+  maxWidth: "1ch" | "0";
+};
 
-function ScrambleSpan({ original }: { original: string }) {
-  const [chars, setChars] = useState<string[]>(() => scrambleArr(original.length, original));
-  const [mask, setMask] = useState<boolean[]>(() =>
-    Array(original.length).fill(false)
+function ScrambleSpan({
+  original,
+  abstraction,
+}: {
+  original: string;
+  abstraction: string;
+}) {
+  const [slots, setSlots] = useState<Slot[]>(() =>
+    original.split("").map((ch) => ({
+      char: ch === " " ? " " : randomChar(),
+      blacked: false,
+      maxWidth: "1ch" as const,
+    }))
   );
 
   useEffect(() => {
-    const len = original.length;
+    const oLen = original.length;
+    const aLen = abstraction.length;
+    const minLen = Math.min(oLen, aLen);
+
+    let phase: "scramble" | "blacked" | "reveal" | "adjust" | "done" = "scramble";
     let tick = 0;
     let blackedCount = 0;
-    let done = false;
+    let revealedCount = 0;
+    let adjustedCount = 0;
 
-    setChars(scrambleArr(len, original));
-    setMask(Array(len).fill(false));
+    setSlots(
+      original.split("").map((ch) => ({
+        char: ch === " " ? " " : randomChar(),
+        blacked: false,
+        maxWidth: "1ch" as const,
+      }))
+    );
 
     const interval = setInterval(() => {
-      if (done) return;
       tick++;
 
-      setChars(scrambleArr(len, original));
+      if (phase === "scramble") {
+        setSlots((prev) =>
+          prev.map((s, i) => ({
+            ...s,
+            char: original[i] === " " ? " " : randomChar(),
+          }))
+        );
 
-      if (tick > SCRAMBLE_LEAD_TICKS && tick % BLACKOUT_EVERY === 0 && blackedCount < len) {
-        const idx = blackedCount++;
-        setMask((prev) => {
-          const n = [...prev];
-          n[idx] = true;
-          return n;
-        });
+        if (tick > SCRAMBLE_LEAD_TICKS && tick % BLACKOUT_EVERY === 0 && blackedCount < oLen) {
+          const idx = blackedCount++;
+          setSlots((prev) => {
+            const n = [...prev];
+            n[idx] = { ...n[idx], blacked: true };
+            return n;
+          });
+        }
+
+        if (blackedCount >= oLen) {
+          phase = "blacked";
+          tick = 0;
+
+          setSlots((prev) => {
+            const n: Slot[] = [];
+            for (let i = 0; i < oLen; i++) {
+              n.push({
+                char: i < aLen ? abstraction[i] : prev[i].char,
+                blacked: true,
+                maxWidth: "1ch",
+              });
+            }
+            return n;
+          });
+        }
+        return;
       }
 
-      if (blackedCount >= len) {
-        done = true;
-        clearInterval(interval);
+      if (phase === "blacked") {
+        if (tick >= BLACKED_WAIT_TICKS) {
+          phase = "reveal";
+          tick = 0;
+          revealedCount = 0;
+        }
+        return;
+      }
+
+      if (phase === "reveal") {
+        if (tick % REVEAL_EVERY === 0 && revealedCount < minLen) {
+          const idx = revealedCount++;
+          setSlots((prev) => {
+            const n = [...prev];
+            n[idx] = { ...n[idx], blacked: false };
+            return n;
+          });
+        }
+
+        if (revealedCount >= minLen) {
+          if (oLen === aLen) {
+            phase = "done";
+            clearInterval(interval);
+          } else {
+            phase = "adjust";
+            tick = 0;
+            adjustedCount = 0;
+
+            if (aLen > oLen) {
+              // extra chars will be typed in one at a time during adjust
+            }
+          }
+        }
+        return;
+      }
+
+      if (phase === "adjust") {
+        if (aLen < oLen) {
+          if (tick % ADJUST_EVERY === 0 && adjustedCount < oLen - aLen) {
+            const idx = aLen + adjustedCount++;
+            setSlots((prev) => {
+              const n = [...prev];
+              n[idx] = { ...n[idx], maxWidth: "0" };
+              return n;
+            });
+          }
+          if (adjustedCount >= oLen - aLen) {
+            phase = "done";
+            clearInterval(interval);
+          }
+        } else {
+          if (tick % ADJUST_EVERY === 0 && adjustedCount < aLen - oLen) {
+            const charIdx = oLen + adjustedCount++;
+            setSlots((prev) => [
+              ...prev,
+              { char: abstraction[charIdx], blacked: false, maxWidth: "1ch" },
+            ]);
+          }
+          if (adjustedCount >= aLen - oLen) {
+            phase = "done";
+            clearInterval(interval);
+          }
+        }
+        return;
       }
     }, TICK_MS);
 
     return () => clearInterval(interval);
-  }, [original]);
+  }, [original, abstraction]);
 
   return (
     <span className="font-mono select-none inline-flex">
-      {chars.map((ch, i) => (
+      {slots.map((s, i) => (
         <span
           key={i}
           style={{
-            backgroundColor: mask[i] ? "rgb(23,23,23)" : "transparent",
-            color: mask[i] ? "rgb(23,23,23)" : "inherit",
-            transition: "background-color 80ms ease, color 80ms ease",
+            display: "inline-block",
+            maxWidth: s.maxWidth,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            backgroundColor: s.blacked ? "rgb(23,23,23)" : "transparent",
+            color: s.blacked ? "rgb(23,23,23)" : "inherit",
+            transition:
+              "max-width 250ms ease, background-color 80ms ease, color 80ms ease",
           }}
         >
-          {ch === " " ? "\u00A0" : ch}
+          {s.char === " " ? "\u00A0" : s.char}
         </span>
       ))}
     </span>
@@ -181,10 +299,12 @@ function parseText(
   return segments.flatMap((seg, i) => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
+      const abs = ABSTRACTIONS[phrase] ?? phrase;
       return [
         <ScrambleSpan
           key={`${keyPrefix}-s${i}-${resetKey}`}
           original={phrase}
+          abstraction={abs}
         />,
       ];
     }
