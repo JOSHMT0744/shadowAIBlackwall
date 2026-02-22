@@ -27,7 +27,7 @@ The loop runs until the combined quality score **Q** is high enough or the maxim
    - Stores this iteration’s experience in Mem0 for both agents.
    - Retrieves relevant past memories for scrambler and descrambler.
    - If not converged: runs the GEPA reflective optimizer to produce new full system prompts, saves them to prompt history, and passes them (and the retrieved memories) into state for the next iteration.
-   - Sets `converged` to true if **Q ≥ 0.92** or **iteration ≥ max_iterations**.
+   - Sets `converged` to true if **Q ≥ 0.95** or **iteration ≥ max_iterations**.
 6. **Conditional edge:** If `converged`, the graph ends; otherwise the next node is **Scrambler** again (same state, updated prompts and memories).
 7. **Output:** The API returns the best redacted text (by Q), manifest, findings, scores, iteration count, and converged flag.
 
@@ -125,7 +125,7 @@ When `ground_truth_phi` is missing, privacy defaults to 1.0; utility falls back 
   - When the descrambler correctly infers ground-truth PHI, **P2** drops (reconstruction rate goes up), so **P** and thus **Q** drop. When the descrambler finds little or nothing that matches ground truth, P2 and P are high—the scrambler’s obfuscation is effective.
 
 - **Q** is the single number the loop optimizes: **Q = 0.7×P + 0.3×U**.  
-  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.92** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
+  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.95** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
 
 ---
 

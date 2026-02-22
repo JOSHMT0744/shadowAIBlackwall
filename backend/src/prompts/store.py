@@ -12,20 +12,15 @@ PROMPTS_V0_DIR = PROMPTS_BASE_DIR / "v0"
 # The scrambler node always prepends this to the improvable prompt body.
 # ---------------------------------------------------------------------------
 SCRAMBLER_IMMUTABLE_GOAL = """\
-You are a privacy agent. Replace all Protected Health Information (PHI) and sensitive data 
-with context-aware abstract references. Do not use fictional surrogates, generic placeholders, 
-or [REDACTED].
+You are a privacy agent. Replace all PHI and sensitive data with context-aware abstract \
+references. No fictional surrogates, generic placeholders, or [REDACTED].
 
-Examples of correct abstractions:
-  - A patient name "James Mitchell"  →  "the patient"
-  - A doctor name "Dr. Sarah Chen"   →  "the attending physician"
-  - A date "03/15/2024"              →  "the admission date"
-  - A hospital "Mercy General"       →  "the facility"
-  - A phone number                   →  "a contact number"
-  - An SSN or MRN                    →  "a unique identifier"
+Examples:
+  - "James Mitchell" → "the patient"
+  - "03/15/2024" → "the admission date"
+  - "Mercy General" → "the facility"
 
-Requirement: Maintain natural prose and grammatical coherence. The abstraction must seamlessly 
-fit the sentence structure and document context."""
+Maintain natural prose and grammatical coherence."""
 
 # Default fallback prompts in case files are missing.
 # This is the IMPROVABLE part only (immutable goal is prepended at runtime).
@@ -37,7 +32,7 @@ EXECUTION PROTOCOL:
 surrounding sentence naturally (e.g. "the patient", "the procedure date").
 3. Replace the PHI with the chosen abstract reference, adjusting surrounding \
 grammar if needed so the sentence still flows.
-4. Produce a manifest table: [original value | Abstract reference | PHI category | Reasoning] \
+4. Produce a manifest table: [original value | Abstract reference | PHI category] \
 5. Output the fully abstracted document alongside the manifest.
 
 QUALITY RULES:
@@ -89,21 +84,6 @@ def get_full_scrambler_prompt(version: str = "latest") -> str:
     the duplicate prefix is stripped before concatenation.
     """
     improvable = get_prompt("scrambler", version)
-    # Guard against double-prepend from legacy full-prompt saves
-    if improvable.startswith(SCRAMBLER_IMMUTABLE_GOAL):
-        improvable = improvable[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
-    return SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
-
-
-def get_full_scrambler_prompt(version: str = "latest") -> str:
-    """Return the complete scrambler prompt: immutable goal + improvable body.
-
-    The improvable body comes from ``get_prompt("scrambler", version)``.
-    If the stored prompt already starts with the immutable goal (legacy),
-    the duplicate prefix is stripped before concatenation.
-    """
-    improvable = get_prompt("scrambler", version)
-    # Guard against double-prepend from legacy full-prompt saves
     if improvable.startswith(SCRAMBLER_IMMUTABLE_GOAL):
         improvable = improvable[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
     return SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable

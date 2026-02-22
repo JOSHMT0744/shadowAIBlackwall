@@ -30,12 +30,22 @@ class RedactionResult(BaseModel):
     manifest: List[RedactionEntryPydantic] = Field(description="List of all abstractions made to the text.")
 
 
+_scrambler_llm = None
+
+
+def _get_scrambler_llm():
+    global _scrambler_llm
+    if _scrambler_llm is None:
+        _scrambler_llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+    return _scrambler_llm
+
+
 def scrambler_node(state: RedactionState) -> dict:
     """Scrambler agent node: abstract PHI with context-aware references
     while preserving semantic meaning.  Memories from prior iterations
     are injected as additional context when available."""
 
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+    llm = _get_scrambler_llm()
     structured_llm = llm.with_structured_output(RedactionResult)
 
     # Build full prompt: immutable goal (fixed) + improvable body (evolves)
