@@ -36,7 +36,7 @@ def scrambler_node(state: RedactionState) -> dict:
     are injected as additional context when available."""
 
     # Initialize LLM
-    llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0)
+    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0)
 
     # Bind structured output
     structured_llm = llm.with_structured_output(RedactionResult)

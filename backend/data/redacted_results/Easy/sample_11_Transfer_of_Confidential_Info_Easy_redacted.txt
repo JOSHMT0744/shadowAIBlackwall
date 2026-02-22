@@ -1,28 +1,28 @@
 CONFIDENTIAL INFORMATION TRANSFER
 
-TO: Dr. David Chen
-FROM: City Central Medical Center, Records Department
-DATE: 15/07/2026
-SUBJECT: Transfer of Records for Maria Flores
+TO: the recipient physician
+FROM: the sending facility, Records Department
+DATE: the transfer date
+SUBJECT: Transfer of Records for the patient
 
-This document accompanies the clinical report for the patient Maria Flores, dated 15/07/2026. Please find the relevant details summarized below.
+This document accompanies the clinical report for the patient, dated the transfer date. Please find the relevant details summarized below.
 
 Patient Demographics:
-*   Full Name: Maria Flores
-*   Date of Birth: 12/05/1991
-*   Medical Record Number (MRN): MRN-84392017
+*   Full Name: the patient
+*   Date of Birth: the patient's date of birth
+*   Medical Record Number (MRN): the patient's medical record number
 
 Contact Information:
-*   Address: 123 Maple Avenue, Springfield, 60302
-*   Primary Phone: 555-432-1098
-*   Fax: 555-876-5432
-*   Email Address: maria.flores@example.com
+*   Address: the patient's address
+*   Primary Phone: the patient's primary phone number
+*   Fax: the patient's fax number
+*   Email Address: the patient's email address
 
 Clinical and Administrative Details:
-*   Health Plan Account: HP-67129843
-*   Referring Physician: Dr. David Chen
-*   Treatment Facility: City Central Medical Center
-*   Admission Date: 03/12/2026
-*   Discharge Date: 11/12/2026
+*   Health Plan Account: the patient's health plan account number
+*   Referring Physician: the referring physician
+*   Treatment Facility: the treatment facility
+*   Admission Date: the admission date
+*   Discharge Date: the discharge date
 
-The patient was admitted to City Central Medical Center on 03/12/2026. The primary contact number on file is 555-432-1098. Please add these records to the patient's file for continuity of care.
+The patient was admitted to the treatment facility on the admission date. The primary contact number on file is the patient's primary phone number. Please add these records to the patient's file for continuity of care.

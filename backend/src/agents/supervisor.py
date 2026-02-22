@@ -140,7 +140,7 @@ def supervisor_node(state: RedactionState) -> dict:
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0.1)
+        llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
         # Placeholder for SupervisorFeedback if missing (it seems to be missing in imports anyway)
         class SupervisorFeedback(BaseModel):
             patches: str

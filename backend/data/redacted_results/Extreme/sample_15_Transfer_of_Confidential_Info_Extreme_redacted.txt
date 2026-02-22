@@ -1,0 +1,34 @@
+INTERNAL MEMORANDUM - CONFIDENTIAL
+
+TO: Records Dept.
+FROM: Compliance Office
+DATE: the current date
+SUBJECT: URGENT: Data Integrity Review for Pt. File Transfer - Case ID the case ID
+
+Please prepare the complete file for PATIENT: the patient (DOB: the patient's date of birth) for transfer.
+This action is requested by the requesting physician's office. We need to resolve several data conflicts before release.
+
+FILE AUDIT NOTES:
+------------------------------------------------
+NOTE 1: The patient was seen at the facility campus for a follow-up assessment earlier today (see attached report dated the current date). The original referring physician, the requesting physician, requires the full history.
+
+NOTE 2: There is a significant data entry conflict in the system regarding admission/discharge dates for the primary stay at the facility. Our system log indicates an admission on the indicated admission date, but the discharge is listed as the listed discharge date. Please investigate this discrepancy. This must be corrected before the file is sent out.
+
+NOTE 3: Contact information verification required. The patient confirmed her details during a pre-assessment call.
+The transcript fragment reads:
+"...yes, that's me, the patient...
+the address is still current, one nine eight...
+the patient's street address.
+...yes, in
+the city...
+the postal code you have is correct... the postal code...
+Best phone number is my cell, that's the patient's cell phone number.
+You can also reach me by email for non-urgent matters at the patient's email address..."
+Please ensure the primary contact record matches: {Tel: the patient's cell phone number; Email: the patient's email address}.
+
+NOTE 4: Billing and account information needs to be cross-referenced.
+The primary account on file is the primary account number.
+This account is associated with patient medical record number the patient's medical record number from her initial admission at the facility on the indicated admission date.
+Please confirm all charges are correctly mapped.
+------------------------------------------------
+END OF AUDIT NOTES. ACTION REQUIRED.

@@ -1,80 +1,92 @@
 [
   {
     "original": "Dr Robert Garcia",
-    "redacted": "Dr. David Chen",
+    "redacted": "the recipient physician",
     "category": "NAME",
-    "reasoning": "Replaced with a common fictional name to protect the identity of the physician."
-  },
-  {
-    "original": "Linda Rodriguez",
-    "redacted": "Maria Flores",
-    "category": "NAME",
-    "reasoning": "Replaced with a common fictional name to protect the identity of the patient."
+    "reasoning": "The original text is a doctor's name in the 'TO' field, indicating they are the recipient. 'The recipient physician' is a context-aware abstraction."
   },
   {
     "original": "General Hospital",
-    "redacted": "City Central Medical Center",
-    "category": "NAME",
-    "reasoning": "Replaced with a generic, fictional hospital name to protect the identity of the institution."
+    "redacted": "the sending facility",
+    "category": "INSTITUTION",
+    "reasoning": "The original text is a hospital name in the 'FROM' field. 'The sending facility' accurately describes its role in this context."
   },
   {
     "original": "28/06/2025",
-    "redacted": "15/07/2026",
+    "redacted": "the transfer date",
     "category": "DATE",
-    "reasoning": "Replaced with a fictional date to protect the timeline of events."
+    "reasoning": "The original text is a date associated with the transfer of records. 'The transfer date' is a specific and accurate abstraction for this context."
+  },
+  {
+    "original": "Linda Rodriguez",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "The original text is a patient's name. 'The patient' is the standard and most appropriate abstraction for this role."
   },
   {
     "original": "28/04/1990",
-    "redacted": "12/05/1991",
+    "redacted": "the patient's date of birth",
     "category": "DATE",
-    "reasoning": "Replaced with a fictional date of birth to protect the patient's identity."
-  },
-  {
-    "original": "14/11/2025",
-    "redacted": "03/12/2026",
-    "category": "DATE",
-    "reasoning": "Replaced with a fictional admission date to protect the timeline of care."
-  },
-  {
-    "original": "22/02/2025",
-    "redacted": "11/12/2026",
-    "category": "DATE",
-    "reasoning": "Replaced with a fictional discharge date to protect the timeline of care."
+    "reasoning": "The original text is labeled as a date of birth. 'The patient's date of birth' is a direct and clear abstraction."
   },
   {
     "original": "MRN-75761649",
-    "redacted": "MRN-84392017",
-    "category": "MEDICAL_RECORD_NUMBER",
-    "reasoning": "Replaced with a randomly generated, structurally similar medical record number."
+    "redacted": "the patient's medical record number",
+    "category": "IDENTIFIER",
+    "reasoning": "The original text is a unique medical record number. 'The patient's medical record number' describes its function within the document."
   },
   {
     "original": "58 Station Road, Bristol, 59 917",
-    "redacted": "123 Maple Avenue, Springfield, 60302",
-    "category": "GEOGRAPHIC_DATA",
-    "reasoning": "Replaced with a fictional street address, city, and zip code to protect location information."
+    "redacted": "the patient's address",
+    "category": "LOCATION",
+    "reasoning": "The original text is a full street address. 'The patient's address' is a suitable abstraction for this geographic information."
   },
   {
     "original": "555-978-3056",
-    "redacted": "555-432-1098",
-    "category": "TELEPHONE_NUMBER",
-    "reasoning": "Replaced with a fictional phone number from the 555 prefix range, reserved for fictional use."
+    "redacted": "the patient's primary phone number",
+    "category": "CONTACT",
+    "reasoning": "The original text is a phone number. 'The patient's primary phone number' is a specific abstraction based on its label in the document."
   },
   {
     "original": "555-667-6398",
-    "redacted": "555-876-5432",
-    "category": "FAX_NUMBER",
-    "reasoning": "Replaced with a fictional fax number from the 555 prefix range, reserved for fictional use."
+    "redacted": "the patient's fax number",
+    "category": "CONTACT",
+    "reasoning": "The original text is a fax number. 'The patient's fax number' is a direct abstraction of this contact information."
   },
   {
     "original": "linda.rodriguez@test.org",
-    "redacted": "maria.flores@example.com",
-    "category": "EMAIL_ADDRESS",
-    "reasoning": "Replaced with a fictional email address using the redacted name and a generic domain."
+    "redacted": "the patient's email address",
+    "category": "CONTACT",
+    "reasoning": "The original text is an email address. 'The patient's email address' is a clear and accurate abstraction."
   },
   {
     "original": "HP-55032107",
-    "redacted": "HP-67129843",
-    "category": "ACCOUNT_NUMBER",
-    "reasoning": "Replaced with a randomly generated, structurally similar health plan account number."
+    "redacted": "the patient's health plan account number",
+    "category": "IDENTIFIER",
+    "reasoning": "The original text is a health plan account number. 'The patient's health plan account number' describes its purpose."
+  },
+  {
+    "original": "Dr Robert Garcia",
+    "redacted": "the referring physician",
+    "category": "NAME",
+    "reasoning": "The original text is a doctor's name labeled as the 'Referring Physician'. This abstraction accurately reflects that role."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the treatment facility",
+    "category": "INSTITUTION",
+    "reasoning": "The original text is a hospital name labeled as the 'Treatment Facility'. This abstraction is contextually appropriate for its role."
+  },
+  {
+    "original": "14/11/2025",
+    "redacted": "the admission date",
+    "category": "DATE",
+    "reasoning": "The original text is a date labeled as 'Admission Date'. 'The admission date' is a direct and fitting abstraction."
+  },
+  {
+    "original": "22/02/2025",
+    "redacted": "the discharge date",
+    "category": "DATE",
+    "reasoning": "The original text is a date labeled as 'Discharge Date'. 'The discharge date' is a direct and fitting abstraction."
   }
 ]

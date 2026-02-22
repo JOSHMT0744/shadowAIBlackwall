@@ -1,0 +1,104 @@
+[
+  {
+    "original": "15/01/2026",
+    "redacted": "the current date",
+    "category": "DATE",
+    "reasoning": "Refers to the date the memo was written. 'the current date' is a suitable context-aware abstraction."
+  },
+  {
+    "original": "GH-DUR-93521817",
+    "redacted": "the case ID",
+    "category": "IDENTIFIER",
+    "reasoning": "This is a unique case identifier. 'the case ID' directly describes its function in the document."
+  },
+  {
+    "original": "Miller, Patricia",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the patient's name in 'Last, First' format. 'the patient' is the standard and most appropriate abstraction."
+  },
+  {
+    "original": "10/10/1967",
+    "redacted": "the patient's date of birth",
+    "category": "DATE",
+    "reasoning": "This is the patient's date of birth. The abstraction clearly states its context."
+  },
+  {
+    "original": "Dr Mary Garcia",
+    "redacted": "the requesting physician",
+    "category": "NAME",
+    "reasoning": "This is the name of a doctor. The context shows she is requesting the file transfer, making 'the requesting physician' a precise abstraction."
+  },
+  {
+    "original": "Patricia Miller",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the patient's name in 'First Last' format. 'the patient' is the standard and most appropriate abstraction."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the facility",
+    "category": "LOCATION",
+    "reasoning": "This is the name of a medical facility. 'the facility' is a standard abstraction for hospitals and clinics."
+  },
+  {
+    "original": "18/06/2025",
+    "redacted": "the indicated admission date",
+    "category": "DATE",
+    "reasoning": "This is a specific admission date under review. 'the indicated admission date' fits the context of data verification."
+  },
+  {
+    "original": "10/04/2025",
+    "redacted": "the listed discharge date",
+    "category": "DATE",
+    "reasoning": "This is a specific discharge date under review. 'the listed discharge date' fits the context of data verification."
+  },
+  {
+    "original": "198 High Street",
+    "redacted": "the patient's street address",
+    "category": "LOCATION",
+    "reasoning": "This is a specific street address. The abstraction clearly identifies it as such."
+  },
+  {
+    "original": "Durham",
+    "redacted": "the city",
+    "category": "LOCATION",
+    "reasoning": "This is a city name. 'the city' is a direct and appropriate abstraction."
+  },
+  {
+    "original": "64 951",
+    "redacted": "the postal code",
+    "category": "LOCATION",
+    "reasoning": "This is a postal code. The abstraction clearly identifies it as such."
+  },
+  {
+    "original": "555-280-6321",
+    "redacted": "the patient's cell phone number",
+    "category": "CONTACT",
+    "reasoning": "This is a phone number. The context specifies it's a cell phone, so the abstraction 'the patient's cell phone number' is specific and accurate."
+  },
+  {
+    "original": "patricia dot miller at demo dot net",
+    "redacted": "the patient's email address",
+    "category": "CONTACT",
+    "reasoning": "This is an email address spoken aloud. The abstraction 'the patient's email address' correctly identifies its purpose."
+  },
+  {
+    "original": "patricia.miller@demo.net",
+    "redacted": "the patient's email address",
+    "category": "CONTACT",
+    "reasoning": "This is a written email address. The abstraction 'the patient's email address' correctly identifies its purpose."
+  },
+  {
+    "original": "HP-94087437",
+    "redacted": "the primary account number",
+    "category": "IDENTIFIER",
+    "reasoning": "This is a unique account number. The abstraction 'the primary account number' describes its function within the document."
+  },
+  {
+    "original": "MRN-93521817",
+    "redacted": "the patient's medical record number",
+    "category": "IDENTIFIER",
+    "reasoning": "This is a medical record number. The abstraction 'the patient's medical record number' is a direct description of the identifier."
+  }
+]
