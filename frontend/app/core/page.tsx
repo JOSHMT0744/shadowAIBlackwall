@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useGlitch } from "react-powerglitch";
 import { AnimatePresence, motion } from "framer-motion";
@@ -662,6 +662,128 @@ const DevilHead = ({ dissolving, laughing }: { dissolving: boolean; laughing: bo
   </div>
 );
 
+// ── Emission gene panel constants ────────────────────────────────────────────
+
+const EM_MUTATE_COLOR = "rgb(163,230,53)";
+const EM_SETTLED_COLOR = "rgb(250,250,250)";
+const EM_ANIM_MS = 320;
+const EM_FADE_MS = 400;
+const EM_COL_STAGGER = 25;
+const EM_MUTATE_STAGGER = 50;
+const EM_NUM_COLS = 20;
+
+const ROLE_NAMES = ["SUPERVISOR", "REDACTOR", "DAEMON"];
+
+const EM_SECTION_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"];
+const EM_SECTION_NAMES = ["HELIX_A", "HELIX_B", "HELIX_C", "HELIX_D", "HELIX_E"];
+const EM_SECTION_CODES = [14, 27, 33, 8, 41];
+const EM_SECTION_LABELS = ["Sequenced", "Encoded", "Spliced", "Bonded", "Paired"];
+const EM_SECTION_PROMPTS = [
+  "Analyze the upstream regulatory region for transcription factor binding motifs and predict expression under oxidative stress conditions...",
+  "Cross-reference the variant call set against ClinVar entries with pathogenic significance and flag novel missense mutations in exon 4...",
+  "Generate a codon-optimized sequence for mammalian expression, ensuring GC content between 45-65% while preserving native splice signals...",
+  "Simulate protein folding dynamics for the mutant isoform at 310K and compare RMSD trajectories against the wild-type crystal structure...",
+  "Map the epigenetic landscape across the CpG island cluster and identify differentially methylated regions between treated and control cohorts...",
+];
+
+const EM_SECTIONS: number[][] = [
+  [0, 1, 2, 3],
+  [4, 5, 6, 7],
+  [8, 9, 10, 11],
+  [12, 13, 14, 15],
+  [16, 17, 18, 19],
+];
+
+const emColToSection = new Map<number, number>();
+EM_SECTIONS.forEach((indices, si) => {
+  indices.forEach((ci) => emColToSection.set(ci, si));
+});
+
+function emSeededRng(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function emGenerateCols(seed: number): { w: number; side: "top" | "bottom" }[] {
+  const rng = emSeededRng(seed);
+  return Array.from({ length: EM_NUM_COLS }, () => ({
+    w: Math.floor(rng() * 37) + 8,
+    side: rng() > 0.5 ? ("top" as const) : ("bottom" as const),
+  }));
+}
+
+const ROLE_COLS = ROLE_NAMES.map((_, i) => emGenerateCols((i + 1) * 7919));
+
+type EmSwitchPhase = "idle" | "out-start" | "out-run" | "in-start" | "in-run";
+type EmMutatePhase = "idle" | "out-start" | "out-run" | "in-start" | "in-run";
+
+const EM_BRACKET_LEN = 6;
+const EM_BRACKET_INSET = 3;
+
+const EmCornerBrackets = ({ width, height }: { width: number; height: number }) => {
+  const l = EM_BRACKET_LEN;
+  const o = EM_BRACKET_INSET;
+  const color = "rgb(212,212,212)";
+  return (
+    <svg
+      className="absolute inset-0 pointer-events-none"
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      shapeRendering="crispEdges"
+    >
+      <line x1={o} y1={o} x2={o + l} y2={o} stroke={color} strokeWidth="1" />
+      <line x1={o} y1={o} x2={o} y2={o + l} stroke={color} strokeWidth="1" />
+      <line x1={width - o - l} y1={o} x2={width - o} y2={o} stroke={color} strokeWidth="1" />
+      <line x1={width - o} y1={o} x2={width - o} y2={o + l} stroke={color} strokeWidth="1" />
+      <line x1={o} y1={height - o} x2={o + l} y2={height - o} stroke={color} strokeWidth="1" />
+      <line x1={o} y1={height - o - l} x2={o} y2={height - o} stroke={color} strokeWidth="1" />
+      <line x1={width - o - l} y1={height - o} x2={width - o} y2={height - o} stroke={color} strokeWidth="1" />
+      <line x1={width - o} y1={height - o - l} x2={width - o} y2={height - o} stroke={color} strokeWidth="1" />
+    </svg>
+  );
+};
+
+const RoleItem = ({
+  name,
+  selected,
+  onClick,
+}: {
+  name: string;
+  selected: boolean;
+  onClick: () => void;
+}) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const { width, height } = el.getBoundingClientRect();
+      setSize({ w: Math.round(width), h: Math.round(height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <button
+      ref={ref}
+      onClick={onClick}
+      className={`relative w-full px-4 py-5 text-center font-mono text-base tracking-[0.2em] uppercase transition-colors cursor-pointer ${
+        selected ? "text-neutral-50" : "text-neutral-500 hover:text-neutral-300"
+      }`}
+    >
+      {selected && size.w > 0 && <EmCornerBrackets width={size.w} height={size.h} />}
+      {name}
+    </button>
+  );
+};
+
 const CorePage = () => {
   const [vaults, setVaults] = useState<VaultSummary[]>([]);
   const [selectedVault, setSelectedVault] = useState<VaultSummary | null>({
@@ -673,12 +795,11 @@ const CorePage = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [terminateHover, setTerminateHover] = useState(false);
-  const [analyzeHover, setAnalyzeHover] = useState(false);
-  const [analyzeOpen, setAnalyzeOpen] = useState(false);
-  const [collapseHover, setCollapseHover] = useState(false);
   const [terminateFlash, setTerminateFlash] = useState(false);
   const [devilDissolving, setDevilDissolving] = useState(false);
   const [devilDead, setDevilDead] = useState(false);
+  const [terminateKilled, setTerminateKilled] = useState(false);
+  const [postSecureTerminate, setPostSecureTerminate] = useState(false);
   const [carouselIdx, setCarouselIdx] = useState(0);
   const [loadSlide, setLoadSlide] = useState(0);
   const [loadFilled, setLoadFilled] = useState(0);
@@ -689,6 +810,16 @@ const CorePage = () => {
   const [breathing, setBreathing] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [savePhase, setSavePhase] = useState(0);
+
+  const [emSelected, setEmSelected] = useState(0);
+  const [emDisplayIdx, setEmDisplayIdx] = useState(0);
+  const [emSwitchPhase, setEmSwitchPhase] = useState<EmSwitchPhase>("idle");
+  const [emHovered, setEmHovered] = useState<number | null>(null);
+  const [emMutated, setEmMutated] = useState<Set<number>>(new Set());
+  const [emFading, setEmFading] = useState<Set<number>>(new Set());
+  const [emMutateTarget, setEmMutateTarget] = useState<number | null>(null);
+  const [emMutatePhase, setEmMutatePhase] = useState<EmMutatePhase>("idle");
+  const emTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
     if (!selectedVault) {
@@ -799,11 +930,14 @@ const CorePage = () => {
   }, [phase, loadSlide, loadFilled]);
 
   const handleReset = useCallback(() => {
+    setSelectedVault({ id: "example", name: "NEXACORP", code: 4071, itemCount: 23 });
     setPhase("loading");
     setLoadSlide(0);
     setLoadFilled(0);
     setDevilDead(false);
     setDevilDissolving(false);
+    setTerminateKilled(false);
+    setPostSecureTerminate(false);
     setResetKey((k) => k + 1);
   }, []);
 
@@ -829,9 +963,21 @@ const CorePage = () => {
     setSelectedVault(vault);
     setIsOpen(false);
     setIsHovering(false);
+    setPhase("loading");
+    setLoadSlide(0);
+    setLoadFilled(0);
+    setDevilDead(false);
+    setDevilDissolving(false);
+    setTerminateKilled(false);
+    setPostSecureTerminate(false);
+    setResetKey((k) => k + 1);
   }, []);
 
   const handleTerminate = useCallback(() => {
+    const wasSecure = devilDead;
+    if (wasSecure) {
+      setPostSecureTerminate(true);
+    }
     setSelectedVault(null);
     setTerminateHover(false);
     setTerminateFlash(true);
@@ -839,8 +985,14 @@ const CorePage = () => {
     glitch.startGlitch();
     setTimeout(() => glitch.stopGlitch(), 600);
     setTimeout(() => setTerminateFlash(false), 1000);
-    setTimeout(() => setDevilDissolving(false), 2200);
-  }, [glitch]);
+    setTimeout(() => {
+      setDevilDissolving(false);
+      if (!wasSecure) {
+        setDevilDead(true);
+        setTerminateKilled(true);
+      }
+    }, 2200);
+  }, [glitch, devilDead]);
 
   useEffect(() => {
     if (!saving) return;
@@ -857,6 +1009,149 @@ const CorePage = () => {
       clearTimeout(t3);
     };
   }, [saving]);
+
+  // ── Emission panel hooks ──────────────────────────────────────────────────
+
+  const emClearTimers = useCallback(() => {
+    emTimers.current.forEach(clearTimeout);
+    emTimers.current = [];
+  }, []);
+
+  useEffect(() => emClearTimers, [emClearTimers]);
+
+  const emSvgH = 100;
+  const emHalf = emSvgH / 2;
+  const emCols = ROLE_COLS[emDisplayIdx];
+  const emRects = useMemo(() => {
+    let x = 0;
+    return emCols.map((col, i) => {
+      const rect = {
+        i,
+        x,
+        y: col.side === "bottom" ? emHalf : 0,
+        w: col.w,
+        h: emHalf,
+        section: emColToSection.get(i) ?? 0,
+      };
+      x += col.w;
+      return rect;
+    });
+  }, [emCols, emHalf]);
+
+  const emTotalW =
+    emRects.length > 0
+      ? emRects[emRects.length - 1].x + emRects[emRects.length - 1].w
+      : 1;
+
+  useEffect(() => {
+    if (emSwitchPhase === "out-start") {
+      const raf = requestAnimationFrame(() => setEmSwitchPhase("out-run"));
+      return () => cancelAnimationFrame(raf);
+    }
+    if (emSwitchPhase === "out-run") {
+      const maxDelay = (EM_NUM_COLS - 1) * EM_COL_STAGGER;
+      const t = setTimeout(() => {
+        setEmDisplayIdx(emSelected);
+        setEmMutated(new Set());
+        setEmFading(new Set());
+        setEmMutateTarget(null);
+        setEmMutatePhase("idle");
+        setEmSwitchPhase("in-start");
+      }, EM_ANIM_MS + maxDelay + 50);
+      emTimers.current.push(t);
+    }
+    if (emSwitchPhase === "in-start") {
+      const raf = requestAnimationFrame(() => setEmSwitchPhase("in-run"));
+      return () => cancelAnimationFrame(raf);
+    }
+    if (emSwitchPhase === "in-run") {
+      const maxDelay = (EM_NUM_COLS - 1) * EM_COL_STAGGER;
+      const t = setTimeout(
+        () => setEmSwitchPhase("idle"),
+        EM_ANIM_MS + maxDelay + 50
+      );
+      emTimers.current.push(t);
+    }
+  }, [emSwitchPhase, emSelected]);
+
+  const emHandleSelect = useCallback(
+    (idx: number) => {
+      if (idx === emSelected && emSwitchPhase === "idle") return;
+      if (emSwitchPhase !== "idle") return;
+      if (emMutatePhase !== "idle") return;
+      setEmSelected(idx);
+      setEmSwitchPhase("out-start");
+    },
+    [emSelected, emSwitchPhase, emMutatePhase]
+  );
+
+  useEffect(() => {
+    if (emMutatePhase === "out-start") {
+      const raf = requestAnimationFrame(() => setEmMutatePhase("out-run"));
+      return () => cancelAnimationFrame(raf);
+    }
+    if (emMutatePhase === "out-run") {
+      const maxDelay =
+        (EM_SECTIONS[emMutateTarget!].length - 1) * EM_MUTATE_STAGGER;
+      const t = setTimeout(
+        () => setEmMutatePhase("in-start"),
+        EM_ANIM_MS + maxDelay + 50
+      );
+      emTimers.current.push(t);
+    }
+    if (emMutatePhase === "in-start") {
+      const raf = requestAnimationFrame(() => setEmMutatePhase("in-run"));
+      return () => cancelAnimationFrame(raf);
+    }
+    if (emMutatePhase === "in-run") {
+      const maxDelay =
+        (EM_SECTIONS[emMutateTarget!].length - 1) * EM_MUTATE_STAGGER;
+      const t = setTimeout(() => {
+        const s = emMutateTarget!;
+        setEmMutated((prev) => new Set(prev).add(s));
+        setEmFading((prev) => new Set(prev).add(s));
+        setEmMutateTarget(null);
+        setEmMutatePhase("idle");
+        requestAnimationFrame(() => {
+          setEmFading((prev) => {
+            const next = new Set(prev);
+            next.delete(s);
+            return next;
+          });
+        });
+      }, EM_ANIM_MS + maxDelay + 50);
+      emTimers.current.push(t);
+    }
+  }, [emMutatePhase, emMutateTarget]);
+
+  const emHandleMutate = useCallback(() => {
+    if (emMutatePhase !== "idle" || emSwitchPhase !== "idle") return;
+    const available = EM_SECTIONS.map((_, i) => i).filter(
+      (i) => !emMutated.has(i)
+    );
+    if (available.length === 0) return;
+    const target = available[Math.floor(Math.random() * available.length)];
+    setEmMutateTarget(target);
+    setEmMutatePhase("out-start");
+  }, [emMutatePhase, emSwitchPhase, emMutated]);
+
+  const emLocalIdx = (colIdx: number, section: number) =>
+    EM_SECTIONS[section].indexOf(colIdx);
+
+  const emGetFill = (section: number) => {
+    if (emMutated.has(section)) {
+      if (emFading.has(section)) return EM_MUTATE_COLOR;
+      return emHovered === section
+        ? EM_SECTION_COLORS[section]
+        : EM_SETTLED_COLOR;
+    }
+    return emHovered === section ? EM_SECTION_COLORS[section] : "white";
+  };
+
+  const emIsBusy = emSwitchPhase !== "idle" || emMutatePhase !== "idle";
+  const emHoveredSection = emHovered !== null ? emHovered : null;
+  const emIsMutatedSection =
+    emHoveredSection !== null && emMutated.has(emHoveredSection);
 
   const active = selectedVault !== null;
   const trapHeight = 48;
@@ -1056,12 +1351,13 @@ const CorePage = () => {
       <div className="flex-1 min-h-0 flex flex-col gap-4 px-8 py-6 pt-16 pb-6">
         {/* Top row — two content panels */}
         <div className="flex-1 min-h-0 flex gap-4">
+          {/* Left column — 60% */}
+          <div className="flex flex-col" style={{ width: "60%" }}>
           <div
             ref={glitch.ref}
-            className="rounded-lg border border-neutral-600 overflow-visible relative transition-colors duration-500"
+            className="rounded-lg border border-neutral-600 overflow-visible relative transition-colors duration-500 flex-1 min-h-0"
             style={{
               backgroundColor: !active ? "rgb(25, 5, 5)" : "rgb(48, 48, 48)",
-              width: "60%",
               animation: terminateFlash ? "terminateShake 0.6s ease-in-out" : "none",
             }}
           >
@@ -1127,7 +1423,7 @@ const CorePage = () => {
                     <div className="flex items-center">
                       <div className="flex-1 px-4 py-2" style={{ backgroundColor: "rgba(180, 30, 30, 0.25)" }}>
                         <span className="text-[10px] tracking-[0.2em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
-                          Data Unscrambled
+                          {postSecureTerminate ? "Environment Unsecured" : "Data Unscrambled"}
                         </span>
                       </div>
                       <div className="w-fit flex items-center gap-1.5 px-4">
@@ -1142,7 +1438,7 @@ const CorePage = () => {
                       style={{ borderColor: "rgba(220, 60, 60, 0.2)" }}
                     >
                       <h2 className="text-3xl font-unique tracking-wide" style={{ color: "rgb(200, 50, 50)" }}>
-                        Secrets Exposed
+                        {postSecureTerminate ? "Environment Killed" : "Secrets Exposed"}
                       </h2>
                       <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgba(200, 50, 50, 0.5)" }}>
                         Warning: Critical data exposure detected
@@ -1220,7 +1516,11 @@ const CorePage = () => {
               )}
             </div>
           </div>
-          <div className="rounded-lg border border-neutral-600 flex flex-col overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)", width: "40%" }}>
+
+          </div>
+          {/* Right column — 40% */}
+          <div className="flex flex-col" style={{ width: "40%" }}>
+          <div className="rounded-lg border border-neutral-600 flex flex-col overflow-hidden flex-1 min-h-0" style={{ backgroundColor: "rgb(48, 48, 48)" }}>
             <div className="flex-1 flex items-center justify-center min-h-0">
               <AnimatePresence mode="wait">
                 {!devilDead ? (
@@ -1231,6 +1531,36 @@ const CorePage = () => {
                     transition={{ duration: 0.3 }}
                   >
                     <DevilHead dissolving={devilDissolving} laughing={phase === "scrambling" && carouselIdx === 1} />
+                  </motion.div>
+                ) : terminateKilled ? (
+                  <motion.div
+                    key="slayed"
+                    className="flex flex-col items-center gap-3"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  >
+                    <span
+                      className="text-neutral-100 tracking-[0.25em] uppercase"
+                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
+                    >
+                      Daemon Slayed
+                    </span>
+                  </motion.div>
+                ) : postSecureTerminate ? (
+                  <motion.div
+                    key="datawipe"
+                    className="flex flex-col items-center gap-3"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  >
+                    <span
+                      className="text-neutral-100 tracking-[0.25em] uppercase"
+                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
+                    >
+                      Data.Wipe
+                    </span>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -1414,7 +1744,7 @@ const CorePage = () => {
               </div>
             )}
           </div>
-        </div>
+          </div>
 
         <style>{`
           @keyframes lockFadeOut {
@@ -1469,115 +1799,17 @@ const CorePage = () => {
             90% { transform: translate(-1px, 0px); }
             100% { transform: translate(0, 0); }
           }
+          @keyframes runwayBlink {
+            0%, 100% { opacity: 0.12; }
+            20% { opacity: 0.9; }
+            40% { opacity: 0.12; }
+          }
         `}</style>
 
-        {/* Bottom row — slides up into place */}
-        <div
-          className="w-full shrink-0 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          style={{
-            height: analyzeOpen ? 180 : 0,
-            opacity: analyzeOpen ? 1 : 0,
-            transform: analyzeOpen ? "translateY(0)" : "translateY(40px)",
-            overflow: analyzeOpen ? "visible" : "hidden",
-          }}
-        >
-          <div
-            className="w-full flex-1 rounded-lg border border-neutral-600 flex items-center justify-center"
-            style={{ backgroundColor: "rgb(48, 48, 48)" }}
-          >
-            <button
-              onClick={handleReset}
-              className="px-4 py-2 text-sm font-medium bg-neutral-900 text-neutral-50 rounded hover:bg-neutral-700 transition-colors cursor-pointer"
-            >
-              Reset Document
-            </button>
-          </div>
-
-          {/* Collapse trapezoid — overlaps border by 1px */}
-          <div
-            onClick={() => setAnalyzeOpen(false)}
-            onMouseEnter={() => setCollapseHover(true)}
-            onMouseLeave={() => setCollapseHover(false)}
-            className="relative flex items-center justify-center select-none cursor-pointer shrink-0"
-            style={{ width: 240, height: 28, marginTop: -1 }}
-          >
-            <div
-              className="absolute inset-0 transition-all duration-300"
-              style={{
-                clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)",
-                background: collapseHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)",
-              }}
-            />
-            <div
-              className="absolute transition-all duration-300"
-              style={{
-                top: 0,
-                left: 1,
-                right: 1,
-                bottom: 1,
-                clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)",
-                background: collapseHover ? "rgb(255, 255, 255)" : "rgb(48, 48, 48)",
-              }}
-            />
-            <span
-              className="relative z-10 text-[9px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
-              style={{ color: collapseHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}
-            >
-              Collapse
-            </span>
-          </div>
         </div>
       </div>
 
-      {/* Bottom trapezoid — "Analyze Progress", only when panel is closed */}
-      {!analyzeOpen && (
-        <div
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center"
-          onMouseEnter={() => setAnalyzeHover(true)}
-          onMouseLeave={() => setAnalyzeHover(false)}
-        >
-          <div
-            onClick={() => setAnalyzeOpen(true)}
-            className="relative flex items-center justify-center select-none cursor-pointer"
-            style={{ width: 220, height: trapHeight }}
-          >
-            <div
-              className="absolute inset-0 transition-all duration-300"
-              style={{
-                clipPath: "polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)",
-                background: analyzeHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)",
-              }}
-            />
-            <div
-              className="absolute transition-all duration-300"
-              style={{
-                top: 1,
-                left: 1,
-                right: 1,
-                bottom: 0,
-                clipPath: "polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)",
-                background: analyzeHover ? "rgb(255, 255, 255)" : "rgb(38, 38, 38)",
-              }}
-            />
-            <span
-              className="relative z-10 text-[11px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
-              style={{ color: analyzeHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}
-            >
-              Analyze Progress
-            </span>
-          </div>
-          <div
-            className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-            style={{
-              width: 220,
-              maxHeight: analyzeHover ? 10 : 0,
-              opacity: analyzeHover ? 1 : 0,
-            }}
-          >
-            <div className="bg-white h-2.5 w-full" />
-          </div>
-        </div>
-      )}
+
 
       {saving && (
         <>
