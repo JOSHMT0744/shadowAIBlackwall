@@ -2,10 +2,9 @@
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import ReactMarkdown, { Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { parseText, markSubstitutions } from "@/lib/scrambleParser";
 
 type Block =
   | { type: "title"; text: string }
@@ -14,21 +13,107 @@ type Block =
   | { type: "p"; text: string }
   | { type: "list"; items: string[] };
 
+interface ManifestEntry {
+  original: string;
+  redacted: string;
+  category: string;
+}
+
 interface DocItem {
   name: string;
   category: string;
   code: number;
   status: string;
+  redactedText?: string;
+  redactionManifest?: ManifestEntry[];
 }
 
-function renderBlock(
+type ScramblePhase = "idle" | "scrambling" | "exposed" | "settled";
+
+const BAR_WIDTH: Record<Block["type"], number> = {
+  title: 36, h2: 28, h3: 20, p: 14, list: 14,
+};
+
+const BAR_DIM = "bg-neutral-600";
+
+const LABEL_SIZE: Record<Block["type"], string> = {
+  title: "text-[11px] text-neutral-100 font-medium",
+  h2: "text-[10px] text-neutral-200",
+  h3: "text-[9px] text-neutral-300 pl-2",
+  p: "text-[9px] text-neutral-500 pl-4",
+  list: "text-[9px] text-neutral-500 pl-4",
+};
+
+function getBarLabel(block: Block): string {
+  switch (block.type) {
+    case "title": return block.text;
+    case "h2": return block.text;
+    case "h3": return block.text;
+    case "p": return block.text.length > 50 ? block.text.slice(0, 50) + "\u2026" : block.text;
+    case "list": return `List (${block.items.length} items)`;
+  }
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  secured: "Secured",
+  unsecured: "Unsecured",
+  compromised: "Unscrambled",
+  new: "New Upload",
+};
+
+function renderScrambleBlock(
+  block: Block,
+  i: number,
+  resetKey: number,
+  scrambleActive: boolean,
+  abstractions: Record<string, string>,
+  exposed?: boolean,
+  settled?: boolean
+) {
+  switch (block.type) {
+    case "title":
+      return (
+        <h1 key={i} className="text-[2.25rem] leading-tight font-bold text-neutral-100 mb-6">
+          {parseText(block.text, `t${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
+        </h1>
+      );
+    case "h2":
+      return (
+        <h2 key={i} className="text-2xl font-semibold text-neutral-100 mt-10 mb-3">
+          {parseText(block.text, `h2${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
+        </h2>
+      );
+    case "h3":
+      return (
+        <h3 key={i} className="text-lg font-semibold text-neutral-200 mt-7 mb-2">
+          {parseText(block.text, `h3${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
+        </h3>
+      );
+    case "p":
+      return (
+        <p key={i} className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">
+          {parseText(block.text, `p${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
+        </p>
+      );
+    case "list":
+      return (
+        <ul key={i} className="list-disc pl-6 mb-4 space-y-2">
+          {block.items.map((item, j) => (
+            <li key={j} className="text-[0.95rem] leading-relaxed text-neutral-400">
+              {parseText(item, `l${i}-${j}`, resetKey, scrambleActive, abstractions, exposed, settled)}
+            </li>
+          ))}
+        </ul>
+      );
+  }
+}
+
+function renderStaticBlock(
   block: Block,
   i: number,
   refs: React.MutableRefObject<Record<number, HTMLElement | null>>
 ) {
-  const refCb = (el: HTMLElement | null) => {
-    refs.current[i] = el;
-  };
+  const refCb = (el: HTMLElement | null) => { refs.current[i] = el; };
 
   switch (block.type) {
     case "title":
@@ -68,37 +153,6 @@ function renderBlock(
   }
 }
 
-const BAR_WIDTH: Record<Block["type"], number> = {
-  title: 36, h2: 28, h3: 20, p: 14, list: 14,
-};
-
-const BAR_DIM = "bg-neutral-600";
-
-const LABEL_SIZE: Record<Block["type"], string> = {
-  title: "text-[11px] text-neutral-100 font-medium",
-  h2: "text-[10px] text-neutral-200",
-  h3: "text-[9px] text-neutral-300 pl-2",
-  p: "text-[9px] text-neutral-500 pl-4",
-  list: "text-[9px] text-neutral-500 pl-4",
-};
-
-function getBarLabel(block: Block): string {
-  switch (block.type) {
-    case "title": return block.text;
-    case "h2": return block.text;
-    case "h3": return block.text;
-    case "p": return block.text.length > 50 ? block.text.slice(0, 50) + "\u2026" : block.text;
-    case "list": return `List (${block.items.length} items)`;
-  }
-}
-
-const STATUS_LABEL: Record<string, string> = {
-  secured: "Secured",
-  unsecured: "Unsecured",
-  compromised: "Unscrambled",
-  new: "New Upload",
-};
-
 const DocViewerPage = () => {
   const { id, docId } = useParams<{ id: string; docId: string }>();
   const router = useRouter();
@@ -112,12 +166,12 @@ const DocViewerPage = () => {
 
   const [sidebarHovered, setSidebarHovered] = useState(false);
   const [cardHovered, setCardHovered] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
-  const [transProgress, setTransProgress] = useState(0);
   const [activeIdx, setActiveIdx] = useState(0);
   const blockRefs = useRef<Record<number, HTMLElement | null>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
-  const TRANS_TOTAL = 3200;
+
+  const [phase, setPhase] = useState<ScramblePhase>("idle");
+  const [resetKey, setResetKey] = useState(0);
 
   useEffect(() => {
     fetch(`/api/vaults/${id}`)
@@ -190,34 +244,67 @@ const DocViewerPage = () => {
   }, []);
 
   const isMarkdown = rawMarkdown !== null;
+  const hasManifest = (item?.redactionManifest?.length ?? 0) > 0;
 
-  const mdComponents = useMemo<Components>(() => ({
-    h1: ({ children }) => <h1 className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6">{children}</h1>,
-    h2: ({ children }) => <h2 className="text-2xl font-semibold text-neutral-50 mt-10 mb-3">{children}</h2>,
-    h3: ({ children }) => <h3 className="text-lg font-semibold text-neutral-200 mt-7 mb-2">{children}</h3>,
-    h4: ({ children }) => <h4 className="text-base font-semibold text-neutral-300 mt-5 mb-1">{children}</h4>,
-    p: ({ children }) => <p className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">{children}</p>,
-    ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
-    ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
-    li: ({ children }) => <li className="text-[0.95rem] leading-relaxed text-neutral-400">{children}</li>,
-    a: ({ href, children }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">{children}</a>,
-    blockquote: ({ children }) => <blockquote className="border-l-2 border-neutral-600 pl-4 my-4 text-neutral-500 italic">{children}</blockquote>,
-    code: ({ children, className }) => {
-      const isBlock = className?.startsWith("language-");
-      if (isBlock) {
-        return <code className={`block bg-neutral-800 rounded px-4 py-3 my-4 text-sm text-neutral-300 overflow-x-auto font-mono whitespace-pre ${className}`}>{children}</code>;
+  const abstractions = useMemo<Record<string, string>>(() => {
+    if (!item?.redactionManifest) return {};
+    const map: Record<string, string> = {};
+    for (const entry of item.redactionManifest) {
+      if (entry.original) map[entry.original] = entry.redacted;
+    }
+    return map;
+  }, [item?.redactionManifest]);
+
+  const markedContent = useMemo<Block[]>(() => {
+    if (!hasManifest || content.length === 0 || !item?.redactionManifest) return content;
+    return content.map((block) => {
+      if (block.type === "list") {
+        return {
+          ...block,
+          items: block.items.map((t) => markSubstitutions(t, item.redactionManifest!)),
+        };
       }
-      return <code className="bg-neutral-800 rounded px-1.5 py-0.5 text-sm text-neutral-300 font-mono">{children}</code>;
-    },
-    pre: ({ children }) => <pre className="my-4">{children}</pre>,
-    hr: () => <hr className="border-neutral-700 my-8" />,
-    table: ({ children }) => <div className="overflow-x-auto my-4"><table className="min-w-full text-sm text-neutral-400">{children}</table></div>,
-    thead: ({ children }) => <thead className="border-b border-neutral-600 text-neutral-300">{children}</thead>,
-    th: ({ children }) => <th className="px-3 py-2 text-left font-semibold">{children}</th>,
-    td: ({ children }) => <td className="px-3 py-2 border-b border-neutral-800">{children}</td>,
-    strong: ({ children }) => <strong className="text-neutral-200 font-semibold">{children}</strong>,
-    em: ({ children }) => <em className="text-neutral-300">{children}</em>,
-  }), []);
+      return { ...block, text: markSubstitutions(block.text, item.redactionManifest!) };
+    }) as Block[];
+  }, [content, hasManifest, item?.redactionManifest]);
+
+  const markedMarkdown = useMemo<string | null>(() => {
+    if (!isMarkdown || !rawMarkdown || !hasManifest || !item?.redactionManifest) return rawMarkdown;
+    return markSubstitutions(rawMarkdown, item.redactionManifest);
+  }, [rawMarkdown, isMarkdown, hasManifest, item?.redactionManifest]);
+
+  // Phase transitions for scramble animation
+  useEffect(() => {
+    if (phase !== "scrambling") return;
+    const timer = setTimeout(() => setPhase("exposed"), 7000);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "exposed") return;
+    const timer = setTimeout(() => setPhase("settled"), 5000);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  // After animation settles, PATCH the item status to "secured"
+  useEffect(() => {
+    if (phase !== "settled") return;
+    const t = setTimeout(async () => {
+      await fetch(`/api/vaults/${id}/items/${docId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "secured" }),
+      });
+      setItem((prev) => prev ? { ...prev, status: "secured" } : prev);
+    }, 2000);
+    return () => clearTimeout(t);
+  }, [phase, id, docId]);
+
+  const handleSecure = useCallback(() => {
+    if (!hasManifest) return;
+    setResetKey((k) => k + 1);
+    setPhase("scrambling");
+  }, [hasManifest]);
 
   const handleDelete = useCallback(async () => {
     setConfirmOpen(false);
@@ -226,32 +313,58 @@ const DocViewerPage = () => {
     router.push(`/vault/${id}?deletedIdx=${docId}&deletedName=${encodeURIComponent(name)}`);
   }, [id, docId, router, item]);
 
-  useEffect(() => {
-    if (!transitioning) return;
-    let alive = true;
-    let prog = 0;
+  const secureLabel = useMemo(() => {
+    if (phase === "settled") return "Secured";
+    if (phase !== "idle") return "Securing...";
+    if (!hasManifest) return "Processing...";
+    return "Secure";
+  }, [phase, hasManifest]);
 
-    const interval = setInterval(() => {
-      if (!alive) return;
-      prog = Math.min(prog + Math.floor(Math.random() * 80) + 20, TRANS_TOTAL);
-      setTransProgress(prog);
+  const canSecure = phase === "idle" && hasManifest;
 
-      if (prog >= TRANS_TOTAL) {
-        clearInterval(interval);
-        setTimeout(() => {
-          if (alive) router.push("/core");
-        }, 400);
+  // Render the scrambled markdown as blocks of parseText nodes
+  const renderMarkedMarkdown = useCallback(() => {
+    if (!markedMarkdown) return null;
+    const active = phase === "scrambling" || phase === "exposed" || phase === "settled";
+    const lines = markedMarkdown.split("\n");
+    return lines.map((line, i) => {
+      const trimmed = line.trim();
+      if (!trimmed) return <div key={i} className="h-4" />;
+      if (trimmed.startsWith("# ")) {
+        return (
+          <h1 key={i} className="text-[2.25rem] leading-tight font-bold text-neutral-100 mb-6">
+            {parseText(trimmed.slice(2), `md-h1-${i}`, resetKey, active, abstractions, phase === "exposed", phase === "settled")}
+          </h1>
+        );
       }
-    }, 50);
-
-    return () => {
-      alive = false;
-      clearInterval(interval);
-    };
-  }, [transitioning, router, TRANS_TOTAL]);
-
-  const transTopNum = Math.floor((transProgress / TRANS_TOTAL) * 47);
-  const transBotNum = Math.floor((transProgress / TRANS_TOTAL) * 12);
+      if (trimmed.startsWith("## ")) {
+        return (
+          <h2 key={i} className="text-2xl font-semibold text-neutral-100 mt-10 mb-3">
+            {parseText(trimmed.slice(3), `md-h2-${i}`, resetKey, active, abstractions, phase === "exposed", phase === "settled")}
+          </h2>
+        );
+      }
+      if (trimmed.startsWith("### ")) {
+        return (
+          <h3 key={i} className="text-lg font-semibold text-neutral-200 mt-7 mb-2">
+            {parseText(trimmed.slice(4), `md-h3-${i}`, resetKey, active, abstractions, phase === "exposed", phase === "settled")}
+          </h3>
+        );
+      }
+      if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+        return (
+          <li key={i} className="text-[0.95rem] leading-relaxed text-neutral-400 ml-6 list-disc">
+            {parseText(trimmed.slice(2), `md-li-${i}`, resetKey, active, abstractions, phase === "exposed", phase === "settled")}
+          </li>
+        );
+      }
+      return (
+        <p key={i} className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">
+          {parseText(trimmed, `md-p-${i}`, resetKey, active, abstractions, phase === "exposed", phase === "settled")}
+        </p>
+      );
+    });
+  }, [markedMarkdown, phase, resetKey, abstractions]);
 
   if (loading) {
     return (
@@ -261,10 +374,12 @@ const DocViewerPage = () => {
     );
   }
 
+  const scrambleActive = phase === "scrambling" || phase === "exposed" || phase === "settled";
+
   return (
     <>
       <div className="w-full h-full flex">
-        {/* Left sidebar: Micropic */}
+        {/* Left sidebar */}
         <div className="w-64 shrink-0 flex flex-col items-center pt-10 px-6">
           {item && (
             <>
@@ -285,9 +400,9 @@ const DocViewerPage = () => {
               </div>
 
               <div
-                className="flex shadow-2xl w-full cursor-pointer"
-                onClick={() => setTransitioning(true)}
-                onMouseEnter={() => setCardHovered(true)}
+                className={`flex shadow-2xl w-full ${canSecure ? "cursor-pointer" : "cursor-default opacity-70"}`}
+                onClick={canSecure ? handleSecure : undefined}
+                onMouseEnter={() => canSecure && setCardHovered(true)}
                 onMouseLeave={() => setCardHovered(false)}
               >
                 <div className="bg-white flex flex-col justify-between p-4 flex-1" style={{ height: 90 }}>
@@ -295,7 +410,7 @@ const DocViewerPage = () => {
                     {`INSTA_${String(item.code).padStart(2, "0")}_STG01-1`}
                   </span>
                   <span className="text-2xl font-medium text-neutral-900 leading-tight">
-                    Secure
+                    {secureLabel}
                   </span>
                 </div>
                 <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200 overflow-hidden" style={{ width: 90, height: 90 }}>
@@ -306,8 +421,8 @@ const DocViewerPage = () => {
                     <span
                       className="absolute bottom-0 left-1 text-3xl font-medium text-neutral-900 leading-none"
                       style={{
-                        transform: cardHovered ? 'translateX(200%)' : 'translateX(0)',
-                        transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        transform: cardHovered ? "translateX(200%)" : "translateX(0)",
+                        transition: "transform 500ms cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                     >
                       &#8594;
@@ -315,8 +430,8 @@ const DocViewerPage = () => {
                     <span
                       className="absolute bottom-0 left-1 text-3xl font-medium text-neutral-900 leading-none"
                       style={{
-                        transform: cardHovered ? 'translateX(0)' : 'translateX(-200%)',
-                        transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        transform: cardHovered ? "translateX(0)" : "translateX(-200%)",
+                        transition: "transform 500ms cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                     >
                       &#8594;
@@ -350,18 +465,37 @@ const DocViewerPage = () => {
         {/* Center: Document */}
         <div ref={scrollRef} className="flex-1 min-w-0 overflow-y-auto scrollbar-hide py-10 px-12">
           <div className="max-w-2xl mx-auto">
-            {isMarkdown ? (
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-                {rawMarkdown}
-              </ReactMarkdown>
+            {phase !== "idle" && hasManifest ? (
+              isMarkdown ? (
+                renderMarkedMarkdown()
+              ) : (
+                markedContent.map((block, i) =>
+                  renderScrambleBlock(
+                    block, i, resetKey, scrambleActive, abstractions,
+                    phase === "exposed", phase === "settled"
+                  )
+                )
+              )
+            ) : isMarkdown ? (
+              <div className="prose prose-invert max-w-none">
+                {rawMarkdown?.split("\n").map((line, i) => {
+                  const trimmed = line.trim();
+                  if (!trimmed) return <div key={i} className="h-4" />;
+                  if (trimmed.startsWith("# ")) return <h1 key={i} className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6">{trimmed.slice(2)}</h1>;
+                  if (trimmed.startsWith("## ")) return <h2 key={i} className="text-2xl font-semibold text-neutral-50 mt-10 mb-3">{trimmed.slice(3)}</h2>;
+                  if (trimmed.startsWith("### ")) return <h3 key={i} className="text-lg font-semibold text-neutral-200 mt-7 mb-2">{trimmed.slice(4)}</h3>;
+                  if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) return <li key={i} className="text-[0.95rem] leading-relaxed text-neutral-400 ml-6 list-disc">{trimmed.slice(2)}</li>;
+                  return <p key={i} className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">{trimmed}</p>;
+                })}
+              </div>
             ) : (
-              content.map((block, i) => renderBlock(block, i, blockRefs))
+              content.map((block, i) => renderStaticBlock(block, i, blockRefs))
             )}
           </div>
         </div>
 
         {/* Right sidebar: Mini navbar (block-based docs only) */}
-        {!isMarkdown && (
+        {!isMarkdown && phase === "idle" && (
           <div
             className="relative shrink-0 w-16"
             onMouseEnter={() => setSidebarHovered(true)}
@@ -399,52 +533,6 @@ const DocViewerPage = () => {
           </div>
         )}
       </div>
-
-      {transitioning && (
-        <>
-          <style>{`
-            @keyframes secBlink {
-              0%, 100% { opacity: 1; }
-              50% { opacity: 0.2; }
-            }
-          `}</style>
-          <div className="fixed inset-0 z-50 bg-neutral-800 flex items-center justify-center animate-[fadeIn_300ms_ease-out]">
-            <div className="w-[560px] h-[360px] bg-neutral-320 flex flex-col p-2">
-              <div className="bg-neutral-50 text-sm py-2 px-4 w-fit flex space-x-2 items-center">
-                <div
-                  className="w-2 h-2 bg-neutral-950 rounded-full"
-                  style={{ animation: "secBlink 2s ease-in-out infinite" }}
-                />
-                <span className="text-neutral-950">PREPARING ENVIRONMENT</span>
-              </div>
-              <div className="flex-1 w-full flex justify-center items-center text-center">
-                <h2 className="text-7xl font-unique text-neutral-950">ENV</h2>
-              </div>
-              <div className="h-18 w-full flex space-x-2">
-                <div className="w-7/8 h-full bg-neutral-200">
-                  <div
-                    className="h-full bg-neutral-50 p-2 flex flex-col transition-[width] duration-100 ease-linear"
-                    style={{ width: `${(transProgress / TRANS_TOTAL) * 100}%` }}
-                  >
-                    <h3 className="text-3xl text-neutral-900">{Math.floor((transProgress / TRANS_TOTAL) * 100)}%</h3>
-                    <p className="text-xs text-neutral-900">{transProgress}/{TRANS_TOTAL}</p>
-                  </div>
-                </div>
-                <div className="flex-1 h-full flex flex-col">
-                  <div className="w-full h-2/3 text-sm items-center p-1 bg-neutral-50 flex flex-col text-neutral-900">
-                    <span>{transTopNum}</span>
-                    <span className="border-neutral-300 w-1/2 border"></span>
-                    <span>{transBotNum}</span>
-                  </div>
-                  <div className="w-full h-1/3 bg-neutral-950 text-neutral-50 text-center tracking-tight">
-                    ONI
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
 
       <ConfirmDialog
         open={confirmOpen}

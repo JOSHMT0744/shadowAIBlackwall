@@ -81,7 +81,7 @@ def calculate_utility_score(state: dict) -> float:
     """Calculate combined utility score (U)."""
     orig = state.get("original_text", "")
     red = state.get("redacted_text", "")
-    gt = state.get("ground_truth_phi", [])
+    gt = state.get("ground_truth_phi") or []
     iteration = state.get("iteration", 0)
 
     if not red:

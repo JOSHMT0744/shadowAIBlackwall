@@ -45,6 +45,32 @@ export async function GET(_req: Request, { params }: Params) {
   return NextResponse.json({ item, content: DEFAULT_DOC });
 }
 
+export async function PATCH(req: Request, { params }: Params) {
+  const { id, itemIdx } = await params;
+  const store = readStore();
+  const vault = store.vaults[id];
+
+  if (!vault) {
+    return NextResponse.json({ error: "Vault not found" }, { status: 404 });
+  }
+
+  const idx = parseInt(itemIdx, 10);
+  if (isNaN(idx) || idx < 0 || idx >= vault.items.length) {
+    return NextResponse.json({ error: "Item not found" }, { status: 404 });
+  }
+
+  const body = await req.json();
+  const item = vault.items[idx];
+
+  if (body.redactedText !== undefined) item.redactedText = body.redactedText;
+  if (body.redactionManifest !== undefined) item.redactionManifest = body.redactionManifest;
+  if (body.status !== undefined) item.status = body.status;
+
+  writeStore(store);
+
+  return NextResponse.json({ item });
+}
+
 export async function DELETE(_req: Request, { params }: Params) {
   const { id, itemIdx } = await params;
   const store = readStore();

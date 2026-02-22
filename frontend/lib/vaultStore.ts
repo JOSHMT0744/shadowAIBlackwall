@@ -1,12 +1,20 @@
 import fs from "fs";
 import path from "path";
 
+export interface ManifestEntry {
+  original: string;
+  redacted: string;
+  category: string;
+}
+
 export interface DocItem {
   name: string;
   category: string;
   code: number;
   status: "secured" | "unsecured" | "compromised" | "new";
   docFile?: string;
+  redactedText?: string;
+  redactionManifest?: ManifestEntry[];
 }
 
 export interface Vault {

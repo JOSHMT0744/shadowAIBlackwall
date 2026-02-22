@@ -5,7 +5,6 @@ import { Upload } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import RedactionProgressPanel from "@/components/RedactionProgressPanel";
 import { useRedactWebSocket, type RedactUpdate } from "@/lib/useRedactWebSocket";
 
 type Status = "secured" | "unsecured" | "compromised" | "new";
@@ -70,17 +69,68 @@ const VaultPage = () => {
   const [ghostSliding, setGhostSliding] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [redactPanelOpen, setRedactPanelOpen] = useState(false);
-  const [redactUpdates, setRedactUpdates] = useState<RedactUpdate[]>([]);
-  const [redactDone, setRedactDone] = useState(false);
-  const [redactError, setRedactError] = useState<string | null>(null);
+  // Background redaction stream state
+  const redactUpdatesRef = useRef<RedactUpdate[]>([]);
+  const redactingItemIdxRef = useRef<number | null>(null);
+
+  const patchItem = useCallback(async (itemIdx: number, updates: RedactUpdate[]) => {
+    const last = [...updates].reverse().find(
+      (u) => u.best_redacted_text || u.redacted_text
+    );
+    const lastManifest = [...updates].reverse().find(
+      (u) => (u as Record<string, unknown>).best_redaction_manifest || (u as Record<string, unknown>).redaction_manifest
+    );
+
+    const redactedText = last?.best_redacted_text ?? last?.redacted_text;
+    const manifest =
+      (lastManifest as Record<string, unknown>)?.best_redaction_manifest ??
+      (lastManifest as Record<string, unknown>)?.redaction_manifest;
+
+    if (!redactedText) return;
+
+    const manifestEntries = Array.isArray(manifest)
+      ? manifest.map((e: { original?: string; redacted?: string; category?: string }) => ({
+          original: e.original ?? "",
+          redacted: e.redacted ?? "",
+          category: e.category ?? "",
+        }))
+      : [];
+
+    await fetch(`/api/vaults/${id}/items/${itemIdx}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        redactedText,
+        redactionManifest: manifestEntries,
+        status: "unsecured",
+      }),
+    });
+
+    setItems((prev) => {
+      const next = [...prev];
+      if (next[itemIdx]) {
+        next[itemIdx] = { ...next[itemIdx], status: "unsecured" };
+      }
+      return next;
+    });
+  }, [id]);
 
   const { connect: connectWs, disconnect: disconnectWs } = useRedactWebSocket({
-    onMessage: (data) => setRedactUpdates((prev) => [...prev, data]),
-    onComplete: () => setRedactDone(true),
+    onMessage: (data) => {
+      redactUpdatesRef.current = [...redactUpdatesRef.current, data];
+    },
+    onComplete: () => {
+      const idx = redactingItemIdxRef.current;
+      if (idx !== null) {
+        patchItem(idx, redactUpdatesRef.current);
+      }
+      redactingItemIdxRef.current = null;
+      redactUpdatesRef.current = [];
+    },
     onError: (err) => {
-      setRedactError(err);
-      setRedactDone(true);
+      console.error("Redaction stream error:", err);
+      redactingItemIdxRef.current = null;
+      redactUpdatesRef.current = [];
     },
   });
 
@@ -144,7 +194,7 @@ const VaultPage = () => {
   useEffect(() => {
     const flips: number[] = [];
 
-    positions.forEach(({ cos, angle }, i) => {
+    positions.forEach(({ cos }, i) => {
       const shouldBeLeft = cos < -0.01;
       const prev = prevSnap.current[i];
       if (prev !== undefined && prev.isLeft !== shouldBeLeft) {
@@ -253,6 +303,7 @@ const VaultPage = () => {
         const data = await res.json();
 
         if (data.item) {
+          const newIdx = items.length;
           setItems((prev) => {
             const idx = prev.length;
             setTimeout(() => {
@@ -267,10 +318,8 @@ const VaultPage = () => {
           if ((ext === "md" || ext === "txt") && file.size > 0) {
             const content = await file.text();
             if (content.trim()) {
-              setRedactUpdates([]);
-              setRedactDone(false);
-              setRedactError(null);
-              setRedactPanelOpen(true);
+              redactUpdatesRef.current = [];
+              redactingItemIdxRef.current = newIdx;
               connectWs({ text: content, max_iterations: 3, framework: "HIPAA" });
             }
           }
@@ -284,7 +333,7 @@ const VaultPage = () => {
         await uploadOne(file);
       }
     },
-    [id, connectWs]
+    [id, connectWs, items.length]
   );
 
   const handleDeleteVault = useCallback(async () => {
@@ -498,17 +547,6 @@ const VaultPage = () => {
         confirmLabel="DELETE"
         onConfirm={handleDeleteVault}
         onCancel={() => setConfirmOpen(false)}
-      />
-
-      <RedactionProgressPanel
-        open={redactPanelOpen}
-        onClose={() => {
-          setRedactPanelOpen(false);
-          disconnectWs();
-        }}
-        updates={redactUpdates}
-        done={redactDone}
-        error={redactError}
       />
     </>
   );

@@ -3,6 +3,8 @@ import json
 from typing import Optional, List
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from src.graph.flow import create_arl_workflow
@@ -13,6 +15,14 @@ app = FastAPI(
     title="shadowAIBlackwall Redaction API",
     description="API for the LangGraph-based Adversarial Redaction Engine",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Eagerly initialise the Mem0 memory store so it is ready for the first request
@@ -55,7 +65,20 @@ class RedactResponse(BaseModel):
     iteration: int
     converged: bool
 
+@app.get("/routes")
+async def list_routes():
+    """List registered routes for debugging."""
+    return {
+        "routes": [
+            {"path": r.path, "methods": list(r.methods) if r.methods else []}
+            for r in app.routes
+            if hasattr(r, "path")
+        ]
+    }
+
+
 @app.post("/api/redact", response_model=RedactResponse)
+@app.post("/redact")
 async def redact_content(request: RedactRequest):
     """Redact sensitive information from input text."""
     try:
@@ -171,6 +194,51 @@ async def redact_content_ws(websocket: WebSocket):
             pass
 
 @app.get("/health")
+@app.get("/api/health")
 async def health_check():
     """Health check endpoint."""
     return {"status": "ok"}
+
+
+async def _stream_redact_events(text: str, max_iterations: int, framework: str):
+    """Yield NDJSON lines for each LangGraph node completion."""
+    initial_state = {
+        "original_text": text,
+        "max_iterations": max_iterations,
+        "iteration": 0,
+        "framework": framework,
+        "scrambler_prompt": get_prompt("scrambler"),
+        "descrambler_prompt": get_prompt("descrambler"),
+        "converged": False,
+        "redacted_text": None,
+        "redaction_manifest": [],
+        "descrambler_findings": [],
+        "ground_truth_phi": None,
+        "privacy_score": None,
+        "utility_score": None,
+        "combined_score": None,
+        "best_q_score": None,
+        "best_redacted_text": None,
+        "best_redaction_manifest": None,
+        "supervisor_feedback": None,
+        "scrambler_memories": None,
+        "descrambler_memories": None,
+        "prompt_history": None,
+        "messages": [],
+    }
+    for event in workflow.stream(initial_state):
+        for node_name, state_update in event.items():
+            clean = {k: v for k, v in state_update.items() if k != "messages"}
+            clean["_source_node"] = node_name
+            yield json.dumps(clean, default=str) + "\n"
+    yield json.dumps({"_status": "COMPLETED"}) + "\n"
+
+
+@app.post("/api/redact/stream")
+@app.post("/redact/stream")
+async def redact_stream(request: RedactRequest):
+    """HTTP streaming alternative to the WebSocket endpoint (NDJSON)."""
+    return StreamingResponse(
+        _stream_redact_events(request.text, request.max_iterations or 3, request.framework or "HIPAA"),
+        media_type="application/x-ndjson",
+    )

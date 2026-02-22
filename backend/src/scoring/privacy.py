@@ -55,9 +55,9 @@ def calculate_p2(ground_truth_phi: list, descrambler_findings: list) -> float:
 
 def calculate_privacy_score(state: dict) -> float:
     """Calculate combined privacy score (P) = P1 * P2."""
-    gt_phi = state.get("ground_truth_phi", [])
-    red_text = state.get("redacted_text", "")
-    findings = state.get("descrambler_findings", [])
+    gt_phi = state.get("ground_truth_phi") or []
+    red_text = state.get("redacted_text") or ""
+    findings = state.get("descrambler_findings") or []
 
     p1 = calculate_p1(gt_phi, red_text)
 

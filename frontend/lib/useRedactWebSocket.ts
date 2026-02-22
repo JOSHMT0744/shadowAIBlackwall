@@ -29,78 +29,156 @@ interface UseRedactWebSocketOptions {
   onError?: (err: string) => void;
 }
 
-function streamBaseUrl(): string {
-  const url =
-    process.env.NEXT_PUBLIC_WS_REDACT_URL ?? "ws://localhost:8000/api/ws/redact";
-  const base = url
-    .replace(/^wss?:\/\//, "http://")
-    .replace(/\/api\/ws\/redact$/, "");
-  return base.replace(/localhost|0\.0\.0\.0/i, "127.0.0.1");
+function getRedactUrls(): { healthUrl: string; streamUrl: string; batchUrl: string } {
+  const env = process.env.NEXT_PUBLIC_WS_REDACT_URL;
+  if (env && typeof window !== "undefined") {
+    const base = env
+      .replace(/^wss?:\/\//, "http://")
+      .replace(/\/api\/ws\/redact$/, "")
+      .replace(/localhost|0\.0\.0\.0/i, "127.0.0.1");
+    return {
+      healthUrl: `${base}/api/health`,
+      streamUrl: `${base}/api/redact/stream`,
+      batchUrl: `${base}/api/redact`,
+    };
+  }
+  return {
+    healthUrl: "/api/health",
+    streamUrl: "/api/redact/stream",
+    batchUrl: "/api/redact",
+  };
 }
 
-/** Use streaming HTTP (NDJSON) so redaction works without WebSocket (e.g. Windows). */
 export function useRedactWebSocket(options: UseRedactWebSocketOptions) {
-  const wsRef = useRef<WebSocket | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
   const connect = useCallback(async (payload: RedactPayload) => {
-    if (wsRef.current) {
-      wsRef.current.close();
+    abortRef.current?.abort();
+    abortRef.current = new AbortController();
+
+    const { healthUrl, streamUrl, batchUrl } = getRedactUrls();
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    try {
+      const res = await fetch(healthUrl, {
+        method: "GET",
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (!res.ok) throw new Error("Backend not ready");
+    } catch {
+      clearTimeout(timeoutId);
+      optionsRef.current.onError?.(
+        "Redaction service unavailable. Start the backend: uvicorn src.main:app --reload --port 8000"
+      );
+      return;
     }
 
-    const baseUrl = streamBaseUrl();
-    const ws = new WebSocket(`${baseUrl}/api/ws/redact`);
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      ws.send(
-        JSON.stringify({
-          text: payload.text,
-          max_iterations: payload.max_iterations ?? 3,
-          framework: payload.framework ?? "HIPAA",
-        })
-      );
+    const body = JSON.stringify({
+      text: payload.text,
+      max_iterations: payload.max_iterations ?? 3,
+      framework: payload.framework ?? "HIPAA",
+    });
+    const fetchOpts: RequestInit = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      signal: abortRef.current.signal,
     };
 
-    ws.onmessage = (e) => {
-      try {
-        const data: RedactUpdate = JSON.parse(e.data);
+    let response = await fetch(streamUrl, fetchOpts);
 
-        if (data._status === "COMPLETED") {
+    if (response.status === 404) {
+      const batchRes = await fetch(batchUrl, fetchOpts);
+      if (batchRes.ok) {
+        try {
+          const data = (await batchRes.json()) as RedactUpdate;
+          optionsRef.current.onMessage({
+            ...data,
+            best_redacted_text: data.redacted_text ?? data.best_redacted_text,
+            best_redaction_manifest: data.redaction_manifest ?? data.best_redaction_manifest,
+          });
           optionsRef.current.onComplete?.();
-          return;
+        } catch {
+          optionsRef.current.onError?.("Failed to parse redaction response");
         }
-        if (data.error) {
-          optionsRef.current.onError?.(data.error);
-          return;
-        }
-
-        optionsRef.current.onMessage(data);
-      } catch {
-        optionsRef.current.onError?.("Failed to parse server message");
+        return;
       }
-    };
+    }
 
-    ws.onerror = () => {
+    try {
+      if (!response.ok) {
+        const t = await response.text();
+        const msg =
+          response.status === 404
+            ? "Redaction stream not found. Restart the FastAPI backend (uvicorn src.main:app --reload --port 8000) from the backend directory."
+            : t || `HTTP ${response.status}`;
+        optionsRef.current.onError?.(msg);
+        return;
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        optionsRef.current.onError?.("No response body");
+        return;
+      }
+
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          try {
+            const data: RedactUpdate = JSON.parse(trimmed);
+            if (data._status === "COMPLETED") {
+              optionsRef.current.onComplete?.();
+              return;
+            }
+            if (data.error) {
+              optionsRef.current.onError?.(data.error);
+              return;
+            }
+            optionsRef.current.onMessage(data);
+          } catch {
+            optionsRef.current.onError?.("Failed to parse server message");
+            return;
+          }
+        }
+      }
+      if (buffer.trim()) {
+        try {
+          const data: RedactUpdate = JSON.parse(buffer.trim());
+          if (data._status === "COMPLETED") optionsRef.current.onComplete?.();
+          else if (data.error) optionsRef.current.onError?.(data.error);
+          else optionsRef.current.onMessage(data);
+        } catch {
+          optionsRef.current.onError?.("Failed to parse server message");
+        }
+      } else {
+        optionsRef.current.onComplete?.();
+      }
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
       optionsRef.current.onError?.(
-        "Could not connect to redaction service. Start the FastAPI backend from the backend directory: uvicorn src.main:app --reload --port 8000"
+        (e as Error).message ?? "Connection error"
       );
-    };
-
-    ws.onclose = (ev) => {
-      wsRef.current = null;
-      if (!ev.wasClean && ev.code !== 1000) {
-        optionsRef.current.onError?.(
-          "Connection closed. Ensure the FastAPI backend is running: uvicorn src.main:app --reload --port 8000"
-        );
-      }
-    };
+    } finally {
+      abortRef.current = null;
+    }
   }, []);
 
   const disconnect = useCallback(() => {
-    wsRef.current?.close();
-    wsRef.current = null;
+    abortRef.current?.abort();
+    abortRef.current = null;
   }, []);
 
   return { connect, disconnect };

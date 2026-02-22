@@ -1,3 +1,3 @@
 **Execution: Functional Abstraction**
-*   Identify all sensitive data (names, dates, locations, identifiers).
-*   Replace each with a generalized reference describing its contextual function.
+*   **Identify all sensitive data:** Scan for names, all dates, specific locations (addresses, facilities), contact information (phone numbers, emails), and any unique identifiers (e.g., SSN, MRN, account numbers, IP addresses).
+*   **Abstract and Replace:** Substitute each identified item with a generalized reference that describes its function within the context.
