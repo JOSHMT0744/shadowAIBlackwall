@@ -1,0 +1,16 @@
+[
+  { "type": "title", "text": "Physical Examination Report" },
+  { "type": "h2", "text": "General Appearance" },
+  { "type": "p", "text": "Patient is a well-nourished, well-developed 52-year-old female in no acute distress. She is alert, oriented, and cooperative. Vital signs: BP 132/84 mmHg, HR 76 bpm, RR 16, Temp 36.6°C, SpO2 98% on room air. BMI 27.1." },
+  { "type": "h2", "text": "Systems Examination" },
+  { "type": "h3", "text": "Head, Eyes, Ears, Nose, Throat" },
+  { "type": "p", "text": "Normocephalic, atraumatic. Pupils equal, round, reactive to light. Extraocular movements intact. Tympanic membranes clear bilaterally. Oropharynx without erythema or exudate. Mucous membranes moist." },
+  { "type": "h3", "text": "Cardiovascular" },
+  { "type": "p", "text": "Regular rate and rhythm. Normal S1, S2. No murmurs, gallops, or rubs. No jugular venous distention. Peripheral pulses 2+ and symmetric in all extremities. No pedal edema." },
+  { "type": "h3", "text": "Respiratory" },
+  { "type": "p", "text": "Clear to auscultation bilaterally. No wheezes, rhonchi, or crackles. Symmetric chest expansion. No use of accessory muscles." },
+  { "type": "h3", "text": "Abdomen" },
+  { "type": "p", "text": "Soft, non-tender, non-distended. Bowel sounds present in all four quadrants. No hepatosplenomegaly. No palpable masses." },
+  { "type": "h2", "text": "Assessment" },
+  { "type": "p", "text": "Examination is within normal limits for age. Mildly elevated blood pressure noted — recommend home monitoring and lifestyle modification. Consider medication adjustment if readings persistently above 130/80 mmHg at follow-up." }
+]

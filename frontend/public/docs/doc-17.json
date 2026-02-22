@@ -1,0 +1,24 @@
+[
+  { "type": "title", "text": "Medical History Intake Form" },
+  { "type": "h2", "text": "Demographic Information" },
+  { "type": "p", "text": "New patient intake completed at initial primary care visit. Patient is a 45-year-old male, employed as a software engineer, married with two children. He has recently relocated and is establishing care at this practice. Previous medical records have been requested from prior provider." },
+  { "type": "h2", "text": "Past Medical History" },
+  { "type": "list", "items": [
+    "Hypertension — diagnosed 2019, currently on losartan 50 mg daily",
+    "Hyperlipidemia — diagnosed 2020, on atorvastatin 20 mg daily",
+    "Appendectomy — 2004 (uncomplicated)",
+    "Right ACL reconstruction — 2012",
+    "No history of diabetes, heart disease, stroke, or cancer"
+  ]},
+  { "type": "h2", "text": "Family History" },
+  { "type": "list", "items": [
+    "Father: Type 2 DM, coronary artery disease (MI at age 58)",
+    "Mother: Breast cancer at age 64 (in remission)",
+    "Brother: Healthy, age 42",
+    "No family history of sudden cardiac death or inherited conditions"
+  ]},
+  { "type": "h2", "text": "Social History" },
+  { "type": "p", "text": "Non-smoker. Alcohol: 4–6 drinks per week socially. No recreational drug use. Exercises 3 times per week (running, cycling). Diet is generally balanced with occasional fast food. Sleep: reports 6–7 hours nightly with occasional difficulty staying asleep." },
+  { "type": "h2", "text": "Review of Systems" },
+  { "type": "p", "text": "Generally positive. Patient reports occasional tension headaches (1–2 per month), mild intermittent knee pain with exercise (right knee, post-surgical), and recent episodes of heartburn 2–3 times per week. All other systems reviewed and negative." }
+]

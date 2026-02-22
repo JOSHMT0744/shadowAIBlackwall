@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "Organ Donor Consent Documentation" },
+  { "type": "h2", "text": "Donor Information" },
+  { "type": "p", "text": "This document records the informed consent process for living kidney donation. The prospective donor is a 38-year-old male in excellent health, identified as a compatible donor for his sibling through HLA typing and crossmatch testing. ABO compatibility confirmed (donor O+, recipient A+)." },
+  { "type": "h2", "text": "Medical Evaluation Summary" },
+  { "type": "list", "items": [
+    "GFR (measured via nuclear medicine scan): 108 mL/min — normal bilateral function",
+    "24-hour urine protein: 95 mg (normal <150 mg)",
+    "CT angiography: Single renal artery bilaterally, no anatomic variants",
+    "Cardiac clearance: Normal stress echocardiogram",
+    "Psychiatric evaluation: No contraindications, donor acting voluntarily",
+    "BMI 24.2, non-smoker, no chronic medications"
+  ]},
+  { "type": "h2", "text": "Risks Discussed" },
+  { "type": "p", "text": "The donor has been counseled regarding perioperative risks including bleeding, infection, and anesthetic complications. Long-term risks discussed include a small lifetime increase in the risk of kidney failure (estimated 0.3–0.5% above baseline) and potential for hypertension. The donor understands that one kidney is sufficient for normal renal function." },
+  { "type": "h2", "text": "Independent Donor Advocate Review" },
+  { "type": "p", "text": "An independent donor advocate has met with the donor separately and confirms that the decision is voluntary, free of coercion, and that the donor demonstrates full understanding of the risks, benefits, and alternatives. The advocate endorses proceeding with donation." }
+]

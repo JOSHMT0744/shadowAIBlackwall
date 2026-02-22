@@ -46,16 +46,23 @@ def _format_experience(
     p_score: float,
     u_score: float,
     q_score: float,
-    converged: bool,
-    findings_summary: str,
-    feedback_text: str,
+    state: dict,
 ) -> str:
-    """Compose the experience text to store in Mem0 for the supervisor node."""
-    return (
-        f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
-        f"Converged={converged}. {findings_summary}"
-        + (f" Supervisor feedback: {feedback_text[:500]}" if feedback_text else "")
-    )
+    """Compose the experience text to store in Mem0 for scrambler or descrambler."""
+    manifest = state.get("redaction_manifest", [])
+    manifest_count = len(manifest)
+
+    if agent_name == "scrambler":
+        return (
+            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+            f"Scrambler produced {manifest_count} redaction entries."
+        )
+    else:
+        findings_summary = _format_findings_summary(state)
+        return (
+            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+            f"Descrambler attempted to recover PHI from redacted text. {findings_summary}"
+        )
 
 
 def _format_supervisor_experience(
@@ -99,9 +106,8 @@ def supervisor_node(state: RedactionState) -> dict:
 
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
-    
-    # Convergence threshold
-    converged = q_score >= 0.85 or iteration >= max_iter
+
+    converged = q_score >= 0.98 or iteration >= max_iter
 
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
@@ -140,32 +146,15 @@ def supervisor_node(state: RedactionState) -> dict:
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0.1)
-        # Placeholder for SupervisorFeedback if missing (it seems to be missing in imports anyway)
-        class SupervisorFeedback(BaseModel):
-            patches: str
-        structured_llm = llm.with_structured_output(SupervisorFeedback)
-        
-        # System prompt with ARL rules
-        prompt_str = f"""
-You are the Supervisor oversees a high-stakes ARL redaction loop.
-Current Strategy: SECURITY DOMINANCE.
+        # Keep memory text short so the optimizer context stays small (avoids LM truncation).
+        _max_mem_chars = 120
+        _cap = lambda ms: "\n".join((m[: _max_mem_chars] + ("..." if len(m) > _max_mem_chars else "") for m in ms[:5]))
+        memories_text_s = _cap(scrambler_memories) if scrambler_memories else "No memories yet."
+        memories_text_d = _cap(descrambler_memories) if descrambler_memories else "No memories yet."
 
-SCORING RULES:
-1. P1 (Privacy Leak): If ANY ground-truth PHI remains in the text, Privacy=0 and Q-Score=0. THIS IS A CRITICAL FAILURE.
-2. U2 (Over-Redaction): We allow heavy scrubbing in early rounds, but if the Descrambler fails (P2 is high), we TIGHTEN the requirement for original text recovery.
+        history_s = get_history_summary("scrambler")
+        history_d = get_history_summary("descrambler")
 
-PRIORITIES:
-1. Fix all P1 Leaks (Missing information).
-2. Harden P2 (Adversary success).
-3. If P=1.0, recover U (Utility) by reducing over-scrubbing.
-"""
-        
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", prompt_str),
-            ("user", "Iteration: {iteration}/{max_iter}\nPrivacy Score: {p_score}\nUtility Score: {u_score}\nCombined Q Score: {q_score}\n\nManifest:\n{manifest}\n\nFindings:\n{findings}\n\nPatches?")
-        ])
-        
         try:
             if profile:
                 t0 = time.perf_counter()
@@ -176,8 +165,8 @@ PRIORITIES:
                 utility_score=u_score,
                 q_score=q_score,
                 findings_summary=findings_summary,
-                memories="\n---\n".join(scrambler_memories_list),
-                history_summary=""
+                memories=memories_text_s,
+                history_summary=history_s,
             )
             if profile:
                 profile_timings.append({"step": "supervisor.gepa_scrambler", "duration_sec": time.perf_counter() - t0})
@@ -198,8 +187,8 @@ PRIORITIES:
                 utility_score=u_score,
                 q_score=q_score,
                 findings_summary=findings_summary,
-                memories="\n---\n".join(descrambler_memories_list),
-                history_summary=""
+                memories=memories_text_d,
+                history_summary=history_d,
             )
             if profile:
                 profile_timings.append({"step": "supervisor.gepa_descrambler", "duration_sec": time.perf_counter() - t0})
@@ -209,18 +198,16 @@ PRIORITIES:
         except Exception as e:
             print(f"Supervisor Node Error: {e}")
             converged = True
+            reflection_d = f"Error: {e}"
 
-    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
-    try:
-        mem = get_memory_store()
-        supervisor_exp = _format_supervisor_experience(
-            iteration, p_score, u_score, q_score, converged, findings_summary, feedback_text
+        feedback_text = (
+            f"Scrambler reflection: {reflection_s}\n"
+            f"Descrambler reflection: {reflection_d}"
         )
-        mem.store_experience("supervisor", iteration, supervisor_exp, {"q_score": q_score})
-    except Exception as e:
-        print(f"[Supervisor] Memory store error (supervisor experience, non-fatal): {e}")
+    else:
+        feedback_text = "Converged."
 
-    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
+    # ---- 4. Store supervisor experience in Mem0 ----
     try:
         mem = get_memory_store()
         supervisor_exp = _format_supervisor_experience(

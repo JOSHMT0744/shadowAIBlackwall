@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "Patient Discharge Summary" },
+  { "type": "h2", "text": "Admission Overview" },
+  { "type": "p", "text": "Patient was admitted on 2025-07-14 presenting with acute chest pain radiating to the left arm, accompanied by diaphoresis and shortness of breath. Initial troponin levels were elevated at 0.48 ng/mL, prompting immediate cardiac catheterization." },
+  { "type": "p", "text": "Coronary angiography revealed a 92% occlusion of the left anterior descending artery. Percutaneous coronary intervention was performed with placement of a drug-eluting stent. Post-procedure flow was restored to TIMI grade 3." },
+  { "type": "h2", "text": "Hospital Course" },
+  { "type": "p", "text": "Patient remained hemodynamically stable throughout the 4-day hospitalization. Echocardiography on post-procedure day 2 demonstrated preserved left ventricular ejection fraction at 55% with no wall motion abnormalities. Serial troponin levels trended downward appropriately." },
+  { "type": "h3", "text": "Medications at Discharge" },
+  { "type": "list", "items": [
+    "Aspirin 81 mg daily — indefinite",
+    "Clopidogrel 75 mg daily — minimum 12 months",
+    "Atorvastatin 80 mg nightly",
+    "Metoprolol succinate 50 mg daily",
+    "Lisinopril 10 mg daily"
+  ]},
+  { "type": "h2", "text": "Follow-Up Instructions" },
+  { "type": "p", "text": "Patient is advised to follow up with cardiology within 2 weeks. Cardiac rehabilitation referral has been placed. Activity restrictions include no heavy lifting exceeding 10 lbs for 4 weeks. Return to emergency department if chest pain, shortness of breath, or palpitations recur." }
+]

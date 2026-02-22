@@ -1,0 +1,293 @@
+{
+  "vaults": {
+    "example": {
+      "name": "Example",
+      "code": 42,
+      "items": [
+        {
+          "name": "BLOOD PANEL REPORT",
+          "category": "Hematology",
+          "code": 215,
+          "status": "unsecured",
+          "docFile": "doc-01.json"
+        },
+        {
+          "name": "RADIOLOGY IMAGING REQUEST",
+          "category": "Radiology",
+          "code": 712,
+          "status": "unsecured",
+          "docFile": "doc-02.json"
+        },
+        {
+          "name": "SURGICAL CONSENT FORM",
+          "category": "Consent",
+          "code": 304,
+          "status": "unsecured",
+          "docFile": "doc-03.json"
+        },
+        {
+          "name": "PATHOLOGY LAB RESULTS",
+          "category": "Pathology",
+          "code": 189,
+          "status": "secured",
+          "docFile": "doc-04.json"
+        },
+        {
+          "name": "PRESCRIPTION ORDER",
+          "category": "Pharmacy",
+          "code": 527,
+          "status": "unsecured",
+          "docFile": "doc-05.json"
+        },
+        {
+          "name": "EMERGENCY TRIAGE ASSESSMENT",
+          "category": "Emergency",
+          "code": 631,
+          "status": "unsecured",
+          "docFile": "doc-06.json"
+        },
+        {
+          "name": "IMMUNIZATION RECORD",
+          "category": "Immunization",
+          "code": 142,
+          "status": "secured",
+          "docFile": "doc-07.json"
+        },
+        {
+          "name": "CLINICAL TRIAL AUTHORIZATION",
+          "category": "Trials",
+          "code": 856,
+          "status": "unsecured",
+          "docFile": "doc-08.json"
+        },
+        {
+          "name": "MRI SCAN REPORT",
+          "category": "Imaging",
+          "code": 473,
+          "status": "unsecured",
+          "docFile": "doc-09.json"
+        },
+        {
+          "name": "ANESTHESIA EVALUATION",
+          "category": "Anesthesia",
+          "code": 291,
+          "status": "secured",
+          "docFile": "doc-10.json"
+        },
+        {
+          "name": "POST-OPERATIVE CARE PLAN",
+          "category": "Post-Op",
+          "code": 168,
+          "status": "unsecured",
+          "docFile": "doc-11.json"
+        },
+        {
+          "name": "ELECTROCARDIOGRAM REPORT",
+          "category": "Cardiology",
+          "code": 934,
+          "status": "unsecured",
+          "docFile": "doc-12.json"
+        },
+        {
+          "name": "ALLERGY PROFILE",
+          "category": "Allergy",
+          "code": 77,
+          "status": "unsecured",
+          "docFile": "doc-13.json"
+        },
+        {
+          "name": "ORGAN DONOR CONSENT",
+          "category": "Transplant",
+          "code": 502,
+          "status": "secured",
+          "docFile": "doc-14.json"
+        },
+        {
+          "name": "TOXICOLOGY SCREENING",
+          "category": "Toxicology",
+          "code": 345,
+          "status": "unsecured",
+          "docFile": "doc-15.json"
+        },
+        {
+          "name": "REFERRAL LETTER",
+          "category": "Referral",
+          "code": 618,
+          "status": "unsecured",
+          "docFile": "doc-16.json"
+        },
+        {
+          "name": "SPECIMEN COLLECTION LOG",
+          "category": "Specimen",
+          "code": 116,
+          "status": "unsecured",
+          "docFile": "doc-19.json"
+        },
+        {
+          "name": "REHABILITATION ASSESSMENT",
+          "category": "Rehab",
+          "code": 567,
+          "status": "secured"
+        },
+        {
+          "name": "MENTAL HEALTH EVALUATION",
+          "category": "Psychiatry",
+          "code": 823,
+          "status": "unsecured"
+        },
+        {
+          "name": "NEONATAL SCREENING PANEL",
+          "category": "Neonatal",
+          "code": 392,
+          "status": "secured"
+        },
+        {
+          "name": "AUTOPSY EXAMINATION REPORT",
+          "category": "Forensic",
+          "code": 201,
+          "status": "unsecured"
+        },
+        {
+          "name": "RESPIRATORY FUNCTION TEST",
+          "category": "Pulmonary",
+          "code": 654,
+          "status": "unsecured"
+        },
+        {
+          "name": "DIALYSIS TREATMENT LOG",
+          "category": "Nephrology",
+          "code": 738,
+          "status": "unsecured"
+        },
+        {
+          "name": "ONCOLOGY STAGING REPORT",
+          "category": "Oncology",
+          "code": 419,
+          "status": "secured"
+        },
+        {
+          "name": "GENETIC SCREENING RESULTS",
+          "category": "Genetics",
+          "code": 583,
+          "status": "unsecured"
+        },
+        {
+          "name": "NUTRITIONAL ASSESSMENT",
+          "category": "Nutrition",
+          "code": 126,
+          "status": "secured"
+        },
+        {
+          "name": "OCCUPATIONAL HEALTH CLEARANCE",
+          "category": "Occupational",
+          "code": 867,
+          "status": "unsecured"
+        },
+        {
+          "name": "BURN SEVERITY ASSESSMENT",
+          "category": "Burns",
+          "code": 295,
+          "status": "compromised"
+        },
+        {
+          "name": "BLOOD TRANSFUSION RECORD",
+          "category": "Transfusion",
+          "code": 362,
+          "status": "secured"
+        },
+        {
+          "name": "OPHTHALMOLOGY EXAM REPORT",
+          "category": "Ophthalmology",
+          "code": 508,
+          "status": "unsecured"
+        },
+        {
+          "name": "DERMATOLOGY BIOPSY REPORT",
+          "category": "Dermatology",
+          "code": 913,
+          "status": "unsecured"
+        },
+        {
+          "name": "CARDIAC STRESS TEST",
+          "category": "Cardiology",
+          "code": 247,
+          "status": "unsecured"
+        },
+        {
+          "name": "PRENATAL ULTRASOUND REPORT",
+          "category": "Obstetrics",
+          "code": 681,
+          "status": "unsecured"
+        },
+        {
+          "name": "SPINAL CORD ASSESSMENT",
+          "category": "Neurology",
+          "code": 559,
+          "status": "unsecured"
+        },
+        {
+          "name": "LIVER FUNCTION PANEL",
+          "category": "Hepatology",
+          "code": 334,
+          "status": "unsecured"
+        },
+        {
+          "name": "AUDIOLOGY SCREENING REPORT",
+          "category": "Audiology",
+          "code": 772,
+          "status": "unsecured"
+        },
+        {
+          "name": "Sample-filled-in-MR.pdf",
+          "category": "Dermatology",
+          "code": 302,
+          "status": "unsecured",
+          "docFile": "upload-1771725981476-Sample-filled-in-MR.pdf"
+        },
+        {
+          "name": "traceability_analysis (1).md",
+          "category": "Hepatology",
+          "code": 201,
+          "status": "unsecured",
+          "docFile": "upload-1771726089841-traceability_analysis__1_.json"
+        }
+      ],
+      "pendingUploads": []
+    },
+    "omnicyte-labs": {
+      "name": "OmniCyte Labs",
+      "code": 13,
+      "items": [
+        {
+          "name": "traceability_analysis (1).md",
+          "category": "Upload",
+          "code": 596,
+          "status": "unsecured",
+          "docFile": "upload-1771726525896-traceability_analysis__1_.json"
+        },
+        {
+          "name": "traceability_analysis (1).md",
+          "category": "Upload",
+          "code": 128,
+          "status": "unsecured",
+          "docFile": "upload-1771726668304-traceability_analysis__1_.md"
+        },
+        {
+          "name": "traceability_analysis.md",
+          "category": "Upload",
+          "code": 219,
+          "status": "unsecured",
+          "docFile": "upload-1771726668350-traceability_analysis.md"
+        },
+        {
+          "name": "traceability_beyond_git_markdown.md",
+          "category": "Upload",
+          "code": 957,
+          "status": "unsecured",
+          "docFile": "upload-1771726668401-traceability_beyond_git_markdown.md"
+        }
+      ],
+      "pendingUploads": []
+    }
+  }
+}

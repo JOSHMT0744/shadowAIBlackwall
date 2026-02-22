@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "Specialist Referral Letter" },
+  { "type": "h2", "text": "Referral Details" },
+  { "type": "p", "text": "I am referring this 62-year-old female patient for gastroenterology consultation regarding a 3-month history of progressive dysphagia to solids, unintentional weight loss of 6 kg, and intermittent retrosternal discomfort. Symptoms have been refractory to a 6-week course of high-dose proton pump inhibitor therapy." },
+  { "type": "h2", "text": "Relevant Clinical Background" },
+  { "type": "list", "items": [
+    "Dysphagia onset: gradual, initially to large boluses, now most solid foods",
+    "Weight loss: 6 kg over 3 months (unintentional)",
+    "No odynophagia, hematemesis, or melena",
+    "Former smoker (15 pack-years, quit 2010)",
+    "Moderate alcohol history (ceased 6 months ago)",
+    "Family history: father — esophageal carcinoma at age 68"
+  ]},
+  { "type": "h2", "text": "Investigations Completed" },
+  { "type": "p", "text": "CBC: mild microcytic anemia (Hb 10.8 g/dL, MCV 74 fL). Iron studies consistent with iron deficiency. CXR: normal. Barium swallow deferred pending gastroenterology input. Liver function tests within normal limits. CA 19-9 pending." },
+  { "type": "h2", "text": "Requested Action" },
+  { "type": "p", "text": "Urgent upper GI endoscopy with biopsy of any suspicious lesions. Given the clinical picture of progressive solid food dysphagia, weight loss, smoking history, and family history, an expedited two-week pathway assessment is requested." }
+]

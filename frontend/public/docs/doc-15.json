@@ -1,0 +1,20 @@
+[
+  { "type": "title", "text": "Toxicology Screening Report" },
+  { "type": "h2", "text": "Specimen Details" },
+  { "type": "p", "text": "Specimen type: Urine, random collection. Chain of custody maintained. Specimen received in tamper-evident container, seal intact. Temperature within acceptable range at time of collection (33.1°C). Initial immunoassay screening performed with confirmatory testing by LC-MS/MS for positive results." },
+  { "type": "h2", "text": "Screening Panel Results" },
+  { "type": "list", "items": [
+    "Amphetamines: Negative (cutoff 500 ng/mL)",
+    "Barbiturates: Negative (cutoff 200 ng/mL)",
+    "Benzodiazepines: POSITIVE (confirmed — oxazepam 380 ng/mL)",
+    "Cannabinoids (THC-COOH): Negative (cutoff 50 ng/mL)",
+    "Cocaine metabolite: Negative (cutoff 150 ng/mL)",
+    "Opiates: Negative (cutoff 300 ng/mL)",
+    "Phencyclidine (PCP): Negative (cutoff 25 ng/mL)",
+    "Ethanol: Negative"
+  ]},
+  { "type": "h2", "text": "Interpretation" },
+  { "type": "p", "text": "Positive result for benzodiazepines is consistent with the patient's documented prescription for diazepam 5 mg as needed for anxiety (prescribed by Dr. K. Osei, last dispensed 2025-07-28). No unexpected substances detected. Results reviewed by Medical Review Officer." },
+  { "type": "h2", "text": "Conclusion" },
+  { "type": "p", "text": "Toxicology screen positive for benzodiazepines with valid medical explanation. Final determination: Negative (consistent with prescribed medication). Report released to requesting provider." }
+]
