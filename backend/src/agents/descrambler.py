@@ -1,4 +1,4 @@
-"""Descrambler agent implementation for redaction."""
+"""Scraper agent implementation for redaction."""
 import os
 from typing import List
 
@@ -28,23 +28,13 @@ class DescramblerOutput(BaseModel):
     )
 
 
-_descrambler_llm = None
-
-
-def _get_descrambler_llm():
-    global _descrambler_llm
-    if _descrambler_llm is None:
-        _descrambler_llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.5)
-    return _descrambler_llm
-
-
-def descrambler_node(state: RedactionState) -> dict:
-    """Descrambler agent node for reconstructing redacted data."""
-    llm = _get_descrambler_llm()
+def scraper_node(state: RedactionState) -> dict:
+    """Scraper agent node for reconstructing redacted data."""
+    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.7)
     structured_llm = llm.with_structured_output(DescramblerOutput)
 
     # Get prompt text
-    prompt_str = state.get("descrambler_prompt")
+    prompt_str = state.get("scraper_prompt")
     if not prompt_str:
         prompt_str = get_prompt("descrambler", version="latest")
 
@@ -75,5 +65,5 @@ def descrambler_node(state: RedactionState) -> dict:
         print(f"Error in Descrambler agent: {e}")
 
     return {
-        "descrambler_findings": findings,
+        "scraper_findings": findings,
     }
