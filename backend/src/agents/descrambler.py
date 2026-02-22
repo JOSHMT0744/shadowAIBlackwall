@@ -28,9 +28,19 @@ class DescramblerOutput(BaseModel):
     )
 
 
+_descrambler_llm = None
+
+
+def _get_descrambler_llm():
+    global _descrambler_llm
+    if _descrambler_llm is None:
+        _descrambler_llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.5)
+    return _descrambler_llm
+
+
 def descrambler_node(state: RedactionState) -> dict:
     """Descrambler agent node for reconstructing redacted data."""
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.7)
+    llm = _get_descrambler_llm()
     structured_llm = llm.with_structured_output(DescramblerOutput)
 
     # Get prompt text
