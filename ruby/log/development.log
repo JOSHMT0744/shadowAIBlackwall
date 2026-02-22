@@ -212,3 +212,21 @@ Processing by ArenaController#show as HTML
 Completed 200 OK in 3ms (Views: 1.6ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)
 
 
+  [1m[36mActiveRecord::InternalMetadata Load (0.3ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (1.9ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-02-22 07:27:21.895425', '2026-02-22 07:27:21.895455') RETURNING "key" /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m
+Migrating to CreateVaults (20260222072707)
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE TABLE "vaults" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "name" varchar, "code" integer, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL) /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260222072707') RETURNING "version" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+Migrating to CreateDocs (20260222072713)
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE TABLE "docs" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "name" varchar, "category" varchar, "code" integer, "status" varchar, "vault_id" integer NOT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_2da16efc48"
+FOREIGN KEY ("vault_id")
+  REFERENCES "vaults" ("id")
+) /*application='Frontend'*/[0m
+  [1m[35m (0.3ms)[0m  [1m[35mCREATE INDEX "index_docs_on_vault_id" ON "docs" ("vault_id") /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260222072713') RETURNING "version" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m

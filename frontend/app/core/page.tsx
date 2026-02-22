@@ -5,11 +5,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import React, {
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
 import { useGlitch } from "react-powerglitch";
 
@@ -992,6 +992,12 @@ const CorePage = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [terminateHover, setTerminateHover] = useState(false);
+  const [analyzeHover, setAnalyzeHover] = useState(false);
+  const [analyzeOpen, setAnalyzeOpen] = useState(false);
+  const [collapseHover, setCollapseHover] = useState(false);
+  const [connHover, setConnHover] = useState(false);
+  const [connOpen, setConnOpen] = useState(false);
+  const [connCollapseHover, setConnCollapseHover] = useState(false);
   const [terminateFlash, setTerminateFlash] = useState(false);
   const [devilDissolving, setDevilDissolving] = useState(false);
   const [devilDead, setDevilDead] = useState(false);
