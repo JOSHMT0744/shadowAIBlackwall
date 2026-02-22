@@ -250,6 +250,13 @@
           "code": 942,
           "status": "unsecured",
           "docFile": "upload-1771728225302-example.md"
+        },
+        {
+          "name": "sample_19_Clinical_Trial_Plan_Report_Medium.txt",
+          "category": "Upload",
+          "code": 432,
+          "status": "unsecured",
+          "docFile": "upload-1771741135880-sample_19_Clinical_Trial_Plan_Report_Medium.json"
         }
       ],
       "pendingUploads": []

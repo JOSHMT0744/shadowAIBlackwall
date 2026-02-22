@@ -5,8 +5,10 @@ import sys
 from pathlib import Path
 from typing import List, Dict
 
-# Ensure project root is in path
-sys.path.append(str(Path(__file__).parent.parent.parent))
+# Ensure backend directory is in path (src lives under backend/src/)
+_backend_root = Path(__file__).resolve().parent.parent
+if str(_backend_root) not in sys.path:
+    sys.path.insert(0, str(_backend_root))
 
 # Fallback for SDK migration if the agents haven't yet
 try:
@@ -118,12 +120,12 @@ def run_batch_evaluation(data_dir: Path, profiles_dir: Path, limit: int = None, 
             "original_text": text,
             "max_iterations": iterations, 
             "iteration": 0,
-            "scrambler_prompt": get_prompt("scrambler"),
-            "descrambler_prompt": get_prompt("descrambler"),
+            "redactor_prompt": get_prompt("scrambler"),
+            "scraper_prompt": get_prompt("descrambler"),
             "converged": False,
             "redacted_text": None,
             "redaction_manifest": [],
-            "descrambler_findings": [],
+            "scraper_findings": [],
             "ground_truth_phi": profile.get("annotations", []),
             "privacy_score": None,
             "utility_score": None,

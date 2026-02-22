@@ -26,7 +26,7 @@ class RedactionState(TypedDict):
     original_text: str
     redacted_text: Optional[str]
     redaction_manifest: list[RedactionEntry]
-    descrambler_findings: list[PHICandidate]
+    scraper_findings: list[PHICandidate]
 
     ground_truth_phi: Optional[list[dict]]
 
@@ -42,13 +42,13 @@ class RedactionState(TypedDict):
     max_iterations: int
     framework: str
     
-    scrambler_prompt: str
-    descrambler_prompt: str
+    redactor_prompt: str
+    scraper_prompt: str
     supervisor_feedback: Optional[str]
     converged: bool
 
-    scrambler_memories: Optional[list[str]]
-    descrambler_memories: Optional[list[str]]
+    redactor_memories: Optional[list[str]]
+    scraper_memories: Optional[list[str]]
     prompt_history: Optional[list[dict]]
 
     # Profiling: when True, nodes record timings into profile_timings

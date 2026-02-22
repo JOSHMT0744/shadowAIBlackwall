@@ -76,11 +76,11 @@ class GenerateImprovedPrompt(dspy.Signature):
 # ------------------------------------------------------------------
 
 class GEPAPromptOptimizer(dspy.Module):
-    """Two-step reflective prompt optimizer using ChainOfThought."""
+    """Two-step reflective prompt optimizer."""
 
     def __init__(self):
         super().__init__()
-        self.reflect = dspy.ChainOfThought(ReflectOnFeedback)
+        self.reflect = dspy.Predict(ReflectOnFeedback)
         self.generate = dspy.Predict(GenerateImprovedPrompt)
 
     def forward(
@@ -134,9 +134,8 @@ def _ensure_dspy_configured() -> None:
     if _lm_configured:
         return
     api_key = os.environ.get("GOOGLE_API_KEY", "")
-    # Allow room for ChainOfThought reasoning + reflection, and for full improved prompt
     lm = dspy.LM(
-        model="gemini/gemini-2.5-pro",
+        model="gemini/gemini-2.5-flash",
         api_key=api_key,
         temperature=0.1,
         max_tokens=2048,
