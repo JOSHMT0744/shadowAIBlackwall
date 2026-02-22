@@ -6,9 +6,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from src.graph.state import RedactionState
-from src.prompts.store import get_prompt, SCRAMBLER_IMMUTABLE_GOAL
-from src.config import ALL_SENSITIVE_CATEGORIES
+from backend.src.graph.state import RedactionState
+from backend.src.prompts.store import get_prompt, SCRAMBLER_IMMUTABLE_GOAL
+from backend.src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class RedactionEntryPydantic(BaseModel):
@@ -34,6 +34,9 @@ def scrambler_node(state: RedactionState) -> dict:
     """Scrambler agent node: abstract PHI with context-aware references
     while preserving semantic meaning.  Memories from prior iterations
     are injected as additional context when available."""
+
+    # Initialize LLM
+    llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0)
 
     # Bind structured output
     structured_llm = llm.with_structured_output(RedactionResult)

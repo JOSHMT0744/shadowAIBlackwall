@@ -16,7 +16,7 @@ import os
 
 import dspy
 
-from src.prompts.store import SCRAMBLER_IMMUTABLE_GOAL
+from backend.src.prompts.store import SCRAMBLER_IMMUTABLE_GOAL
 
 
 # ------------------------------------------------------------------

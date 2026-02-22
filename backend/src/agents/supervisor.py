@@ -9,13 +9,14 @@ improved system prompts for the next iteration.
 from __future__ import annotations
 
 import time
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-from src.graph.state import RedactionState
-from src.memory.agent_memory import get_memory_store
-from src.optimization.prompt_optimizer import optimize_prompt
-from src.prompts.history import get_history_summary, save_prompt_version
-from src.prompts.store import get_prompt, save_prompt
-from src.scoring.combined import calculate_q_score
+from backend.src.graph.state import RedactionState
+from backend.src.memory.agent_memory import get_memory_store
+from backend.src.optimization.prompt_optimizer import optimize_prompt
+from backend.src.prompts.history import get_history_summary, save_prompt_version
+from backend.src.prompts.store import get_prompt, save_prompt
+from backend.src.scoring.combined import calculate_q_score
 
 
 def _format_findings_summary(state: dict) -> str:
@@ -109,14 +110,18 @@ def supervisor_node(state: RedactionState) -> dict:
     findings_summary = _format_findings_summary(state)
     scrambler_memories: list[str] = []
     descrambler_memories: list[str] = []
+    
+    # Placeholders for optimizer lists if missing
+    scrambler_memories_list = scrambler_memories
+    descrambler_memories_list = descrambler_memories
 
     # ---- 2. Store experiences & retrieve memories ----
     t_mem_start = time.perf_counter()
     try:
         mem = get_memory_store()
 
-        scrambler_exp = _format_experience("scrambler", iteration, p_score, u_score, q_score, state)
-        descrambler_exp = _format_experience("descrambler", iteration, p_score, u_score, q_score, state)
+        scrambler_exp = _format_experience("scrambler", iteration, p_score, u_score, q_score, converged, findings_summary, "")
+        descrambler_exp = _format_experience("descrambler", iteration, p_score, u_score, q_score, converged, findings_summary, "")
 
         mem.store_experience("scrambler", iteration, scrambler_exp, {"q_score": q_score})
         mem.store_experience("descrambler", iteration, descrambler_exp, {"q_score": q_score})
@@ -135,7 +140,10 @@ def supervisor_node(state: RedactionState) -> dict:
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+        llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0.1)
+        # Placeholder for SupervisorFeedback if missing (it seems to be missing in imports anyway)
+        class SupervisorFeedback(BaseModel):
+            patches: str
         structured_llm = llm.with_structured_output(SupervisorFeedback)
         
         # System prompt with ARL rules
