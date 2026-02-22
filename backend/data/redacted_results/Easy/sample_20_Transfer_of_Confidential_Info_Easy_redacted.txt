@@ -1,0 +1,33 @@
+CONFIDENTIAL INFORMATION TRANSFER
+
+Date of Transfer: the date of transfer
+From: the sending facility
+To: the receiving physician
+
+Subject: Transfer of Records for Patient the patient, the patient's medical record number
+
+This document contains confidential patient information for the individual listed below. This is for the attention of the receiving physician only.
+
+---
+Patient Identification Summary
+---
+
+*   Full Name: the patient
+*   Date of Birth: the patient's date of birth
+*   Social Security Number: the patient's social security number
+*   Health Plan Account: the patient's health plan account number
+*   Medical Record Number: the patient's medical record number
+*   Address: the patient's address
+*   Email: the patient's email address
+*   Phone: a contact number
+*   Fax: a fax number
+
+---
+Clinical History Summary
+---
+
+*   Treating Facility: the treating facility
+*   Admission Date: the admission date
+*   Discharge Date: the discharge date
+*   Summary: The patient was admitted to the treating facility on the admission date for a routine follow-up. A final assessment was completed on the date of the final assessment.
+*   Contact for Queries: Please call a contact number for any questions regarding this transfer.

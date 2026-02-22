@@ -27,6 +27,12 @@ def _parse_args():
         action="store_true",
         help="Run the workflow under cProfile and print top 40 by cumulative time (implies --profile for timing summary).",
     )
+    p.add_argument(
+        "--iterations",
+        type=int,
+        default=10,
+        help="Maximum number of ARL iterations per document.",
+    )
     return p.parse_args()
 
 
@@ -57,7 +63,7 @@ def run_evaluation():
     # Configure initial state based on RedactionState structure
     initial_state = {
         "original_text": original_text,
-        "max_iterations": 3,
+        "max_iterations": args.iterations,
         "iteration": 0,
         "scrambler_prompt": get_prompt("scrambler"),
         "descrambler_prompt": get_prompt("descrambler"),

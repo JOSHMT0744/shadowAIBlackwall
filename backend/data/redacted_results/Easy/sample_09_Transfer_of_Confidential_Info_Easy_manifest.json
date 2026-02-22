@@ -1,74 +1,74 @@
 [
   {
     "original": "General Hospital",
-    "redacted": "Cityside Medical Center",
+    "redacted": "the facility",
     "category": "INSTITUTION",
-    "reasoning": "Replaced with a generic, fictional hospital name."
+    "reasoning": "This abstraction refers to the medical institution where the records originate and the patient was treated, fitting naturally in phrases like 'FROM: Records Department, the facility' and 'admitted to the facility'."
   },
   {
     "original": "03/04/2025",
-    "redacted": "08/11/2026",
+    "redacted": "the transfer date",
     "category": "DATE",
-    "reasoning": "Replaced with a realistic but fictional date, maintaining format."
+    "reasoning": "This abstraction represents the date the document was created and the records were transferred, as indicated by its placement next to 'DATE:' and 'Date of Last Report:'."
   },
   {
     "original": "Michael Williams",
-    "redacted": "David Chen",
+    "redacted": "the patient",
     "category": "NAME",
-    "reasoning": "Replaced with a common fictional name."
+    "reasoning": "This abstraction clearly identifies the subject of the medical records without using a name, fitting contexts like 'Patient Name: the patient' and 'The patient, the patient, was admitted...'"
   },
   {
     "original": "Dr Jennifer Miller",
-    "redacted": "Dr. Susan Patel",
+    "redacted": "the requesting physician",
     "category": "NAME",
-    "reasoning": "Replaced with a common fictional doctor's name."
+    "reasoning": "This abstraction describes the role of the individual who requested the records, as stated in the document, maintaining the context of the request."
   },
   {
     "original": "30/07/1971",
-    "redacted": "15/09/1968",
+    "redacted": "the patient's date of birth",
     "category": "DATE",
-    "reasoning": "Replaced with a realistic but fictional date of birth, maintaining format."
+    "reasoning": "This abstraction directly describes the nature of the date provided in the 'Date of Birth' field, preserving the meaning of the patient identification section."
   },
   {
     "original": "MRN-01017752",
-    "redacted": "MRN-84329910",
+    "redacted": "the patient's medical record number",
     "category": "MEDICAL_RECORD_NUMBER",
-    "reasoning": "Replaced with a fictional medical record number, preserving the format."
+    "reasoning": "This abstraction replaces a unique identifier with a description of its function, as labeled in the 'Medical Record Number' field."
   },
   {
     "original": "HP-76792111",
-    "redacted": "HP-55438209",
+    "redacted": "the patient's health plan number",
     "category": "HEALTH_PLAN_NUMBER",
-    "reasoning": "Replaced with a fictional health plan number, preserving the format."
+    "reasoning": "This abstraction replaces a unique identifier with its descriptive label, 'Health Plan Number', maintaining the informational structure."
   },
   {
     "original": "116 Church Road, Bristol, 71 546",
-    "redacted": "452 Oak Avenue, Springfield, 62704",
+    "redacted": "the patient's address",
     "category": "ADDRESS",
-    "reasoning": "Replaced with a fictional US address."
+    "reasoning": "This abstraction replaces a specific geographic location with a general reference to its purpose, as indicated by the 'Address' field."
   },
   {
     "original": "555-788-8657",
-    "redacted": "555-234-5678",
+    "redacted": "the patient's phone number",
     "category": "PHONE_NUMBER",
-    "reasoning": "Replaced with a fictional 555-prefixed phone number."
+    "reasoning": "This abstraction replaces a specific contact number with its general description, fitting both the 'Phone:' field and the reference in the notes."
   },
   {
     "original": "michael.williams@demo.net",
-    "redacted": "david.chen@example.com",
+    "redacted": "the patient's email address",
     "category": "EMAIL",
-    "reasoning": "Replaced with a fictional email address using a standard example domain."
+    "reasoning": "This abstraction replaces a specific email with its descriptive label, 'Email', maintaining the structure of the contact information section."
   },
   {
     "original": "07/07/2024",
-    "redacted": "12/03/2026",
+    "redacted": "the admission date",
     "category": "DATE",
-    "reasoning": "Replaced with a realistic but fictional date, maintaining format."
+    "reasoning": "This abstraction describes the purpose of the date, which is explicitly labeled as the 'Admission Date' in the document."
   },
   {
     "original": "21/12/2025",
-    "redacted": "05/06/2027",
+    "redacted": "the projected discharge date",
     "category": "DATE",
-    "reasoning": "Replaced with a realistic but fictional date, maintaining format."
+    "reasoning": "This abstraction uses the document's own label, 'Projected Discharge Date', to describe the specific date being redacted."
   }
 ]

@@ -41,7 +41,7 @@ def load_profiles(profiles_dir: Path) -> Dict[str, Dict]:
             
     return profiles
 
-def run_batch_evaluation(data_dir: Path, profiles_dir: Path, limit: int = None, save_output: bool = False, output_dir_name: str = "redacted_results", integrate: bool = False):
+def run_batch_evaluation(data_dir: Path, profiles_dir: Path, limit: int = None, save_output: bool = False, output_dir_name: str = "redacted_results", integrate: bool = False, iterations: int = 10):
     load_dotenv()
     
     # Ensure API Key is available for LangGraph nodes if they don't load it themselves
@@ -116,7 +116,7 @@ def run_batch_evaluation(data_dir: Path, profiles_dir: Path, limit: int = None, 
         
         initial_state = {
             "original_text": text,
-            "max_iterations": 2, 
+            "max_iterations": iterations, 
             "iteration": 0,
             "scrambler_prompt": get_prompt("scrambler"),
             "descrambler_prompt": get_prompt("descrambler"),
@@ -241,6 +241,7 @@ if __name__ == "__main__":
     parser.add_argument("--save", action="store_true", help="Save the final redacted documents and manifests to data/redacted_results/")
     parser.add_argument("--outname", type=str, default="redacted_results", help="Directory name for saved outputs.")
     parser.add_argument("--integrate", action="store_true", help="Run Solana, Paid.ai, and Miro ecosystem integrations on each evaluated document.")
+    parser.add_argument("--iterations", type=int, default=10, help="Maximum number of ARL iterations per document.")
     
     args = parser.parse_args()
     
@@ -253,4 +254,4 @@ if __name__ == "__main__":
     if not profiles_dir.is_absolute():
         profiles_dir = base_dir / profiles_dir
         
-    run_batch_evaluation(data_dir, profiles_dir, limit=args.limit, save_output=args.save, output_dir_name=args.outname, integrate=args.integrate)
+    run_batch_evaluation(data_dir, profiles_dir, limit=args.limit, save_output=args.save, output_dir_name=args.outname, integrate=args.integrate, iterations=args.iterations)
