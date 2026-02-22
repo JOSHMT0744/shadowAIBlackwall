@@ -5,6 +5,8 @@ import { Upload } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import RedactionProgressPanel from "@/components/RedactionProgressPanel";
+import { useRedactWebSocket, type RedactUpdate } from "@/lib/useRedactWebSocket";
 
 type Status = "secured" | "unsecured" | "compromised" | "new";
 
@@ -67,6 +69,20 @@ const VaultPage = () => {
   const [ghostIdx, setGhostIdx] = useState<number | null>(null);
   const [ghostSliding, setGhostSliding] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [redactPanelOpen, setRedactPanelOpen] = useState(false);
+  const [redactUpdates, setRedactUpdates] = useState<RedactUpdate[]>([]);
+  const [redactDone, setRedactDone] = useState(false);
+  const [redactError, setRedactError] = useState<string | null>(null);
+
+  const { connect: connectWs, disconnect: disconnectWs } = useRedactWebSocket({
+    onMessage: (data) => setRedactUpdates((prev) => [...prev, data]),
+    onComplete: () => setRedactDone(true),
+    onError: (err) => {
+      setRedactError(err);
+      setRedactDone(true);
+    },
+  });
 
   useEffect(() => {
     fetch(`/api/vaults/${id}`)
@@ -220,54 +236,55 @@ const VaultPage = () => {
   }, []);
 
   const handleFileChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
       if (!files || files.length === 0) return;
       const fileList = Array.from(files);
       e.target.value = "";
 
-      const uploadOne = (file: File): Promise<void> =>
-        new Promise((resolve, reject) => {
-          const formData = new FormData();
-          formData.append("file", file);
+      const uploadOne = async (file: File): Promise<void> => {
+        const formData = new FormData();
+        formData.append("file", file);
 
-          fetch(`/api/vaults/${id}/items`, {
-            method: "POST",
-            body: formData,
-          })
-            .then((r) => r.json())
-            .then((data) => {
-              if (data.item) {
-                setItems((prev) => {
-                  const idx = prev.length;
-                  setTimeout(() => {
-                    setFreshIndices((s) => new Set(s).add(idx));
-                    setRevealedCount((c) => c + 1);
-                  }, 450);
-                  return [...prev, data.item as DocItem];
-                });
-                setPendingCount(data.remainingUploads ?? 0);
-                resolve();
-              } else if (data.error) {
-                console.error("Upload failed:", data.error);
-                reject(new Error(data.error));
-              } else {
-                resolve();
-              }
-            })
-            .catch((err) => {
-              console.error("Upload failed:", err);
-              reject(err);
-            });
+        const res = await fetch(`/api/vaults/${id}/items`, {
+          method: "POST",
+          body: formData,
         });
+        const data = await res.json();
 
-      fileList.reduce(
-        (promise, file) =>
-          promise.then(() => uploadOne(file)),
-        Promise.resolve()
-      );
+        if (data.item) {
+          setItems((prev) => {
+            const idx = prev.length;
+            setTimeout(() => {
+              setFreshIndices((s) => new Set(s).add(idx));
+              setRevealedCount((c) => c + 1);
+            }, 450);
+            return [...prev, data.item as DocItem];
+          });
+          setPendingCount(data.remainingUploads ?? 0);
+
+          const ext = file.name.split(".").pop()?.toLowerCase();
+          if ((ext === "md" || ext === "txt") && file.size > 0) {
+            const content = await file.text();
+            if (content.trim()) {
+              setRedactUpdates([]);
+              setRedactDone(false);
+              setRedactError(null);
+              setRedactPanelOpen(true);
+              connectWs({ text: content, max_iterations: 3, framework: "HIPAA" });
+            }
+          }
+        } else if (data.error) {
+          console.error("Upload failed:", data.error);
+          throw new Error(data.error);
+        }
+      };
+
+      for (const file of fileList) {
+        await uploadOne(file);
+      }
     },
-    [id]
+    [id, connectWs]
   );
 
   const handleDeleteVault = useCallback(async () => {
@@ -481,6 +498,17 @@ const VaultPage = () => {
         confirmLabel="DELETE"
         onConfirm={handleDeleteVault}
         onCancel={() => setConfirmOpen(false)}
+      />
+
+      <RedactionProgressPanel
+        open={redactPanelOpen}
+        onClose={() => {
+          setRedactPanelOpen(false);
+          disconnectWs();
+        }}
+        updates={redactUpdates}
+        done={redactDone}
+        error={redactError}
       />
     </>
   );
