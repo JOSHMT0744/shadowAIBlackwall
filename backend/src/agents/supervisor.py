@@ -98,9 +98,8 @@ def supervisor_node(state: RedactionState) -> dict:
 
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
-    
-    # Convergence threshold
-    converged = q_score >= 0.85 or iteration >= max_iter
+
+    converged = q_score >= 0.92 or iteration >= max_iter
 
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
@@ -135,29 +134,15 @@ def supervisor_node(state: RedactionState) -> dict:
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
-        structured_llm = llm.with_structured_output(SupervisorFeedback)
-        
-        # System prompt with ARL rules
-        prompt_str = f"""
-You are the Supervisor oversees a high-stakes ARL redaction loop.
-Current Strategy: SECURITY DOMINANCE.
+        # Keep memory text short so the optimizer context stays small (avoids LM truncation).
+        _max_mem_chars = 120
+        _cap = lambda ms: "\n".join((m[: _max_mem_chars] + ("..." if len(m) > _max_mem_chars else "") for m in ms[:5]))
+        memories_text_s = _cap(scrambler_memories) if scrambler_memories else "No memories yet."
+        memories_text_d = _cap(descrambler_memories) if descrambler_memories else "No memories yet."
 
-SCORING RULES:
-1. P1 (Privacy Leak): If ANY ground-truth PHI remains in the text, Privacy=0 and Q-Score=0. THIS IS A CRITICAL FAILURE.
-2. U2 (Over-Redaction): We allow heavy scrubbing in early rounds, but if the Descrambler fails (P2 is high), we TIGHTEN the requirement for original text recovery.
+        history_s = get_history_summary("scrambler")
+        history_d = get_history_summary("descrambler")
 
-PRIORITIES:
-1. Fix all P1 Leaks (Missing information).
-2. Harden P2 (Adversary success).
-3. If P=1.0, recover U (Utility) by reducing over-scrubbing.
-"""
-        
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", prompt_str),
-            ("user", "Iteration: {iteration}/{max_iter}\nPrivacy Score: {p_score}\nUtility Score: {u_score}\nCombined Q Score: {q_score}\n\nManifest:\n{manifest}\n\nFindings:\n{findings}\n\nPatches?")
-        ])
-        
         try:
             if profile:
                 t0 = time.perf_counter()

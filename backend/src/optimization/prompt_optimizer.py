@@ -18,50 +18,57 @@ import dspy
 
 from src.prompts.store import SCRAMBLER_IMMUTABLE_GOAL
 
+# Input length caps to keep DSPy context small and reduce LM output length (avoid truncation).
+_MAX_FINDINGS_CHARS = 500
+_MAX_MEMORIES_CHARS = 600
+_MAX_HISTORY_CHARS = 500
+_MAX_CURRENT_PROMPT_CHARS = 2400
+
+
+def _truncate(s: str, max_chars: int, suffix: str = "...") -> str:
+    s = (s or "").strip()
+    if len(s) <= max_chars:
+        return s
+    return s[: max_chars - len(suffix)].rstrip() + suffix
+
 
 # ------------------------------------------------------------------
 # DSPy Signatures
 # ------------------------------------------------------------------
 
 class ReflectOnFeedback(dspy.Signature):
-    """Analyse the current prompt's performance given scoring metrics,
-    adversary findings, and historical memories.  Produce a concise
-    reflection that identifies *specific* weaknesses and proposes
-    concrete improvements.
+    """Analyse the current prompt's performance. Output a SHORT analysis.
 
-    IMPORTANT: For the scrambler agent, there is a fixed immutable goal
-    (provided in ``immutable_context``) that defines the overarching
-    abstraction mission. You must NOT propose changes to that goal.
-    Focus your reflection only on the improvable execution instructions."""
+    Keep analysis to 2-4 sentences: state the main weakness and one concrete
+    improvement. Do not repeat the prompt or list all findings. For the scrambler,
+    do not propose changes to the fixed immutable goal (see immutable_context)."""
 
-    agent_name: str = dspy.InputField(desc="Which agent this reflection is for (scrambler or descrambler)")
-    current_prompt: str = dspy.InputField(desc="The improvable part of the system prompt used in the current iteration")
-    immutable_context: str = dspy.InputField(desc="Fixed goal that must not be changed (empty string if none)")
-    privacy_score: float = dspy.InputField(desc="Privacy score P (0-1, higher is better)")
-    utility_score: float = dspy.InputField(desc="Utility / semantic-preservation score U (0-1)")
-    q_score: float = dspy.InputField(desc="Combined quality score Q = 0.7*P + 0.3*U")
-    findings_summary: str = dspy.InputField(desc="Summary of the descrambler's PHI recovery findings")
-    memories: str = dspy.InputField(desc="Relevant past experiences retrieved from memory")
-    history_summary: str = dspy.InputField(desc="Recent prompt version history with scores")
+    agent_name: str = dspy.InputField(desc="Which agent (scrambler or descrambler)")
+    current_prompt: str = dspy.InputField(desc="Improvable part of the system prompt")
+    immutable_context: str = dspy.InputField(desc="Fixed goal to leave unchanged (empty if none)")
+    privacy_score: float = dspy.InputField(desc="Privacy score P (0-1)")
+    utility_score: float = dspy.InputField(desc="Utility score U (0-1)")
+    q_score: float = dspy.InputField(desc="Q = 0.7*P + 0.3*U")
+    findings_summary: str = dspy.InputField(desc="Brief descrambler PHI findings")
+    memories: str = dspy.InputField(desc="Relevant past experiences (summary)")
+    history_summary: str = dspy.InputField(desc="Recent prompt versions and scores")
 
-    reflection: str = dspy.OutputField(desc="Diagnosis of weaknesses and proposed improvement strategy (do not modify the immutable goal)")
+    reflection: str = dspy.OutputField(desc="2-4 sentences: main weakness and one concrete improvement. Be brief.")
 
 
 class GenerateImprovedPrompt(dspy.Signature):
-    """Given a reflection analysis and the current prompt, produce an
-    improved system prompt.
+    """Produce an improved system prompt. Keep it SHORT and actionable.
 
-    IMPORTANT: For the scrambler agent, output ONLY the improvable
-    execution-instruction section.  Do NOT include the fixed immutable
-    goal — it is prepended automatically at runtime.  The output must be
-    self-contained (not a diff or patch)."""
+    For scrambler: output ONLY the improvable execution section (no immutable goal).
+    Output must be self-contained (not a diff). Prefer concise bullet points and
+    avoid repeating the reflection verbatim."""
 
     agent_name: str = dspy.InputField()
-    current_prompt: str = dspy.InputField(desc="The improvable part of the system prompt to improve")
-    immutable_context: str = dspy.InputField(desc="Fixed goal that must not be changed (empty string if none). Do NOT include this in your output.")
-    reflection: str = dspy.InputField(desc="Analysis of what needs to change and why")
+    current_prompt: str = dspy.InputField(desc="Improvable part to improve")
+    immutable_context: str = dspy.InputField(desc="Fixed goal — do not include in output")
+    reflection: str = dspy.InputField(desc="Brief analysis of what to change")
 
-    improved_prompt: str = dspy.OutputField(desc="The improved improvable section of the system prompt (without the immutable goal)")
+    improved_prompt: str = dspy.OutputField(desc="Improved improvable section only; concise, no redundancy.")
 
 
 # ------------------------------------------------------------------
@@ -165,6 +172,13 @@ def optimize_prompt(
     Returns the *current_prompt* unchanged if the optimiser raises.
     """
     immutable_ctx = SCRAMBLER_IMMUTABLE_GOAL if agent_name == "scrambler" else ""
+
+    # Truncate inputs so the LM receives a bounded context and is less likely to hit max_tokens.
+    current_prompt = _truncate(current_prompt, _MAX_CURRENT_PROMPT_CHARS)
+    findings_summary = _truncate(findings_summary, _MAX_FINDINGS_CHARS)
+    memories = _truncate(memories, _MAX_MEMORIES_CHARS)
+    history_summary = _truncate(history_summary, _MAX_HISTORY_CHARS)
+    # immutable_ctx left intact so the optimizer always sees the full fixed goal
 
     optimizer = _get_optimizer()
     try:
