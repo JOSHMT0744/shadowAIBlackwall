@@ -601,6 +601,76 @@
               "category": "DATE"
             }
           ]
+        },
+        {
+          "name": "P001_Clinical_Trial_Plan_Report.md",
+          "category": "Upload",
+          "code": 757,
+          "status": "secured",
+          "docFile": "upload-1771755385706-P001_Clinical_Trial_Plan_Report.md",
+          "redactedText": "Clinical Trial Enrollment Report\nDocument ID: a unique document identifier\nDate: the report date\n\n**Trial Title:** A Phase IV Study on the Long-Term Efficacy of Antihypertensive Treatments (Protocol #the protocol number)\n\n**Section 1: Participant Information**\n\nParticipant ID: the participant's ID\nFull Name: the participant\nDate of Birth: the participant's date of birth\nSocial Security Number: the participant's Social Security Number\nMedical Record Number: the participant's Medical Record Number\nAddress: the participant's address\n\n**Section 2: Contact Details**\n\nPrimary Phone Number: the participant's primary phone number\nEmail Address: the participant's email address\n\n**Section 3: Medical History Summary**\n\nThis section summarizes the medical background for the participant.\n\nPrimary Diagnosis: Hypertension. The participant has a documented history of high blood pressure and is eligible for this trial.\n\nSecondary Condition: Hyperlipidemia. This condition is noted but does not affect eligibility.\n\nCurrent Medications:\n1. Lisinopril\n2. Atorvastatin\n\n**Section 4: Enrollment Status**\n\nThe participant has successfully passed the initial screening on the screening date. Informed consent has been obtained. The participant is scheduled for their baseline visit next week. All correspondence should be sent to the participant's address or email address.\n\n**Section 5: Administrative Notes**\n\nAll records for this participant are filed under the participant's Medical Record Number. For urgent communication, please contact the participant directly at the participant's primary phone number. The participant's Social Security Number is on file for stipend processing.",
+          "redactionManifest": [
+            {
+              "original": "SP-ENR-442",
+              "redacted": "a unique document identifier",
+              "category": "ACCOUNT_NUMBER"
+            },
+            {
+              "original": "October 26, 2023",
+              "redacted": "the report date",
+              "category": "DATE"
+            },
+            {
+              "original": "HTN-LTS-004",
+              "redacted": "the protocol number",
+              "category": "ACCOUNT_NUMBER"
+            },
+            {
+              "original": "P001",
+              "redacted": "the participant's ID",
+              "category": "MEDICAL_RECORD_NUMBER"
+            },
+            {
+              "original": "Jennifer Smith",
+              "redacted": "the participant",
+              "category": "NAME"
+            },
+            {
+              "original": "1968-07-15",
+              "redacted": "the participant's date of birth",
+              "category": "DATE"
+            },
+            {
+              "original": "999-10-1121",
+              "redacted": "the participant's Social Security Number",
+              "category": "SSN"
+            },
+            {
+              "original": "MRN7348910",
+              "redacted": "the participant's Medical Record Number",
+              "category": "MEDICAL_RECORD_NUMBER"
+            },
+            {
+              "original": "123 Maple St, Springfield, CA 90210",
+              "redacted": "the participant's address",
+              "category": "GEOGRAPHIC_DATA"
+            },
+            {
+              "original": "(555) 123-4567",
+              "redacted": "the participant's primary phone number",
+              "category": "TELEPHONE_NUMBER"
+            },
+            {
+              "original": "jennifer.smith@example.com",
+              "redacted": "the participant's email address",
+              "category": "EMAIL_ADDRESS"
+            },
+            {
+              "original": "October 25, 2023",
+              "redacted": "the screening date",
+              "category": "DATE"
+            }
+          ]
         }
       ],
       "pendingUploads": []

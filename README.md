@@ -27,7 +27,7 @@ The loop runs until the combined quality score **Q** is high enough or the maxim
    - Stores this iteration’s experience in Mem0 for both agents.
    - Retrieves relevant past memories for scrambler and descrambler.
    - If not converged: runs the GEPA reflective optimizer to produce new full system prompts, saves them to prompt history, and passes them (and the retrieved memories) into state for the next iteration.
-   - Sets `converged` to true if **Q ≥ 0.92** or **iteration ≥ max_iterations**.
+   - Sets `converged` to true if **Q ≥ 0.85** or **iteration ≥ max_iterations**.
 6. **Conditional edge:** If `converged`, the graph ends; otherwise the next node is **Scrambler** again (same state, updated prompts and memories).
 7. **Output:** The API returns the best redacted text (by Q), manifest, findings, scores, iteration count, and converged flag.
 
@@ -125,7 +125,7 @@ When `ground_truth_phi` is missing, privacy defaults to 1.0; utility falls back 
   - When the descrambler correctly infers ground-truth PHI, **P2** drops (reconstruction rate goes up), so **P** and thus **Q** drop. When the descrambler finds little or nothing that matches ground truth, P2 and P are high—the scrambler’s obfuscation is effective.
 
 - **Q** is the single number the loop optimizes: **Q = 0.7×P + 0.3×U**.  
-  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.92** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
+  - It favors **privacy (P)** over **utility (U)**. The supervisor uses Q to decide the “best” redaction so far (`best_q_score`, `best_redacted_text`, `best_redaction_manifest`) and to decide when to stop (e.g. **Q ≥ 0.85** or max iterations). So a high Q means the current scrambler output is both hard for the descrambler to break and still usable (good utility).
 
 ---
 
@@ -133,9 +133,10 @@ When `ground_truth_phi` is missing, privacy defaults to 1.0; utility falls back 
 
 ### Prerequisites
 
-- Python 3.10+
+- **Python 3.10+** (backend)
+- **Node.js 18+** and **pnpm** (frontend)
 - Backend dependencies installed (see below)
-- **GOOGLE_API_KEY** in `.env` for Gemini (agents, Mem0, DSPy GEPA)
+- **GOOGLE_API_KEY** in `backend/.env` for Gemini (agents, Mem0, DSPy GEPA)
 
 ### Install backend dependencies
 
@@ -148,15 +149,44 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-Ensure `backend/.env` exists (copy from `backend/.env.example`) and contains at least:
+Ensure `backend/.env` exists (copy from `backend/.env.example` if present) and contains at least:
 
 ```env
 GOOGLE_API_KEY=your_google_api_key_here
 ```
 
-### Option 1: Run the FastAPI server
+### Quick start: full stack (vault UI + redaction)
 
-From the **backend** directory (so that `src` is on the path):
+1. **Start the backend** (must run from the `backend` directory so `src` is on the path):
+
+   ```bash
+   cd backend
+   uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+   ```
+
+   If you see `ModuleNotFoundError: No module named 'src'` (e.g. when using reload from the project root), use the helper script instead:
+
+   ```bash
+   python backend/run.py
+   ```
+
+   The API will be at `http://localhost:8000` (health: `GET /api/health`).
+
+2. **Start the frontend** (from the project root):
+
+   ```bash
+   cd frontend
+   pnpm install
+   pnpm dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000). Create or open a vault, upload a `.md` or `.txt` file; the frontend will stream redaction from the backend and mark the document **Secured** when done.
+
+3. **If the UI does not update after a document is processed** (e.g. the card still shows "New Upload" or the Secure button does not appear), **refresh the page** once. The backend has already saved the redacted result; a refresh reloads the vault state from the server.
+
+### Option 1: Run only the FastAPI server
+
+From the **backend** directory:
 
 ```bash
 cd backend
@@ -172,6 +202,8 @@ curl -X POST http://localhost:8000/api/redact \
 ```
 
 The response includes `redacted_text`, `redaction_manifest`, `descrambler_findings`, `privacy_score`, `utility_score`, `combined_score`, `iteration`, and `converged`.
+
+**Streaming (NDJSON):** For live updates per node, use `POST /api/redact/stream` with the same JSON body. The response is newline-delimited JSON; the frontend uses this for vault uploads and proxies it via Next.js routes under `/api/redact` and `/api/redact/stream`.
 
 ### Option 2: Run the evaluation script (single document, streaming logs)
 
@@ -249,9 +281,13 @@ python -m pytest src/tests/ -v
 python src/tests/test_scoring.py
 ```
 
-### 5. Reduce cost / speed up
+### 5. UI not updating after redaction
 
-- Lower `max_iterations` (e.g. 1) in the API request or in `evaluate.py`.
+- After a document is processed in the vault, the card should show **Secured** and the Secure button in the doc viewer should become available. If the UI does not update, **refresh the page** once; the backend has already persisted the redacted text and manifest.
+
+### 6. Reduce cost / speed up
+
+- The vault upload flow uses `max_iterations: 1` by default for faster results. Lower `max_iterations` (e.g. 1) in the API request or in `evaluate.py` for other use cases.
 - In `backend/src/optimization/prompt_optimizer.py`, the DSPy LM is configured with `temperature=0.4`; you can point it at a smaller/faster model in `_ensure_dspy_configured()` if needed.
 - Mem0 and GEPA both call Gemini; failures or timeouts will show in the console where you run the server or script.
 

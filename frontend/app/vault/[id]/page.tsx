@@ -324,7 +324,7 @@ const VaultPage = () => {
             if (content.trim()) {
               redactUpdatesRef.current = [];
               redactingItemIdxRef.current = newIdx;
-              connectWs({ text: content, max_iterations: 1, framework: "HIPAA" });
+              connectWs({ text: content, max_iterations: 3, framework: "HIPAA" });
             }
           }
         } else if (data.error) {

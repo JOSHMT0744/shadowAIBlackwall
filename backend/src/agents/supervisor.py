@@ -108,7 +108,7 @@ def supervisor_node(state: RedactionState) -> dict:
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
 
-    converged = q_score >= 0.85 or iteration >= max_iter
+    converged = q_score >= 0.90 or iteration >= max_iter
 
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
