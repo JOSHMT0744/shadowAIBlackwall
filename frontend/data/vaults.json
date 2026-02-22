@@ -5,13 +5,6 @@
       "code": 42,
       "items": [
         {
-          "name": "PATIENT DISCHARGE SUMMARY",
-          "category": "Discharge",
-          "code": 408,
-          "status": "secured",
-          "docFile": "doc-00.json"
-        },
-        {
           "name": "BLOOD PANEL REPORT",
           "category": "Hematology",
           "code": 215,
@@ -213,15 +206,15 @@
           "category": "Dermatology",
           "code": 913,
           "status": "unsecured"
-        }
-      ],
-      "pendingUploads": [
+        },
         {
           "name": "CARDIAC STRESS TEST",
           "category": "Cardiology",
           "code": 247,
-          "status": "new"
-        },
+          "status": "unsecured"
+        }
+      ],
+      "pendingUploads": [
         {
           "name": "PRENATAL ULTRASOUND REPORT",
           "category": "Obstetrics",
