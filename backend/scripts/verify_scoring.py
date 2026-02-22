@@ -1,7 +1,7 @@
 import math
-from backend.src.scoring.privacy import calculate_privacy_score
-from backend.src.scoring.utility import calculate_utility_score
-from backend.src.scoring.combined import calculate_q_score
+from src.scoring.privacy import calculate_privacy_score
+from src.scoring.utility import calculate_utility_score
+from src.scoring.combined import calculate_q_score
 
 def test_leak_penalty():
     print("\n--- Testing Leak Penalty (Instant 0) ---")

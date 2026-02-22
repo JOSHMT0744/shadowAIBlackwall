@@ -4,7 +4,7 @@ import sys
 # Add parent directory to path so we can import backend packages
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from backend.src.scoring.combined import calculate_q_score
+from src.scoring.combined import calculate_q_score
 
 def test_scoring():
     print("Testing Scoring Framework...")

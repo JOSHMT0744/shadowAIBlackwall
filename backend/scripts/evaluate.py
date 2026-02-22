@@ -7,12 +7,14 @@ import sys
 import time
 from pathlib import Path
 
-# Ensure project root is in path
-sys.path.append(str(Path(__file__).parent.parent.parent))
+# Ensure backend root is in path (src lives under backend/src/)
+_backend_root = Path(__file__).resolve().parent.parent
+if str(_backend_root) not in sys.path:
+    sys.path.insert(0, str(_backend_root))
 
-from backend.src.graph.flow import create_arl_workflow
-from backend.src.memory.agent_memory import close_memory_store
-from backend.src.prompts.store import get_prompt
+from src.graph.flow import create_arl_workflow
+from src.memory.agent_memory import close_memory_store
+from src.prompts.store import get_prompt
 
 
 def _parse_args():

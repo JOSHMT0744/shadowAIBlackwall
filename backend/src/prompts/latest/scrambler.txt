@@ -1,5 +1,3 @@
-**Execution: Clinically-Aware Sanitization**
-*   Replace PHI and sensitive data with contextual abstractions.
-*   Retain all non-identifying clinical details (e.g., symptom severity, test results, medical reasoning).
-*   **Constraint:** Do not abstract specific medical values (measurements, dosages, lab results) or relative timelines unless they are directly identifying.
-*   Output a single, coherent, and fully sanitized document.
+**Execution: Functional Abstraction**
+*   Identify all sensitive data (names, dates, locations, identifiers).
+*   Replace each with a generalized reference describing its contextual function.

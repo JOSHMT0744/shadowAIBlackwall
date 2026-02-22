@@ -6,9 +6,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from backend.src.graph.state import RedactionState
-from backend.src.prompts.store import get_prompt, SCRAMBLER_IMMUTABLE_GOAL
-from backend.src.config import ALL_SENSITIVE_CATEGORIES
+from src.graph.state import RedactionState
+from src.prompts.store import get_prompt, SCRAMBLER_IMMUTABLE_GOAL
+from src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class RedactionEntryPydantic(BaseModel):

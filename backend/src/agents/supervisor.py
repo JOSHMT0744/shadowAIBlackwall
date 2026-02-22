@@ -11,12 +11,12 @@ from __future__ import annotations
 import time
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from backend.src.graph.state import RedactionState
-from backend.src.memory.agent_memory import get_memory_store
-from backend.src.optimization.prompt_optimizer import optimize_prompt
-from backend.src.prompts.history import get_history_summary, save_prompt_version
-from backend.src.prompts.store import get_prompt, save_prompt
-from backend.src.scoring.combined import calculate_q_score
+from src.graph.state import RedactionState
+from src.memory.agent_memory import get_memory_store
+from src.optimization.prompt_optimizer import optimize_prompt
+from src.prompts.history import get_history_summary, save_prompt_version
+from src.prompts.store import get_prompt, save_prompt
+from src.scoring.combined import calculate_q_score
 
 
 def _format_findings_summary(state: dict) -> str:
@@ -116,18 +116,14 @@ def supervisor_node(state: RedactionState) -> dict:
     findings_summary = _format_findings_summary(state)
     scrambler_memories: list[str] = []
     descrambler_memories: list[str] = []
-    
-    # Placeholders for optimizer lists if missing
-    scrambler_memories_list = scrambler_memories
-    descrambler_memories_list = descrambler_memories
 
     # ---- 2. Store experiences & retrieve memories ----
     t_mem_start = time.perf_counter()
     try:
         mem = get_memory_store()
 
-        scrambler_exp = _format_experience("scrambler", iteration, p_score, u_score, q_score, converged, findings_summary, "")
-        descrambler_exp = _format_experience("descrambler", iteration, p_score, u_score, q_score, converged, findings_summary, "")
+        scrambler_exp = _format_experience("scrambler", iteration, p_score, u_score, q_score, state)
+        descrambler_exp = _format_experience("descrambler", iteration, p_score, u_score, q_score, state)
 
         mem.store_experience("scrambler", iteration, scrambler_exp, {"q_score": q_score})
         mem.store_experience("descrambler", iteration, descrambler_exp, {"q_score": q_score})

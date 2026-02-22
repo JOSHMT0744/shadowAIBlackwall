@@ -41,3 +41,11 @@ backend/src/prompts/history/*
 backend/src/prompts/__pycache__/*
 backend/src/graph/__pycache__/*
 backend/src/optimization/__pycache__/*
+backend/src/scoring/__pycache__/*
+backend/src/memory/__pycache__/*
+backend/src/agents/__pycache__/*
+backend/src/graph/__pycache__/*
+backend/src/optimization/__pycache__/*
+backend/src/scoring/__pycache__/*
+backend/src/memory/__pycache__/*
+backend/src/agents/__pycache__/*

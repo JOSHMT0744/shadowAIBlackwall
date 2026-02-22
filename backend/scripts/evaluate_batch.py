@@ -14,15 +14,15 @@ try:
 except ImportError:
     pass
 
-from backend.src.graph.flow import create_arl_workflow
-from backend.src.prompts.store import get_prompt
+from src.graph.flow import create_arl_workflow
+from src.prompts.store import get_prompt
 from dotenv import load_dotenv
 
 # Optional Integrations
 try:
-    from backend.src.integrations.solana_logger import SolanaAuditLogger
-    from backend.src.integrations.paid_billing import PaidAIBilling
-    from backend.src.integrations.miro_visualizer import MiroAgentVisualizer
+    from src.integrations.solana_logger import SolanaAuditLogger
+    from src.integrations.paid_billing import PaidAIBilling
+    from src.integrations.miro_visualizer import MiroAgentVisualizer
     INTEGRATIONS_AVAILABLE = True
 except ImportError:
     INTEGRATIONS_AVAILABLE = False
