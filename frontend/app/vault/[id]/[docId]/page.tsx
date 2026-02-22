@@ -111,9 +111,13 @@ const DocViewerPage = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [sidebarHovered, setSidebarHovered] = useState(false);
+  const [cardHovered, setCardHovered] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+  const [transProgress, setTransProgress] = useState(0);
   const [activeIdx, setActiveIdx] = useState(0);
   const blockRefs = useRef<Record<number, HTMLElement | null>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+  const TRANS_TOTAL = 3200;
 
   useEffect(() => {
     fetch(`/api/vaults/${id}`)
@@ -222,6 +226,33 @@ const DocViewerPage = () => {
     router.push(`/vault/${id}?deletedIdx=${docId}&deletedName=${encodeURIComponent(name)}`);
   }, [id, docId, router, item]);
 
+  useEffect(() => {
+    if (!transitioning) return;
+    let alive = true;
+    let prog = 0;
+
+    const interval = setInterval(() => {
+      if (!alive) return;
+      prog = Math.min(prog + Math.floor(Math.random() * 80) + 20, TRANS_TOTAL);
+      setTransProgress(prog);
+
+      if (prog >= TRANS_TOTAL) {
+        clearInterval(interval);
+        setTimeout(() => {
+          if (alive) router.push("/core");
+        }, 400);
+      }
+    }, 50);
+
+    return () => {
+      alive = false;
+      clearInterval(interval);
+    };
+  }, [transitioning, router, TRANS_TOTAL]);
+
+  const transTopNum = Math.floor((transProgress / TRANS_TOTAL) * 47);
+  const transBotNum = Math.floor((transProgress / TRANS_TOTAL) * 12);
+
   if (loading) {
     return (
       <div className="w-full h-full flex items-center justify-center">
@@ -253,22 +284,44 @@ const DocViewerPage = () => {
                 </span>
               </div>
 
-              <div className="flex shadow-2xl w-full">
+              <div
+                className="flex shadow-2xl w-full cursor-pointer"
+                onClick={() => setTransitioning(true)}
+                onMouseEnter={() => setCardHovered(true)}
+                onMouseLeave={() => setCardHovered(false)}
+              >
                 <div className="bg-white flex flex-col justify-between p-4 flex-1" style={{ height: 90 }}>
                   <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
                     {`INSTA_${String(item.code).padStart(2, "0")}_STG01-1`}
                   </span>
-                  <span className="text-lg font-medium text-neutral-900 leading-tight">
-                    {item.category}
+                  <span className="text-2xl font-medium text-neutral-900 leading-tight">
+                    Secure
                   </span>
                 </div>
-                <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style={{ width: 90, height: 90 }}>
+                <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200 overflow-hidden" style={{ width: 90, height: 90 }}>
                   <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
                     {`SGQA_RF_${item.code}`}
                   </span>
-                  <span className="text-3xl font-medium text-neutral-900 leading-none">
-                    {item.code}
-                  </span>
+                  <div className="relative overflow-hidden" style={{ height: 36 }}>
+                    <span
+                      className="absolute bottom-0 left-1 text-3xl font-medium text-neutral-900 leading-none"
+                      style={{
+                        transform: cardHovered ? 'translateX(200%)' : 'translateX(0)',
+                        transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                      }}
+                    >
+                      &#8594;
+                    </span>
+                    <span
+                      className="absolute bottom-0 left-1 text-3xl font-medium text-neutral-900 leading-none"
+                      style={{
+                        transform: cardHovered ? 'translateX(0)' : 'translateX(-200%)',
+                        transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                      }}
+                    >
+                      &#8594;
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -346,6 +399,52 @@ const DocViewerPage = () => {
           </div>
         )}
       </div>
+
+      {transitioning && (
+        <>
+          <style>{`
+            @keyframes secBlink {
+              0%, 100% { opacity: 1; }
+              50% { opacity: 0.2; }
+            }
+          `}</style>
+          <div className="fixed inset-0 z-50 bg-neutral-800 flex items-center justify-center animate-[fadeIn_300ms_ease-out]">
+            <div className="w-[560px] h-[360px] bg-neutral-320 flex flex-col p-2">
+              <div className="bg-neutral-50 text-sm py-2 px-4 w-fit flex space-x-2 items-center">
+                <div
+                  className="w-2 h-2 bg-neutral-950 rounded-full"
+                  style={{ animation: "secBlink 2s ease-in-out infinite" }}
+                />
+                <span className="text-neutral-950">PREPARING ENVIRONMENT</span>
+              </div>
+              <div className="flex-1 w-full flex justify-center items-center text-center">
+                <h2 className="text-7xl font-unique text-neutral-950">ENV</h2>
+              </div>
+              <div className="h-18 w-full flex space-x-2">
+                <div className="w-7/8 h-full bg-neutral-200">
+                  <div
+                    className="h-full bg-neutral-50 p-2 flex flex-col transition-[width] duration-100 ease-linear"
+                    style={{ width: `${(transProgress / TRANS_TOTAL) * 100}%` }}
+                  >
+                    <h3 className="text-3xl text-neutral-900">{Math.floor((transProgress / TRANS_TOTAL) * 100)}%</h3>
+                    <p className="text-xs text-neutral-900">{transProgress}/{TRANS_TOTAL}</p>
+                  </div>
+                </div>
+                <div className="flex-1 h-full flex flex-col">
+                  <div className="w-full h-2/3 text-sm items-center p-1 bg-neutral-50 flex flex-col text-neutral-900">
+                    <span>{transTopNum}</span>
+                    <span className="border-neutral-300 w-1/2 border"></span>
+                    <span>{transBotNum}</span>
+                  </div>
+                  <div className="w-full h-1/3 bg-neutral-950 text-neutral-50 text-center tracking-tight">
+                    ONI
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       <ConfirmDialog
         open={confirmOpen}

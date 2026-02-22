@@ -447,8 +447,8 @@ const VaultPage = () => {
                   ? `INSTA_${String(hovered.item.code).padStart(2, "0")}_STG01-1`
                   : "\u00A0"}
               </span>
-              <span className="text-lg font-medium text-neutral-900 leading-tight">
-                {hovered?.item.category ?? "\u00A0"}
+              <span className="text-2xl font-medium text-neutral-900 leading-tight">
+                {hovered ? "View" : "\u00A0"}
               </span>
             </div>
             <div
@@ -460,9 +460,8 @@ const VaultPage = () => {
                   {hovered ? `SGQA_RF_${hovered.item.code}` : "\u00A0"}
                 </span>
               </div>
-              <span className="text-3xl font-medium text-neutral-900 leading-none">
-                {hovered?.item.code ?? "\u00A0"}
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/eye.svg" alt="" className="w-12 h-12 self-center" style={{ marginTop: 10 }} />
             </div>
           </div>
         </div>
