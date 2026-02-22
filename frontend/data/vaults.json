@@ -240,6 +240,37 @@
           "status": "new"
         }
       ]
+    },
+    "terapharma-research": {
+      "name": "TeraPharma Research",
+      "code": 52,
+      "items": [
+        {
+          "name": "PATHOLOGY BIOPSY RESULTS",
+          "category": "Emergency",
+          "code": 665,
+          "status": "unsecured"
+        },
+        {
+          "name": "SURGICAL BIOPSY RESULTS",
+          "category": "Radiology",
+          "code": 462,
+          "status": "unsecured"
+        },
+        {
+          "name": "LABORATORY BIOPSY RESULTS",
+          "category": "Pharmacy",
+          "code": 587,
+          "status": "unsecured"
+        },
+        {
+          "name": "PATIENT CLEARANCE RECORD",
+          "category": "Dermatology",
+          "code": 619,
+          "status": "unsecured"
+        }
+      ],
+      "pendingUploads": []
     }
   }
 }
