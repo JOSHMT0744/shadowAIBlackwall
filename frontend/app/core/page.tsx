@@ -795,6 +795,12 @@ const CorePage = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [terminateHover, setTerminateHover] = useState(false);
+  const [analyzeHover, setAnalyzeHover] = useState(false);
+  const [analyzeOpen, setAnalyzeOpen] = useState(false);
+  const [collapseHover, setCollapseHover] = useState(false);
+  const [connHover, setConnHover] = useState(false);
+  const [connOpen, setConnOpen] = useState(false);
+  const [connCollapseHover, setConnCollapseHover] = useState(false);
   const [terminateFlash, setTerminateFlash] = useState(false);
   const [devilDissolving, setDevilDissolving] = useState(false);
   const [devilDead, setDevilDead] = useState(false);
@@ -1516,7 +1522,116 @@ const CorePage = () => {
               )}
             </div>
           </div>
-
+          {/* System.View expand panel — under left 60% */}
+          <div
+            className="shrink-0 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative mt-3"
+            style={{
+              height: analyzeOpen ? 150 : 0,
+              opacity: analyzeOpen ? 1 : 0,
+              transform: analyzeOpen ? "translateY(0)" : "translateY(40px)",
+              overflow: analyzeOpen ? "visible" : "hidden",
+              zIndex: analyzeOpen ? 45 : undefined,
+            }}
+          >
+            {/* Gene hover tooltip */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                bottom: "100%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 60,
+                marginBottom: 6,
+                opacity: emHovered !== null ? 1 : 0,
+                transition: "opacity 150ms ease",
+              }}
+            >
+              <div className="flex" style={{ width: 660 }}>
+                <div className="bg-white flex flex-col justify-between p-4" style={{ width: 300, height: 110 }}>
+                  <span className="text-[9px] tracking-[0.3em] text-neutral-400 font-mono uppercase">
+                    {emHoveredSection !== null ? EM_SECTION_LABELS[emHoveredSection] : "\u00A0"}
+                  </span>
+                  <h3 className="text-3xl font-bold text-neutral-900 leading-none">
+                    {emHoveredSection !== null ? EM_SECTION_NAMES[emHoveredSection] : "\u00A0"}
+                  </h3>
+                </div>
+                <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style={{ width: 360, height: 110 }}>
+                  <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
+                    {emHoveredSection !== null ? `SGQA_RF_${EM_SECTION_CODES[emHoveredSection]}` : "\u00A0"}
+                  </span>
+                  <p className="text-sm leading-relaxed text-neutral-600 line-clamp-3">
+                    {emHoveredSection !== null ? EM_SECTION_PROMPTS[emHoveredSection] : "\u00A0"}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="w-full flex-1 rounded-lg border border-neutral-600 flex items-start overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)" }}>
+              <div className="shrink-0 self-stretch flex flex-col items-center py-3 gap-2" style={{ width: 28, paddingLeft: 6 }}>
+                <span className="text-[7px] font-mono uppercase tracking-[0.15em] text-neutral-500 shrink-0" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>Scroll</span>
+                <div className="flex flex-col items-center gap-2 flex-1 justify-center">
+                  {[0,1,2,3,4,5,6].map((i) => (
+                    <div key={i} style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: "6px solid rgb(163,163,163)", animation: `runwayBlink 2s ease-in-out infinite ${i * 0.25}s` }} />
+                  ))}
+                </div>
+              </div>
+              <div className="flex-shrink-0 self-stretch relative" style={{ width: 150 }}>
+                <div className="absolute inset-0 overflow-y-auto scrollbar-hide flex flex-col items-center">
+                  <div className="shrink-0" style={{ minHeight: 12 }} />
+                  {ROLE_NAMES.map((name, i) => (
+                    <RoleItem key={name} name={name} selected={emSelected === i} onClick={() => emHandleSelect(i)} />
+                  ))}
+                  <div className="shrink-0" style={{ minHeight: "20%" }} />
+                </div>
+                <div className="absolute top-0 left-0 right-0 h-6 pointer-events-none z-10" style={{ background: "linear-gradient(to bottom, rgb(48,48,48), transparent)" }} />
+                <div className="absolute bottom-0 left-0 right-0 h-6 pointer-events-none z-10" style={{ background: "linear-gradient(to top, rgb(48,48,48), transparent)" }} />
+              </div>
+              <div className="shrink-0 self-stretch flex items-center justify-center pt-3 pb-3 px-3">
+                <svg height={90} width={90 * (emTotalW / emSvgH)} viewBox={`0 0 ${emTotalW} ${emSvgH}`} xmlns="http://www.w3.org/2000/svg">
+                  {emRects.map((r) => {
+                    const isMutateTarget = emMutateTarget === r.section;
+                    const staggerSwitch = r.i * EM_COL_STAGGER;
+                    const staggerMutate = emLocalIdx(r.i, r.section) * EM_MUTATE_STAGGER;
+                    if (emSwitchPhase === "out-start" || emSwitchPhase === "out-run") {
+                      const go = emSwitchPhase === "out-run";
+                      return (<rect key={`sw-out-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={emGetFill(r.section)} style={{ transform: go ? "translateY(-50px)" : "translateY(0)", opacity: go ? 0 : 1, transition: go ? `transform ${EM_ANIM_MS}ms ease ${staggerSwitch}ms, opacity ${EM_ANIM_MS}ms ease ${staggerSwitch}ms` : "none" }} />);
+                    }
+                    if (emSwitchPhase === "in-start" || emSwitchPhase === "in-run") {
+                      const go = emSwitchPhase === "in-run";
+                      return (<rect key={`sw-in-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={emGetFill(r.section)} style={{ transform: go ? "translateY(0)" : "translateY(50px)", opacity: go ? 1 : 0, transition: go ? `transform ${EM_ANIM_MS}ms ease ${staggerSwitch}ms, opacity ${EM_ANIM_MS}ms ease ${staggerSwitch}ms` : "none" }} />);
+                    }
+                    if (isMutateTarget) {
+                      if (emMutatePhase === "flash-start" || emMutatePhase === "flash-run") {
+                        const go = emMutatePhase === "flash-run";
+                        return (<rect key={`m-out-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={go ? EM_MUTATE_COLOR : emGetFill(r.section)} style={{ transition: go ? `fill ${EM_ANIM_MS}ms ease ${staggerMutate}ms` : "none" }} />);
+                      }
+                      if (emMutatePhase === "settle-start" || emMutatePhase === "settle-run") {
+                        const go = emMutatePhase === "settle-run";
+                        return (<rect key={`m-in-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={go ? EM_SETTLED_COLOR : EM_MUTATE_COLOR} style={{ transition: go ? `fill ${EM_FADE_MS}ms ease ${staggerMutate}ms` : "none" }} />);
+                      }
+                    }
+                    return (<rect key={r.i} x={r.x} y={r.y} width={r.w} height={r.h} fill={emGetFill(r.section)} style={{ transition: `fill ${emMutated.has(r.section) ? EM_FADE_MS : 200}ms ease` }} onMouseEnter={() => setEmHovered(r.section)} onMouseLeave={() => setEmHovered(null)} cursor="pointer" />);
+                  })}
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0 self-stretch grid grid-cols-2 grid-rows-2 gap-1.5 pt-3 pb-3 pr-3 pl-1">
+                <div className="bg-neutral-50 flex items-center justify-center gap-1 overflow-hidden px-1">
+                  <div className="w-1.5 h-1.5 bg-lime-400 rounded-full shrink-0" style={{ animation: "runwayBlink 2s ease-in-out infinite" }} />
+                  <span className="text-neutral-900 text-[9px] tracking-[0.08em] font-mono uppercase truncate">Daemon.Working</span>
+                </div>
+                <button onClick={emHandleMutate} disabled={emIsBusy || emMutated.size >= EM_SECTIONS.length} className="flex items-center justify-center bg-neutral-900 border border-neutral-600 text-neutral-400 text-[10px] tracking-[0.1em] font-mono uppercase hover:text-lime-400 hover:border-lime-400 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">Mutate</button>
+                <div className="bg-neutral-50 flex items-center justify-center gap-1 overflow-hidden px-1">
+                  <div className="w-1.5 h-1.5 bg-lime-400 rounded-full shrink-0" style={{ animation: "runwayBlink 2s ease-in-out infinite 0.5s" }} />
+                  <span className="text-neutral-900 text-[9px] tracking-[0.08em] font-mono uppercase truncate">Supervisor.Working</span>
+                </div>
+                <button onClick={handleReset} className="flex items-center justify-center bg-neutral-900 border border-neutral-600 text-neutral-400 text-[10px] tracking-[0.1em] font-mono uppercase hover:text-lime-400 hover:border-lime-400 transition-colors cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div onClick={() => setAnalyzeOpen(false)} onMouseEnter={() => setCollapseHover(true)} onMouseLeave={() => setCollapseHover(false)} className="relative flex items-center justify-center select-none cursor-pointer shrink-0" style={{ width: 240, height: 24, marginTop: -1 }}>
+              <div className="absolute inset-0 transition-all duration-300" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: collapseHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)" }} />
+              <div className="absolute transition-all duration-300" style={{ top: 0, left: 1, right: 1, bottom: 1, clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: collapseHover ? "rgb(255, 255, 255)" : "rgb(48, 48, 48)" }} />
+              <span className="relative z-10 text-[9px] tracking-[0.2em] font-mono uppercase transition-colors duration-300" style={{ color: collapseHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}>Collapse</span>
+            </div>
+          </div>
           </div>
           {/* Right column — 40% */}
           <div className="flex flex-col" style={{ width: "40%" }}>
@@ -1744,7 +1859,77 @@ const CorePage = () => {
               </div>
             )}
           </div>
+          {/* Connection.Check expand panel — under right 40% */}
+          <div
+            className="shrink-0 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative mt-3"
+            style={{
+              height: connOpen ? 150 : 0,
+              opacity: connOpen ? 1 : 0,
+              transform: connOpen ? "translateY(0)" : "translateY(40px)",
+              overflow: "hidden",
+              zIndex: connOpen ? 45 : undefined,
+            }}
+          >
+            <div className="w-full flex-1 rounded-lg border border-neutral-600 flex flex-col overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)" }}>
+              <style>{`
+                @keyframes helixScrollH {
+                  0% { transform: translateX(0); }
+                  100% { transform: translateX(-25%); }
+                }
+              `}</style>
+              {/* Horizontal helix */}
+              <div className="flex-1 w-full relative overflow-hidden">
+                <div
+                  style={{ animation: "helixScrollH 10s linear infinite" }}
+                  className="flex flex-row items-center h-full"
+                >
+                  {[...Array(4)].map((_, dup) => {
+                    const bases = ["T", "C", "G", "A", "G", "A", "T", "C", "G", "T", "A", "C"];
+                    const comps: Record<string, string> = { T: "A", A: "T", C: "G", G: "C" };
+                    const steps = 12;
+                    return bases.map((b, i) => {
+                      const t = (i % steps) / steps;
+                      const raw = Math.sin(t * Math.PI);
+                      const spread = Math.pow(raw, 0.6);
+                      const gap = Math.round(spread * 12);
+                      const c = comps[b];
+                      if (gap === 0) {
+                        return (
+                          <div key={`${dup}-${i}`} className="flex flex-col items-center justify-center font-unique text-[10px] text-neutral-500 shrink-0" style={{ width: 20 }}>
+                            <span>{b}</span>
+                            <span>{c}</span>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={`${dup}-${i}`} className="flex flex-col items-center justify-center font-unique text-[10px] text-neutral-500 shrink-0" style={{ width: 20 }}>
+                          <span>{b}</span>
+                          {Array.from({ length: gap }).map((_, di) => (
+                            <span key={di} className="text-[6px] text-neutral-600 leading-[0.6]">·</span>
+                          ))}
+                          <span>{c}</span>
+                        </div>
+                      );
+                    });
+                  })}
+                </div>
+                <div className="absolute top-0 bottom-0 left-0 w-10 pointer-events-none z-10" style={{ background: "linear-gradient(to right, rgb(48,48,48) 20%, transparent)" }} />
+                <div className="absolute top-0 bottom-0 right-0 w-10 pointer-events-none z-10" style={{ background: "linear-gradient(to left, rgb(48,48,48) 20%, transparent)" }} />
+              </div>
+              {/* Status bar */}
+              <div className="shrink-0 px-4 py-2 flex items-center gap-2 border-t border-neutral-600">
+                <div className="w-1.5 h-1.5 rounded-full bg-lime-400" style={{ animation: "runwayBlink 2s ease-in-out infinite" }} />
+                <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">Websocket.Connected</span>
+              </div>
+            </div>
+            <div onClick={() => setConnOpen(false)} onMouseEnter={() => setConnCollapseHover(true)} onMouseLeave={() => setConnCollapseHover(false)} className="relative flex items-center justify-center select-none cursor-pointer shrink-0" style={{ width: 200, height: 24, marginTop: -1 }}>
+              <div className="absolute inset-0 transition-all duration-300" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: connCollapseHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)" }} />
+              <div className="absolute transition-all duration-300" style={{ top: 0, left: 1, right: 1, bottom: 1, clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: connCollapseHover ? "rgb(255, 255, 255)" : "rgb(48, 48, 48)" }} />
+              <span className="relative z-10 text-[9px] tracking-[0.2em] font-mono uppercase transition-colors duration-300" style={{ color: connCollapseHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}>Collapse</span>
+            </div>
           </div>
+          </div>
+        </div>
 
         <style>{`
           @keyframes lockFadeOut {
@@ -1805,11 +1990,53 @@ const CorePage = () => {
             40% { opacity: 0.12; }
           }
         `}</style>
-
-        </div>
       </div>
 
+      {/* System.View trapezoid — absolute at page bottom, under left 60% */}
+      {!analyzeOpen && (
+        <div
+          className="absolute bottom-0 z-40 flex flex-col items-center"
+          style={{ left: "calc(32px + (100% - 64px - 16px) * 0.3)", transform: "translateX(-50%)" }}
+          onMouseEnter={() => setAnalyzeHover(true)}
+          onMouseLeave={() => setAnalyzeHover(false)}
+        >
+          <div
+            onClick={() => { setAnalyzeOpen(true); setAnalyzeHover(false); }}
+            className="relative flex items-center justify-center select-none cursor-pointer"
+            style={{ width: 240, height: 32 }}
+          >
+            <div className="absolute inset-0 transition-all duration-300" style={{ clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)", background: analyzeHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)" }} />
+            <div className="absolute transition-all duration-300" style={{ top: 1, left: 1, right: 1, bottom: 0, clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)", background: analyzeHover ? "rgb(255, 255, 255)" : "rgb(38, 38, 38)" }} />
+            <span className="relative z-10 text-[10px] tracking-[0.2em] font-mono uppercase transition-colors duration-300" style={{ color: analyzeHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}>System.View</span>
+          </div>
+          <div className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ width: 240, maxHeight: analyzeHover ? 10 : 0, opacity: analyzeHover ? 1 : 0 }}>
+            <div className="bg-white h-2.5 w-full" />
+          </div>
+        </div>
+      )}
 
+      {/* Connection.Check trapezoid — absolute at page bottom, under right 40% */}
+      {!connOpen && (
+        <div
+          className="absolute bottom-0 z-40 flex flex-col items-center"
+          style={{ right: "calc(32px + (100% - 64px - 16px) * 0.2)", transform: "translateX(50%)" }}
+          onMouseEnter={() => setConnHover(true)}
+          onMouseLeave={() => setConnHover(false)}
+        >
+          <div
+            onClick={() => { setConnOpen(true); setConnHover(false); }}
+            className="relative flex items-center justify-center select-none cursor-pointer"
+            style={{ width: 200, height: 32 }}
+          >
+            <div className="absolute inset-0 transition-all duration-300" style={{ clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)", background: connHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)" }} />
+            <div className="absolute transition-all duration-300" style={{ top: 1, left: 1, right: 1, bottom: 0, clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)", background: connHover ? "rgb(255, 255, 255)" : "rgb(38, 38, 38)" }} />
+            <span className="relative z-10 text-[10px] tracking-[0.2em] font-mono uppercase transition-colors duration-300" style={{ color: connHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}>Connection.Check</span>
+          </div>
+          <div className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ width: 200, maxHeight: connHover ? 10 : 0, opacity: connHover ? 1 : 0 }}>
+            <div className="bg-white h-2.5 w-full" />
+          </div>
+        </div>
+      )}
 
       {saving && (
         <>

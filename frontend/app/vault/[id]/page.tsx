@@ -16,9 +16,9 @@ interface DocItem {
 }
 
 const STATUS_LABEL: Record<Status, string> = {
-  secured: "Secured",
-  unsecured: "Unsecured",
-  compromised: "Unscrambled",
+  secured: "Important",
+  unsecured: "Standard",
+  compromised: "Sensitive",
   new: "New Upload",
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState, useCallback } from "react";
+import React, { Suspense, useRef, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useGlitch } from "react-powerglitch";
 import { generateMedCoName } from "@/lib/nameGenerator";
@@ -151,6 +151,87 @@ const NamingDialog = ({
   );
 };
 
+const NotchedCell = ({
+  row,
+  col,
+  rows,
+  cols,
+  whiteOpacity,
+}: {
+  row: number;
+  col: number;
+  rows: number;
+  cols: number;
+  whiteOpacity: number;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const inset = 6;
+  const len = 6;
+  const color = "rgb(212, 212, 212)";
+
+  useEffect(() => {
+    const update = () => {
+      if (ref.current) {
+        const { width, height } = ref.current.getBoundingClientRect();
+        setSize({ w: Math.round(width), h: Math.round(height) });
+      }
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      style={{
+        borderRight:
+          col < cols - 1
+            ? `1px solid ${whiteOpacity >= 1 ? "transparent" : color}`
+            : "none",
+        borderBottom:
+          row < rows - 1
+            ? `1px solid ${whiteOpacity >= 1 ? "transparent" : color}`
+            : "none",
+        transition: "border-color 400ms ease-in-out",
+      }}
+    >
+      <div
+        className="absolute z-10"
+        style={{
+          top: 0,
+          left: 0,
+          right: col < cols - 1 ? "-1px" : 0,
+          bottom: row < rows - 1 ? "-1px" : 0,
+          backgroundColor: "rgb(38, 38, 38)",
+          opacity: whiteOpacity,
+          transition: "opacity 400ms ease-in-out",
+        }}
+      />
+      {size.w > 0 && size.h > 0 && (
+        <svg
+          className="absolute inset-0"
+          width={size.w}
+          height={size.h}
+          viewBox={`0 0 ${size.w} ${size.h}`}
+          shapeRendering="crispEdges"
+          style={{
+            opacity: 1 - whiteOpacity,
+            transition: "opacity 400ms ease-in-out",
+          }}
+        >
+          <line x1={inset} y1={inset} x2={inset + len} y2={inset} stroke={color} strokeWidth="1" />
+          <line x1={inset} y1={inset} x2={inset} y2={inset + len} stroke={color} strokeWidth="1" />
+          <line x1={size.w - inset - len} y1={size.h - inset} x2={size.w - inset} y2={size.h - inset} stroke={color} strokeWidth="1" />
+          <line x1={size.w - inset} y1={size.h - inset - len} x2={size.w - inset} y2={size.h - inset} stroke={color} strokeWidth="1" />
+        </svg>
+      )}
+    </div>
+  );
+};
+
 const TOTAL_SLOTS = 6;
 
 const Page = () => {
@@ -158,11 +239,57 @@ const Page = () => {
   const searchParams = useSearchParams();
   const isIntro = searchParams.get("intro") === "1";
 
+  const cols = 12;
+  const rows = 8;
+  const maxDiag = cols - 1 + rows - 1;
+  const [visible, setVisible] = useState(!isIntro);
+  const [activeDiag, setActiveDiag] = useState(isIntro ? -1 : maxDiag);
+  const [transitionDone, setTransitionDone] = useState(!isIntro);
+  const [contentVisible, setContentVisible] = useState(!isIntro);
+
   const [vaults, setVaults] = useState<VaultSummary[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
   const [slotMap, setSlotMap] = useState<(string | null)[]>(Array(TOTAL_SLOTS).fill(null));
   const [glitchTriggers, setGlitchTriggers] = useState([0, 0, 0, 0, 0, 0]);
+
+  useEffect(() => {
+    if (!isIntro) return;
+    setVisible(false);
+    setActiveDiag(-1);
+    setTransitionDone(false);
+    setContentVisible(false);
+    const raf = requestAnimationFrame(() => setVisible(true));
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const startTimeout = setTimeout(() => {
+      let diag = 0;
+      interval = setInterval(() => {
+        setActiveDiag(diag);
+        diag++;
+        if (diag > maxDiag) {
+          clearInterval(interval!);
+          interval = undefined;
+        }
+      }, 80);
+    }, 300);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(startTimeout);
+      if (interval) clearInterval(interval);
+    };
+  }, [maxDiag, isIntro]);
+
+  useEffect(() => {
+    if (activeDiag !== maxDiag) return;
+    const t = setTimeout(() => setTransitionDone(true), 400);
+    return () => clearTimeout(t);
+  }, [activeDiag, maxDiag]);
+
+  useEffect(() => {
+    if (!transitionDone) return;
+    const raf = requestAnimationFrame(() => setContentVisible(true));
+    return () => cancelAnimationFrame(raf);
+  }, [transitionDone]);
 
   useEffect(() => {
     fetch("/api/vaults")
@@ -255,27 +382,62 @@ const Page = () => {
   };
 
   return (
-    <div className="w-screen h-screen relative overflow-hidden bg-neutral-800">
-      <div className="w-full h-full p-16 space-y-6">
-        {/* Top row: slots 0, 1, 2 */}
-        <div className="h-1/2 w-full flex space-x-4">
-          {renderSlot(0)}
-          {renderSlot(1)}
-          {renderSlot(2)}
-        </div>
-        {/* Bottom row: slots 3, 4, 5 */}
-        <div className="h-1/2 w-full flex space-x-4">
-          {renderSlot(3)}
-          {renderSlot(4)}
-          {renderSlot(5)}
-        </div>
+    <div className={`w-screen h-screen relative overflow-hidden ${isIntro ? "bg-white" : "bg-neutral-800"}`}>
+      <div
+        className={`absolute inset-0 grid transition-opacity duration-200 ease-in ${
+          visible ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gridTemplateRows: `repeat(${rows}, 1fr)`,
+        }}
+      >
+        {Array.from({ length: cols * rows }).map((_, i) => {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          return (
+            <NotchedCell
+              key={i}
+              row={r}
+              col={c}
+              rows={rows}
+              cols={cols}
+              whiteOpacity={activeDiag >= r + c ? 1 : 0}
+            />
+          );
+        })}
       </div>
 
-      <NamingDialog
-        open={dialogOpen}
-        onClose={() => { setDialogOpen(false); setPendingSlot(null); }}
-        onCreate={handleCreateVault}
-      />
+      {transitionDone && (
+        <div
+          className={[
+            "absolute inset-0 z-20 w-full h-full",
+            "transition-all duration-500 ease-out",
+            contentVisible
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 translate-y-2",
+          ].join(" ")}
+        >
+          <div className="w-full h-full p-16 space-y-6">
+            <div className="h-1/2 w-full flex space-x-4">
+              {renderSlot(0)}
+              {renderSlot(1)}
+              {renderSlot(2)}
+            </div>
+            <div className="h-1/2 w-full flex space-x-4">
+              {renderSlot(3)}
+              {renderSlot(4)}
+              {renderSlot(5)}
+            </div>
+          </div>
+
+          <NamingDialog
+            open={dialogOpen}
+            onClose={() => { setDialogOpen(false); setPendingSlot(null); }}
+            onCreate={handleCreateVault}
+          />
+        </div>
+      )}
     </div>
   );
 };
