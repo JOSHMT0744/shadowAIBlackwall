@@ -1,138 +1,119 @@
-<div class="h-screen w-screen bg-cyber-dark text-gray-300 font-mono overflow-hidden relative" 
+<div class="w-full h-screen bg-neutral-800 flex flex-col text-neutral-50 overflow-hidden relative" 
      data-controller="arena" 
-     data-arena-ws-url-value="<%= "ws://localhost:8000/api/ws/redact" %>"
-     data-arena-eleven-labs-key-value="<%= ENV['ELEVENLABS_API_KEY'] %>">
+     data-arena-doc-id-value="<%= params[:docId] %>">
   
-  <!-- Upload Modal Overlay -->
-  <div data-arena-target="modal" class="absolute inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity duration-500">
-    <div class="w-full max-w-md p-8 bg-gray-900 border-2 border-cyber-blue shadow-[0_0_20px_rgba(0,243,255,0.3)] rounded-lg relative overflow-hidden">
-      <!-- Decorative scanning line -->
-      <div class="absolute top-0 left-0 w-full h-1 bg-cyber-blue/20 animate-pulse"></div>
-      
-      <h2 class="text-2xl font-bold text-cyber-blue mb-6 tracking-widest uppercase">
-        Initialize Session
-      </h2>
-      
-      <div class="space-y-6">
-        <div class="group relative">
-          <label class="block text-xs text-cyber-blue uppercase tracking-tighter mb-2">Upload Source Document</label>
-          <input type="file" 
-                 accept=".txt" 
-                 data-action="change->arena#handleFileUpload"
-                 class="block w-full text-sm text-gray-400
-                        file:mr-4 file:py-2 file:px-4
-                        file:rounded-none file:border-0
-                        file:text-xs file:font-semibold
-                        file:bg-cyber-blue file:text-cyber-dark
-                        hover:file:bg-white transition-all cursor-pointer">
-        </div>
-
-        <div class="flex items-center justify-between gap-4">
-          <button data-action="click->arena#useDemoFile" 
-                  class="flex-1 py-3 border border-cyber-blue text-cyber-blue text-xs uppercase hover:bg-cyber-blue hover:text-cyber-dark transition-all">
-            Default Demo
-          </button>
-          
-          <button data-action="click->arena#startRedaction" 
-                  class="flex-1 py-3 bg-cyber-blue text-cyber-dark text-xs font-bold uppercase hover:bg-white transition-all shadow-[0_0_15px_rgba(0,243,255,0.5)]">
-            Begin Redaction
-          </button>
-        </div>
-
-        <div class="mt-4 p-3 bg-black/40 border border-gray-800 text-[10px] text-gray-500 uppercase leading-relaxed">
-          Warning: All data processed through the Blackwall protocol will be subjected to adversarial reinforcement scrubbing.
-        </div>
-      </div>
+  <!-- Breadcrumb bar -->
+  <div class="w-full px-8 py-3 flex items-center shrink-0 relative z-30">
+    <div class="flex items-center gap-1.5 text-xs font-mono tracking-wider">
+      <a href="/menu" class="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors">
+        <%= render "shared/blackwall_logo", height: 16 %>
+        BLACKWALL
+      </a>
+      <span class="text-neutral-600">&gt;</span>
+      <span class="text-neutral-300">Core</span>
     </div>
   </div>
 
-  <!-- The Arena (Hidden initially or blurred) -->
-  <div data-arena-target="layout" class="h-full w-full grid grid-cols-3 gap-0 opacity-20 transition-opacity duration-1000">
-    <!-- Left: Scrambler -->
-    <div class="border-r border-gray-800 flex flex-col p-4 overflow-hidden relative group/scrambler">
-      <header class="mb-4 flex justify-between items-center">
-        <h3 class="text-cyber-blue text-sm font-bold tracking-widest">SCRAMBLER // DEFENDER</h3>
-        <button data-action="click->arena#toggleScramblerPrompt" class="text-[9px] text-cyber-blue border border-cyber-blue/40 px-2 py-1 hover:bg-cyber-blue/10 transition-colors">PROMPT_EDIT</button>
-      </header>
-      
-      <!-- Scrambler Prompt Popout -->
-      <div data-arena-target="scramblerPromptPane" class="absolute inset-y-0 left-0 w-64 bg-black/95 border-r border-cyber-blue -translate-x-full transition-transform duration-300 z-30 p-4">
-        <div class="flex justify-between mb-2">
-          <span class="text-[10px] text-cyber-blue">SYSTEM_PROMPT.SCR</span>
-          <button data-action="click->arena#toggleScramblerPrompt" class="text-xs text-gray-500 hover:text-white">×</button>
-        </div>
-        <textarea data-arena-target="scramblerPrompt" class="w-full h-[85%] bg-black text-cyber-blue border border-gray-800 p-2 text-[10px] focus:outline-none focus:border-cyber-blue resize-none"></textarea>
-      </div>
-
-      <div class="flex-1 bg-black/30 p-4 overflow-y-auto mb-4 border border-gray-900">
-        <div data-arena-target="redactedText" class="prose prose-invert prose-xs max-w-none whitespace-pre-wrap"></div>
-      </div>
-      <div class="h-40 bg-black/60 border border-gray-900 p-2 font-mono text-[10px] overflow-y-auto" data-arena-target="scramblerThoughts">
-        <div class="text-blue-400">WAITING FOR INITIALIZATION...</div>
-      </div>
+  <!-- Start Sim / Terminate Button -->
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center">
+    <div data-action="click->arena#terminate"
+         class="relative flex items-center justify-center select-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] w-[240px] h-[48px] cursor-pointer group">
+      <div class="absolute inset-0 transition-all duration-300 group-hover:bg-red-500/80 bg-red-500/15" style="clip-path: polygon(0% 0%, 100% 0%, 90% 100%, 10% 100%)"></div>
+      <div class="absolute top-0 left-1 right-1 bottom-1 transition-all duration-300 group-hover:bg-red-600/70 bg-red-600/12" style="clip-path: polygon(0% 0%, 100% 0%, 90% 100%, 10% 100%)"></div>
+      <span class="relative z-10 text-[11px] tracking-[0.2em] font-mono uppercase text-red-500 group-hover:text-white transition-colors duration-300">
+        Terminate
+      </span>
     </div>
+  </div>
 
-    <!-- Middle: Supervisor -->
-    <div class="flex flex-col p-4 bg-gradient-to-b from-black to-gray-900 relative">
-      <header class="text-center mb-6">
-        <h3 class="text-gray-400 text-sm font-bold tracking-widest">SUPERVISOR // OVERSEER</h3>
-      </header>
-      
-      <!-- Scores -->
-      <div class="grid grid-cols-3 gap-2 mb-8">
-        <div class="text-center p-2 border border-blue-900/40">
-          <div class="text-[10px] text-gray-500 uppercase">Privacy</div>
-          <div data-arena-target="privacyScore" class="text-xl font-bold text-cyber-blue">--</div>
-        </div>
-        <div class="text-center p-2 border border-orange-900/40">
-          <div class="text-[10px] text-gray-500 uppercase">Utility</div>
-          <div data-arena-target="utilityScore" class="text-xl font-bold text-cyber-orange">--</div>
-        </div>
-        <div class="text-center p-2 border border-gray-800">
-          <div class="text-[10px] text-gray-500 uppercase">Score Q</div>
-          <div data-arena-target="combinedScore" class="text-xl font-bold text-white">--</div>
-        </div>
-      </div>
-
-      <!-- Graph Container -->
-      <div id="agent-network-graph" class="flex-1 relative border border-gray-800/40 overflow-hidden bg-black/20" data-arena-target="graphContainer">
-        <svg data-arena-target="graphSvg" class="w-full h-full"></svg>
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div data-arena-target="pulse" class="w-32 h-32 rounded-full border-2 border-cyber-blue animate-pulse flex items-center justify-center">
-                 <div class="w-24 h-24 rounded-full bg-cyber-blue/10"></div>
+  <!-- Page Body -->
+  <div class="flex-1 min-h-0 flex flex-col gap-4 px-8 py-6 pt-16 pb-6">
+    <div class="flex-1 min-h-0 flex gap-4">
+      <!-- Left Column: Document -->
+      <div class="w-[60%] flex flex-col">
+        <div class="rounded-lg border border-neutral-600 overflow-visible relative transition-colors duration-500 flex-1 min-h-0 bg-neutral-700/50">
+          <div data-arena-target="scrambleDoc" class="w-full h-full overflow-y-auto scrollbar-hide py-10 px-40">
+            <!-- Scramble document content will be injected here -->
+            <div class="flex flex-col items-center justify-center h-full gap-4 text-center">
+              <div class="w-1.5 h-1.5 rounded-full bg-lime-500 animate-blink"></div>
+              <span class="text-neutral-500 text-xs font-mono tracking-[0.2em] uppercase">
+                Redaction in progress...
+              </span>
             </div>
+          </div>
         </div>
       </div>
 
-      <!-- Prompt Info Area -->
-      <footer class="mt-4 p-2 bg-black/40 border border-gray-800 text-[9px] text-gray-600">
-        PROTOCOL V1.0.4 ACTIVE // ENCRYPTION: GCM-256
-      </footer>
+      <!-- Right Column: System State -->
+      <div class="w-[40%] flex flex-col gap-4">
+        <div class="rounded-lg border border-neutral-600 flex flex-col overflow-hidden flex-1 min-h-0 bg-neutral-700/50">
+          <div class="flex-1 flex items-center justify-center min-h-0">
+             <div data-controller="devil-head" data-arena-target="devilHead"></div>
+             <div data-arena-target="slayed" class="hidden">
+               <span class="text-neutral-100 tracking-[0.25em] uppercase font-unique text-[2.4rem]">Daemon Slayed</span>
+             </div>
+             <div data-arena-target="secure" class="hidden flex flex-col items-center gap-5">
+               <span class="text-neutral-100 tracking-[0.25em] uppercase font-unique text-[2.4rem]">Secure</span>
+               <div class="flex shadow-2xl cursor-pointer bg-white h-[90px]" data-action="click->arena#save">
+                 <div class="p-4 flex flex-col justify-between w-[140px]">
+                    <span class="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">INSTA_00_STG01-1</span>
+                    <span class="text-2xl font-medium text-neutral-900 leading-tight">Save</span>
+                 </div>
+                 <div class="p-4 border-l border-neutral-200 w-[100px] flex flex-col justify-between">
+                    <span class="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">SGQA_RF_00</span>
+                    <img src="/download--01.svg" class="w-12 h-12 self-center mt-2.5">
+                 </div>
+               </div>
+             </div>
+          </div>
+          
+          <!-- Emission Gene Panel Integration -->
+          <div data-controller="emission" class="h-[240px] border-t border-neutral-600/50 p-4 bg-neutral-800/80">
+            <div class="flex gap-1 mb-4">
+              <button data-role-idx="0" data-action="click->emission#switchRole" data-emission-target="roleButton" class="flex-1 py-3 text-center font-mono text-[10px] tracking-[0.2em] uppercase transition-colors text-neutral-50 border border-neutral-700/50">SUPERVISOR</button>
+              <button data-role-idx="1" data-action="click->emission#switchRole" data-emission-target="roleButton" class="flex-1 py-3 text-center font-mono text-[10px] tracking-[0.2em] uppercase transition-colors text-neutral-500 border border-neutral-700/50">REDACTOR</button>
+              <button data-role-idx="2" data-action="click->emission#switchRole" data-emission-target="roleButton" class="flex-1 py-3 text-center font-mono text-[10px] tracking-[0.2em] uppercase transition-colors text-neutral-500 border border-neutral-700/50">DAEMON</button>
+            </div>
+            <div class="flex gap-4">
+              <div class="w-[60%]">
+                <svg data-emission-target="svg" class="w-full h-[100px]"></svg>
+              </div>
+              <div class="w-[40%] flex flex-col gap-2 p-2 border border-neutral-700/50 rounded">
+                <div class="flex justify-between">
+                  <span data-emission-target="sectionName" class="text-[9px] font-mono tracking-widest text-neutral-400">HELIX_A</span>
+                  <span data-emission-target="sectionCode" class="text-[9px] font-mono tracking-widest text-neutral-500">14</span>
+                </div>
+                <div data-emission-target="sectionLabel" class="text-[10px] text-neutral-300 font-medium">Sequenced</div>
+                <div data-emission-target="sectionPrompt" class="text-[8px] text-neutral-500 leading-tight line-clamp-3">Awaiting system mutation...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <!-- Right: Descrambler -->
-    <div class="border-l border-gray-800 flex flex-col p-4 overflow-hidden relative group/descrambler">
-       <header class="mb-4 flex justify-between items-center">
-        <button data-action="click->arena#toggleDescramblerPrompt" class="text-[9px] text-cyber-orange border border-cyber-orange/40 px-2 py-1 hover:bg-cyber-orange/10 transition-colors">PROMPT_EDIT</button>
-        <h3 class="text-cyber-orange text-sm font-bold tracking-widest">DESCRAMBLER // ADVERSARY</h3>
-      </header>
-
-      <!-- Descrambler Prompt Popout -->
-      <div data-arena-target="descramblerPromptPane" class="absolute inset-y-0 right-0 w-64 bg-black/95 border-l border-cyber-orange translate-x-full transition-transform duration-300 z-30 p-4">
-        <div class="flex justify-between mb-2">
-          <button data-action="click->arena#toggleDescramblerPrompt" class="text-xs text-gray-500 hover:text-white">×</button>
-          <span class="text-[10px] text-cyber-orange text-right">SYSTEM_PROMPT.DSCR</span>
-        </div>
-        <textarea data-arena-target="descramblerPrompt" class="w-full h-[85%] bg-black text-cyber-orange border border-gray-800 p-2 text-[10px] focus:outline-none focus:border-cyber-orange resize-none"></textarea>
+    
+    <!-- Bottom: Job Status Overlay -->
+    <div class="h-10 border-t border-neutral-600/50 flex items-center px-5 gap-2.5 text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
+      <div class="flex space-x-1 items-center">
+        <div class="bg-neutral-400 rounded-full h-1.5 w-1.5 animate-pulse"></div>
+        <div class="bg-neutral-400 rounded-full h-1.5 w-1.5 animate-pulse delay-75"></div>
+        <div class="bg-neutral-400 rounded-full h-1.5 w-1.5 animate-pulse delay-150"></div>
       </div>
+      <span data-arena-target="agentSummary">Awaiting Scrambled Doc</span>
+    </div>
+  </div>
 
-      <div class="flex-1 bg-black/30 p-4 overflow-y-auto mb-4 border border-gray-900">
-        <!-- Findings will go here -->
-         <div data-arena-target="adversaryView" class="prose prose-invert prose-xs max-w-none text-gray-500 whitespace-pre-wrap"></div>
+  <!-- Save Overlay Overlay -->
+  <div data-arena-target="saveOverlay" class="hidden fixed inset-0 z-50 bg-neutral-950 flex flex-col items-center justify-center gap-10">
+    <div class="text-lime-400 text-[11px] font-mono tracking-[0.25em] uppercase">Downloading...</div>
+    <div class="flex items-center gap-10">
+      <div class="relative w-40 h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+        <div class="h-full bg-lime-400 animate-[saveParticle_1.6s_linear_infinite]"></div>
       </div>
-      <div class="h-40 bg-black/60 border border-gray-900 p-2 font-mono text-[10px] overflow-y-auto" data-arena-target="descramblerThoughts">
-        <div class="text-orange-400">MONITORING DATAFLOW...</div>
-      </div>
+    </div>
+    <div class="text-center space-y-2">
+      <p class="text-lime-400 text-[11px] font-mono tracking-[0.2em] uppercase">Secure File Saved</p>
+      <p class="text-neutral-500 text-[11px] font-mono tracking-[0.15em]">Maximised context minimised risk</p>
     </div>
   </div>
 </div>

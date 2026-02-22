@@ -1,9 +1,23 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+require "json"
+
+file = File.read(File.join(Rails.root, "..", "frontend", "data", "vaults.json"))
+data = JSON.parse(file)
+
+puts "Seeding Vaults and Docs..."
+
+data["vaults"].each do |id, vault_data|
+  vault = Vault.find_or_create_by!(name: vault_data["name"]) do |v|
+    v.code = vault_data["code"]
+  end
+
+  vault_data["items"].each do |item|
+    Doc.find_or_create_by!(name: item["name"], vault: vault) do |d|
+      d.category = item["category"]
+      d.code = item["code"]
+      d.status = item["status"]
+      d.doc_file = item["docFile"]
+    end
+  end
+end
+
+puts "Seeding complete: #{Vault.count} Vaults, #{Doc.count} Docs."

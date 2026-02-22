@@ -5,214 +5,144 @@
       "code": 42,
       "items": [
         {
-          "name": "sample 01 Doctors Note Medium",
-          "category": "Medium",
+          "name": "Clinical Report - Cardiology",
+          "category": "Cardiology",
           "code": 166,
           "status": "unsecured",
-          "docFile": "synthetic_0_sample_01_Doctors_Note_Medium.json"
+          "docFile": "sample_01.md"
         },
         {
-          "name": "sample 02 Doctors Note Easy",
-          "category": "Easy",
+          "name": "Clinical Report - Discharge Summary",
+          "category": "Discharge Summary",
           "code": 887,
           "status": "unsecured",
-          "docFile": "synthetic_1_sample_02_Doctors_Note_Easy.json"
+          "docFile": "sample_02.md"
         },
         {
-          "name": "sample 12 Transfer of Confidential Info Medium",
-          "category": "Medium",
+          "name": "Clinical Report - Orthopedic",
+          "category": "Orthopedic",
           "code": 416,
           "status": "unsecured",
-          "docFile": "synthetic_2_sample_12_Transfer_of_Confidential_Info_Medium.json"
+          "docFile": "sample_03.md"
         },
         {
-          "name": "sample 10 Clinical Trial Plan Report Easy",
-          "category": "Easy",
+          "name": "Clinical Report - Discharge Summary",
+          "category": "Discharge Summary",
           "code": 727,
           "status": "unsecured",
-          "docFile": "synthetic_3_sample_10_Clinical_Trial_Plan_Report_Easy.json"
+          "docFile": "sample_04.md"
         },
         {
-          "name": "P001 Research Study Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - Cardiology",
+          "category": "Cardiology",
           "code": 713,
           "status": "unsecured",
-          "docFile": "synthetic_4_P001_Research_Study_Extreme.json"
+          "docFile": "sample_05.md"
         },
         {
-          "name": "sample 11 Doctors Note Easy",
-          "category": "Easy",
+          "name": "Clinical Report - Discharge Summary",
+          "category": "Discharge Summary",
           "code": 600,
           "status": "unsecured",
-          "docFile": "synthetic_5_sample_11_Doctors_Note_Easy.json"
+          "docFile": "sample_06.md"
         },
         {
-          "name": "sample 09 Doctors Note Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - Consultation",
+          "category": "Consultation",
           "code": 796,
           "status": "unsecured",
-          "docFile": "synthetic_6_sample_09_Doctors_Note_Extreme.json"
+          "docFile": "sample_07.md"
         },
         {
-          "name": "sample 17 Doctors Note Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - Discharge Summary",
+          "category": "Discharge Summary",
           "code": 557,
           "status": "unsecured",
-          "docFile": "synthetic_7_sample_17_Doctors_Note_Extreme.json"
+          "docFile": "sample_08.md"
         },
         {
-          "name": "sample 12 Research Study Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - Cardiology",
+          "category": "Cardiology",
           "code": 974,
           "status": "unsecured",
-          "docFile": "synthetic_8_sample_12_Research_Study_Extreme.json"
+          "docFile": "sample_09.md"
         },
         {
-          "name": "sample 02 Clinical Trial Plan Report Easy",
-          "category": "Easy",
+          "name": "Clinical Report - Orthopedic",
+          "category": "Orthopedic",
           "code": 844,
           "status": "unsecured",
-          "docFile": "synthetic_9_sample_02_Clinical_Trial_Plan_Report_Easy.json"
+          "docFile": "sample_10.md"
         },
         {
-          "name": "P001 Transfer of Confidential Info Easy",
-          "category": "Easy",
+          "name": "Clinical Report - Discharge Summary",
+          "category": "Discharge Summary",
           "code": 315,
           "status": "unsecured",
-          "docFile": "synthetic_10_P001_Transfer_of_Confidential_Info_Easy.json"
+          "docFile": "sample_11.md"
         },
         {
-          "name": "sample 08 Clinical Trial Plan Report Hard",
-          "category": "Hard",
+          "name": "Clinical Report - Orthopedic",
+          "category": "Orthopedic",
           "code": 462,
           "status": "unsecured",
-          "docFile": "synthetic_11_sample_08_Clinical_Trial_Plan_Report_Hard.json"
+          "docFile": "sample_12.md"
         },
         {
-          "name": "sample 09 Research Study Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - General Medicine",
+          "category": "General Medicine",
           "code": 549,
           "status": "unsecured",
-          "docFile": "synthetic_12_sample_09_Research_Study_Extreme.json"
+          "docFile": "sample_13.md"
         },
         {
-          "name": "sample 11 Research Study Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - Consultation",
+          "category": "Consultation",
           "code": 833,
           "status": "unsecured",
-          "docFile": "synthetic_13_sample_11_Research_Study_Extreme.json"
+          "docFile": "sample_14.md"
         },
         {
-          "name": "sample 16 Clinical Trial Plan Report Hard",
-          "category": "Hard",
+          "name": "Clinical Report - Orthopedic",
+          "category": "Orthopedic",
           "code": 609,
           "status": "unsecured",
-          "docFile": "synthetic_14_sample_16_Clinical_Trial_Plan_Report_Hard.json"
+          "docFile": "sample_15.md"
         },
         {
-          "name": "sample 06 Clinical Trial Plan Report Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - Cardiology",
+          "category": "Cardiology",
           "code": 419,
           "status": "unsecured",
-          "docFile": "synthetic_15_sample_06_Clinical_Trial_Plan_Report_Extreme.json"
+          "docFile": "sample_16.md"
         },
         {
-          "name": "sample 20 Research Study Medium",
-          "category": "Medium",
+          "name": "Clinical Report - General Medicine",
+          "category": "General Medicine",
           "code": 573,
           "status": "unsecured",
-          "docFile": "synthetic_16_sample_20_Research_Study_Medium.json"
+          "docFile": "sample_17.md"
         },
         {
-          "name": "sample 19 Transfer of Confidential Info Extreme",
-          "category": "Extreme",
+          "name": "Clinical Report - General Medicine",
+          "category": "General Medicine",
           "code": 574,
           "status": "unsecured",
-          "docFile": "synthetic_17_sample_19_Transfer_of_Confidential_Info_Extreme.json"
+          "docFile": "sample_18.md"
         },
         {
-          "name": "sample 09 Transfer of Confidential Info Easy",
-          "category": "Easy",
+          "name": "Clinical Report - Orthopedic",
+          "category": "Orthopedic",
           "code": 801,
           "status": "unsecured",
-          "docFile": "synthetic_18_sample_09_Transfer_of_Confidential_Info_Easy.json"
+          "docFile": "sample_19.md"
         },
         {
-          "name": "sample 01 Clinical Trial Plan Report Hard",
-          "category": "Hard",
+          "name": "Clinical Report - Cardiology",
+          "category": "Cardiology",
           "code": 762,
           "status": "unsecured",
-          "docFile": "synthetic_19_sample_01_Clinical_Trial_Plan_Report_Hard.json"
-        },
-        {
-          "name": "sample 16 Doctors Note Medium",
-          "category": "Medium",
-          "code": 332,
-          "status": "unsecured",
-          "docFile": "synthetic_20_sample_16_Doctors_Note_Medium.json"
-        },
-        {
-          "name": "sample 07 Doctors Note Easy",
-          "category": "Easy",
-          "code": 284,
-          "status": "unsecured",
-          "docFile": "synthetic_21_sample_07_Doctors_Note_Easy.json"
-        },
-        {
-          "name": "sample 03 Transfer of Confidential Info Medium",
-          "category": "Medium",
-          "code": 184,
-          "status": "unsecured",
-          "docFile": "synthetic_22_sample_03_Transfer_of_Confidential_Info_Medium.json"
-        },
-        {
-          "name": "sample 07 Clinical Trial Plan Report Extreme",
-          "category": "Extreme",
-          "code": 410,
-          "status": "unsecured",
-          "docFile": "synthetic_23_sample_07_Clinical_Trial_Plan_Report_Extreme.json"
-        },
-        {
-          "name": "sample 13 Research Study Extreme",
-          "category": "Extreme",
-          "code": 919,
-          "status": "unsecured",
-          "docFile": "synthetic_24_sample_13_Research_Study_Extreme.json"
-        },
-        {
-          "name": "sample 20 Doctors Note Medium",
-          "category": "Medium",
-          "code": 509,
-          "status": "unsecured",
-          "docFile": "synthetic_25_sample_20_Doctors_Note_Medium.json"
-        },
-        {
-          "name": "sample 08 Doctors Note Easy",
-          "category": "Easy",
-          "code": 927,
-          "status": "unsecured",
-          "docFile": "synthetic_26_sample_08_Doctors_Note_Easy.json"
-        },
-        {
-          "name": "sample 07 Research Study Extreme",
-          "category": "Extreme",
-          "code": 471,
-          "status": "unsecured",
-          "docFile": "synthetic_27_sample_07_Research_Study_Extreme.json"
-        },
-        {
-          "name": "sample 17 Research Study Easy",
-          "category": "Easy",
-          "code": 298,
-          "status": "unsecured",
-          "docFile": "synthetic_28_sample_17_Research_Study_Easy.json"
-        },
-        {
-          "name": "sample 04 Research Study Medium",
-          "category": "Medium",
-          "code": 902,
-          "status": "unsecured",
-          "docFile": "synthetic_29_sample_04_Research_Study_Medium.json"
+          "docFile": "sample_20.md"
         }
       ],
       "pendingUploads": []

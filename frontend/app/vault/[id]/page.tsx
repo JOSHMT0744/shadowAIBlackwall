@@ -1,7 +1,7 @@
 "use client";
 
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
-import { Upload, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Upload } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, {
     Suspense,
@@ -76,7 +76,10 @@ const VaultPage = () => {
 
   useEffect(() => {
     fetch(`/api/vaults/${id}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to fetch vault: ${r.status}`);
+        return r.json();
+      })
       .then((vault) => {
         let fetchedItems: DocItem[] = vault.items ?? [];
         const delIdx = deletedIdx !== null ? Number(deletedIdx) : null;

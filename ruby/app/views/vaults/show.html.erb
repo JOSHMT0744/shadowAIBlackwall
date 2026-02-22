@@ -1,0 +1,81 @@
+<div class="w-full h-screen bg-neutral-800 flex flex-col text-neutral-50 overflow-hidden" data-controller="vault-sphere">
+  <!-- Breadcrumb Bar -->
+  <div class="w-full px-8 py-3 flex justify-between items-center shrink-0 border-b border-neutral-700/50">
+    <div class="flex items-center gap-1.5 text-xs font-mono tracking-wider">
+      <a href="/menu" class="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors">
+        <%= render "shared/blackwall_logo", height: 16 %>
+        BLACKWALL
+      </a>
+      <span class="text-neutral-600">&gt;</span>
+      <a href="/vault/<%= @vault.id %>" class="text-neutral-400 hover:text-neutral-200 transition-colors">Vault</a>
+      <span class="text-neutral-600">:</span>
+      <a href="/vault/<%= @vault.id %>" class="text-lime-400 hover:text-lime-300 transition-colors">
+        <%= @vault.name %>
+      </a>
+    </div>
+    
+    <button class="flex items-center gap-2 px-4 py-1.5 bg-neutral-900 border border-amber-500/40 text-amber-400 text-xs font-mono tracking-[0.15em] uppercase cursor-pointer hover:border-amber-400 hover:text-amber-300 transition-colors">
+      <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+      DELETE VAULT
+    </button>
+  </div>
+
+  <div class="flex-1 min-h-0 relative overflow-hidden select-none">
+    <!-- Center Upload Icon -->
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5">
+      <button class="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+      </button>
+      <span class="text-[10px] tracking-[0.2em] text-neutral-500 font-mono">secure.link</span>
+      <span class="text-[8px] tracking-[0.15em] text-neutral-600 font-mono">multiple files</span>
+    </div>
+
+    <!-- Circular Items Container -->
+    <div class="absolute left-1/2 top-1/2" style="width: 0; height: 0;">
+      <% @docs.each do |doc| %>
+        <span
+          data-vault-sphere-target="item"
+          data-action="mouseenter->vault-sphere#hover mouseleave->vault-sphere#unhover click->vault-sphere#openDoc"
+          data-doc-id="<%= doc.id %>"
+          data-vault-id="<%= @vault.id %>"
+          data-status-label="<%= doc.status.capitalize %>"
+          class="absolute whitespace-nowrap text-xs tracking-[0.18em] font-medium font-mono cursor-pointer opacity-0 transition-all duration-500 ease-out"
+          style="left: 0; top: 0; color: <%= doc.status == 'secured' ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)' %>; transform-origin: 0 0;"
+        >
+          <%= doc.name %>
+        </span>
+      <% end %>
+    </div>
+
+    <!-- Info Card -->
+    <div
+      data-vault-sphere-target="card"
+      class="absolute left-1/2 top-1/2 pointer-events-none z-30 opacity-0 transition-all duration-350 ease-out"
+      style="transform: translate(-50%, -50%)"
+    >
+      <div class="flex items-center gap-2 mb-1.5">
+        <div class="h-1.5 w-1.5 rounded-full bg-neutral-400"></div>
+        <span data-vault-sphere-target="cardLabel" class="text-[9px] tracking-[0.2em] font-mono uppercase text-neutral-400">
+          STATUS
+        </span>
+      </div>
+      <div class="flex shadow-2xl">
+        <div class="bg-white flex flex-col justify-between p-4" style="width: 140px; height: 90px;">
+          <span class="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">INSTA_01_STG01-1</span>
+          <span data-vault-sphere-target="cardTitle" class="text-2xl font-medium text-neutral-900 leading-tight">View</span>
+        </div>
+        <div class="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style="width: 100px; height: 90px;">
+          <div class="flex justify-between items-start">
+            <span class="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">SGQA_RF_01</span>
+          </div>
+          <img src="/eye.svg" class="w-12 h-12 self-center mt-2.5">
+        </div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-6 right-8 flex items-center gap-2">
+      <span class="text-lime-600 text-xs">&#9679;</span>
+      <span class="text-neutral-600 text-xs tracking-widest font-mono">blackwall.med</span>
+    </div>
+  </div>
+</div>

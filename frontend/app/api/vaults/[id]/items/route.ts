@@ -112,21 +112,25 @@ export async function POST(
       ext === ".json"
     ) {
       extractedText = buffer.toString("utf-8");
-      const docContent =
-        ext === ".json"
-          ? extractedText
-          : JSON.stringify([
-              { type: "title", text: originalName },
-              { type: "p", text: extractedText },
-            ]);
-      const jsonName = `${path.basename(uniqueName, path.extname(uniqueName))}.json`;
-      fs.writeFileSync(path.join(DOCS_DIR, jsonName), docContent, "utf-8");
+      const baseName = path.basename(uniqueName, path.extname(uniqueName));
+      let docFile: string;
+      let docContent: string;
+      if (ext === ".json") {
+        // Keep JSON as-is (Block[] format or synthetic data)
+        docFile = `${baseName}.json`;
+        docContent = extractedText;
+      } else {
+        // Wrap plain text as markdown so the viewer renders it correctly
+        docFile = `${baseName}.md`;
+        docContent = `# ${originalName}\n\n${extractedText}`;
+      }
+      fs.writeFileSync(path.join(DOCS_DIR, docFile), docContent, "utf-8");
       doc = {
         name: originalName,
         category: "Upload",
         code: Math.floor(Math.random() * 900) + 100,
         status: "new",
-        docFile: jsonName,
+        docFile,
       };
     } else {
       fs.writeFileSync(docPath, buffer);

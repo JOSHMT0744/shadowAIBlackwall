@@ -4,24 +4,25 @@ export default class extends Controller {
   static targets = ["text", "tileGrid"];
 
   connect() {
-    this.characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
-    this.targetWord = "BLACKWALL";
+    this.characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    this.targetWord = "Blackwall";
     this.isLocked = false;
+    this.wiping = false;
+    this.totalTiles = 100;
     this.scrambleInterval = setInterval(() => this.scramble(), 50);
     this.createTiles();
   }
 
   createTiles() {
     this.tileGridTarget.innerHTML = "";
-    // Create a 10x10 grid of tiles
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < this.totalTiles; i++) {
       const tile = document.createElement("div");
-      // Start as invisible, we'll flash them to black before the wipe
       tile.classList.add(
-        "bg-black",
+        "bg-white",
         "opacity-0",
         "transition-opacity",
-        "duration-200",
+        "duration-100",
+        "ease-in",
       );
       tile.dataset.index = i;
       this.tileGridTarget.appendChild(tile);
@@ -29,7 +30,7 @@ export default class extends Controller {
   }
 
   scramble() {
-    if (this.isLocked) return;
+    if (this.isLocked || this.wiping) return;
 
     let scrambled = "";
     for (let i = 0; i < this.targetWord.length; i++) {
@@ -40,47 +41,40 @@ export default class extends Controller {
     this.textTarget.innerText = scrambled;
   }
 
-  lock(event) {
-    if (this.isLocked) return;
+  lock() {
+    if (this.wiping) return;
+    this.wiping = true;
     this.isLocked = true;
     clearInterval(this.scrambleInterval);
 
     this.textTarget.innerText = this.targetWord;
-    this.textTarget.classList.add("text-cyber-blue", "glow-blue");
+    this.tileGridTarget.classList.remove("hidden");
 
-    setTimeout(() => {
-      this.triggerTileWipe();
-    }, 1000);
-  }
-
-  triggerTileWipe() {
     const tiles = Array.from(this.tileGridTarget.children);
+    // Shuffle tiles
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
 
-    // Phase 1: Sudden black-out (tiles flash to black)
-    tiles.forEach((tile) => {
-      tile.classList.replace("opacity-0", "opacity-100");
-    });
+    const batchSize = Math.ceil(this.totalTiles / 15);
+    let currentIdx = 0;
 
-    // Phase 2: Diagonal wave vanish
-    setTimeout(() => {
-      tiles.forEach((tile) => {
-        const index = parseInt(tile.dataset.index);
-        const row = Math.floor(index / 10);
-        const col = index % 10;
-        const delay = (row + col) * 60; // Diagonal delay pattern
+    const interval = setInterval(() => {
+      for (
+        let i = 0;
+        i < batchSize && currentIdx < this.totalTiles;
+        i++, currentIdx++
+      ) {
+        tiles[currentIdx].classList.replace("opacity-0", "opacity-100");
+      }
 
+      if (currentIdx >= this.totalTiles) {
+        clearInterval(interval);
         setTimeout(() => {
-          tile.classList.add("animate-tile-vanish");
-        }, delay);
-      });
-
-      // Redirect after the longest delay + animation duration
-      setTimeout(
-        () => {
-          window.location.href = "/arena";
-        },
-        (9 + 9) * 60 + 500,
-      );
-    }, 400);
+          window.location.href = "/menu";
+        }, 300);
+      }
+    }, 30);
   }
 }

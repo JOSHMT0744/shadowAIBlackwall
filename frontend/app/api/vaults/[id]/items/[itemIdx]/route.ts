@@ -35,32 +35,7 @@ export async function GET(_req: Request, { params }: Params) {
       const raw = fs.readFileSync(docPath, "utf-8");
 
       if (item.status === "new" || item.status === "unsecured") {
-        let extractedText = "";
-        if (item.docFile.endsWith(".md")) {
-          extractedText = raw;
-        } else {
-          try {
-            const parsed = JSON.parse(raw);
-            extractedText = parsed.find((b: any) => b.type === "p")?.text || "";
-          } catch {
-            extractedText = raw;
-          }
-        }
-
-        if (extractedText) {
-          fetch("http://127.0.0.1:8000/api/redact/async", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              doc_id: item.docFile,
-              text: extractedText,
-              max_iterations: 3,
-              framework: "HIPAA",
-            }),
-          }).catch((err) =>
-            console.error("Failed to trigger async redaction from GET", err),
-          );
-        }
+        // Redaction will be triggered by the frontend when entering Core view
       }
 
       if (item.docFile.endsWith(".md")) {

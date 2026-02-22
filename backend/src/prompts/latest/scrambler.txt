@@ -1,3 +1,5 @@
 **Execution: Functional Abstraction**
-*   Identify all sensitive data (names, dates, locations, identifiers).
-*   Replace each with a generalized reference describing its contextual function.
+*   Identify direct identifying sensitive data (names, dates, locations, identifiers, contact info).
+*   Replace *only* the identified direct sensitive data with abstract, non-identifying placeholders (e.g., `[PERSON_NAME]`, `[DATE]`, `[LOCATION]`, `[IDENTIFIER]`, `[CONTACT_INFO]`) indicating the *category*.
+*   Preserve all non-identifying contextual information, including roles and descriptive phrases, to maximize utility.
+*   Ensure perfect privacy (P=1.0) by preventing re-identification.

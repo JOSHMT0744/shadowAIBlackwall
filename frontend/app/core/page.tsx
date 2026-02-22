@@ -5,11 +5,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
 } from "react";
 import { useGlitch } from "react-powerglitch";
 
@@ -50,35 +50,75 @@ type Slot = {
   maxWidth: "1ch" | "0";
 };
 
+const ScanLine = ({ active }: { active: boolean }) => {
+  return (
+    <AnimatePresence>
+      {active && (
+        <motion.div
+          initial={{ top: "0%", opacity: 0 }}
+          animate={{
+            top: ["0%", "100%", "0%"],
+            opacity: [0, 1, 1, 0],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+          className="absolute left-0 right-0 z-20 h-px pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, rgba(163, 230, 53, 0.4), transparent)",
+            boxShadow: "0 0 15px rgba(163, 230, 53, 0.4)",
+          }}
+        >
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-2 pr-4">
+            <span className="text-[8px] font-mono text-lime-500/50 uppercase tracking-widest">
+              Agent.Scanning
+            </span>
+            <div className="w-1 h-1 rounded-full bg-lime-500 animate-pulse" />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
 function ScrambleSpan({
   original,
   abstraction,
   active,
   exposed,
   settled,
+  jitter,
 }: {
   original: string;
   abstraction: string;
   active: boolean;
   exposed?: boolean;
   settled?: boolean;
+  jitter?: boolean;
 }) {
   const [glitching, setGlitching] = useState(false);
 
   useEffect(() => {
-    if (!exposed) return;
+    if (!jitter && !exposed) return;
     let timeout: ReturnType<typeof setTimeout>;
     const schedule = () => {
-      const delay = 200 + Math.random() * 600;
+      const delay = jitter
+        ? 100 + Math.random() * 300
+        : 200 + Math.random() * 600;
       timeout = setTimeout(() => {
-        setGlitching(true);
-        setTimeout(() => setGlitching(false), 100);
+        if (jitter || exposed) {
+          setGlitching(true);
+          setTimeout(() => setGlitching(false), jitter ? 50 : 100);
+        }
         schedule();
       }, delay);
     };
     schedule();
     return () => clearTimeout(timeout);
-  }, [exposed]);
+  }, [exposed, jitter]);
 
   const [slots, setSlots] = useState<Slot[]>(() =>
     original.split("").map((ch) => ({
@@ -319,6 +359,7 @@ function parseText(
   abstractions: Record<string, string>,
   exposed?: boolean,
   settled?: boolean,
+  jitter?: boolean,
 ): React.ReactNode[] {
   const rawSegments = text.split(/({{.*?}})/g);
   const segments = mergeAdjacentScrambles(rawSegments);
@@ -335,6 +376,7 @@ function parseText(
           active={scrambleActive}
           exposed={exposed}
           settled={settled}
+          jitter={jitter}
         />,
       ];
     }
@@ -352,6 +394,7 @@ function renderBlock(
   abstractions: Record<string, string>,
   exposed?: boolean,
   settled?: boolean,
+  jitter?: boolean,
 ) {
   switch (block.type) {
     case "title":
@@ -368,6 +411,7 @@ function renderBlock(
             abstractions,
             exposed,
             settled,
+            jitter,
           )}
         </h1>
       );
@@ -385,6 +429,7 @@ function renderBlock(
             abstractions,
             exposed,
             settled,
+            jitter,
           )}
         </h2>
       );
@@ -402,6 +447,7 @@ function renderBlock(
             abstractions,
             exposed,
             settled,
+            jitter,
           )}
         </h3>
       );
@@ -419,6 +465,7 @@ function renderBlock(
             abstractions,
             exposed,
             settled,
+            jitter,
           )}
         </p>
       );
@@ -438,6 +485,7 @@ function renderBlock(
                 abstractions,
                 exposed,
                 settled,
+                jitter,
               )}
             </li>
           ))}
@@ -489,6 +537,49 @@ function buildConnPath(srcIdx: number, dx: number) {
   const y1 = sy + drop;
   const y2 = dy - drop;
   return `M${sx} ${sy} L${sx} ${y1} C${sx} ${y1 + bend}, ${dx} ${y2 - bend}, ${dx} ${y2} L${dx} ${dy}`;
+}
+
+// ── Markdown to Block[] parser ──────────────────────────────────────────────
+// Converts a markdown string (with optional {{phi}} markers) into Block[].
+// Understands: # title, ## h2, ### h3, - list items, and paragraphs.
+
+function markdownToBlocks(md: string): Block[] {
+  const lines = md.split("\n");
+  const blocks: Block[] = [];
+  let listItems: string[] = [];
+
+  const flushList = () => {
+    if (listItems.length > 0) {
+      blocks.push({ type: "list", items: [...listItems] });
+      listItems = [];
+    }
+  };
+
+  for (const line of lines) {
+    if (line.startsWith("### ")) {
+      flushList();
+      const text = line.slice(4).trim();
+      if (text) blocks.push({ type: "h3", text });
+    } else if (line.startsWith("## ")) {
+      flushList();
+      const text = line.slice(3).trim();
+      if (text) blocks.push({ type: "h2", text });
+    } else if (line.startsWith("# ")) {
+      flushList();
+      const text = line.slice(2).trim();
+      if (text) blocks.push({ type: "title", text });
+    } else if (line.startsWith("- ") || line.startsWith("* ")) {
+      listItems.push(line.slice(2));
+    } else if (line.trim() === "") {
+      flushList();
+    } else {
+      flushList();
+      const text = line.trim();
+      if (text) blocks.push({ type: "p", text });
+    }
+  }
+  flushList();
+  return blocks;
 }
 
 // ── Devil Head ──────────────────────────────────────────────────────────────
@@ -933,7 +1024,7 @@ const RoleItem = ({
     <button
       ref={ref}
       onClick={onClick}
-      className={`relative w-full px-4 py-5 text-center font-mono text-base tracking-[0.2em] uppercase transition-colors cursor-pointer ${
+      className={`relative w-full px-4 py-5 text-center font-mono text-base tracking-widest uppercase transition-colors cursor-pointer ${
         selected ? "text-neutral-50" : "text-neutral-500 hover:text-neutral-300"
       }`}
     >
@@ -942,6 +1033,170 @@ const RoleItem = ({
       )}
       {name}
     </button>
+  );
+};
+
+// ── Live Feed Panels ───────────────────────────────────────────────────────
+
+const SystemViewPanel = ({
+  open,
+  onClose,
+  logs,
+}: {
+  open: boolean;
+  onClose: () => void;
+  logs: string[];
+}) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [logs]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "100%" }}
+          transition={{ type: "spring", damping: 25, stiffness: 200 }}
+          className="fixed bottom-0 left-8 right-8 z-50 bg-neutral-900 border-t border-x border-neutral-800 rounded-t-xl overflow-hidden shadow-2xl"
+          style={{ height: "40vh" }}
+        >
+          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-800 bg-neutral-950">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-lime-500 animate-pulse" />
+              <span className="text-[10px] tracking-widest font-mono uppercase text-neutral-400">
+                System.View — Agent Reasoning Feed
+              </span>
+            </div>
+            <button
+              onClick={onClose}
+              className="text-[10px] tracking-widest font-mono uppercase text-neutral-500 hover:text-white transition-colors"
+            >
+              [ Close ]
+            </button>
+          </div>
+          <div
+            ref={scrollRef}
+            className="p-6 h-[calc(100%-60px)] overflow-y-auto font-mono text-[11px] leading-relaxed space-y-2 scrollbar-hide"
+          >
+            {logs.map((log, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="flex gap-4"
+              >
+                <span className="text-neutral-600 shrink-0">
+                  [{i.toString().padStart(3, "0")}]
+                </span>
+                <span
+                  className={
+                    log.includes("[ERROR]")
+                      ? "text-red-400"
+                      : "text-neutral-300"
+                  }
+                >
+                  {log}
+                </span>
+              </motion.div>
+            ))}
+            {logs.length === 0 && (
+              <div className="text-neutral-700 italic">
+                Awaiting secure initialization...
+              </div>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const ConnCheckPanel = ({
+  open,
+  onClose,
+  stats,
+}: {
+  open: boolean;
+  onClose: () => void;
+  stats: any;
+}) => {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "100%" }}
+          transition={{ type: "spring", damping: 25, stiffness: 200 }}
+          className="fixed bottom-0 right-8 z-50 bg-neutral-900 border-t border-x border-neutral-800 rounded-t-xl overflow-hidden shadow-2xl"
+          style={{ width: "320px" }}
+        >
+          <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-800 bg-neutral-950">
+            <span className="text-[10px] tracking-widest font-mono uppercase text-neutral-400">
+              Connection.Check
+            </span>
+            <button
+              onClick={onClose}
+              className="text-[10px] tracking-widest font-mono uppercase text-neutral-500 hover:text-white transition-colors"
+            >
+              [ Close ]
+            </button>
+          </div>
+          <div className="p-6 space-y-6">
+            <div className="space-y-4">
+              {[
+                {
+                  label: "Privacy Score",
+                  value: `${(stats.privacyScore * 100).toFixed(1)}%`,
+                  color: "text-lime-400",
+                },
+                {
+                  label: "Utility Score",
+                  value: `${(stats.utilityScore * 100).toFixed(1)}%`,
+                  color: "text-blue-400",
+                },
+                {
+                  label: "Trust Index",
+                  value: stats.combinedScore.toFixed(3),
+                  color: "text-white",
+                },
+                {
+                  label: "Iterations",
+                  value: stats.iterations,
+                  color: "text-neutral-400",
+                },
+              ].map((s, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between items-end border-b border-neutral-800/50 pb-2"
+                >
+                  <span className="text-[10px] font-mono uppercase text-neutral-500">
+                    {s.label}
+                  </span>
+                  <span className={`text-sm font-mono ${s.color}`}>
+                    {s.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2">
+              <div className="text-[9px] font-mono uppercase text-neutral-600 mb-2">
+                Protocol Framework
+              </div>
+              <div className="px-3 py-2 bg-neutral-950 border border-neutral-800 rounded text-[11px] font-mono text-lime-500/80">
+                {stats.framework}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
@@ -954,6 +1209,16 @@ const CorePage = () => {
   const [jobStatus, setJobStatus] = useState<
     "idle" | "processing" | "completed" | "failed"
   >("idle");
+  const [rawText, setRawText] = useState<string | null>(null);
+  const [agentLogs, setAgentLogs] = useState<string[]>([]);
+  const [isScanning, setIsScanning] = useState(false);
+  const [technicalStats, setTechnicalStats] = useState({
+    privacyScore: 0,
+    utilityScore: 0,
+    combinedScore: 0,
+    iterations: 0,
+    framework: "HIPAA",
+  });
 
   useEffect(() => {
     if (docId) {
@@ -962,12 +1227,18 @@ const CorePage = () => {
           .then((r) => r.json())
           .then((data) => {
             setContent((prev) => (prev.length === 0 ? data : prev));
+            // Try to reconstruct raw text if it's a JSON doc of blocks
+            if (Array.isArray(data)) {
+              const text = data.map((b: any) => b.text).join("\n\n");
+              setRawText(text);
+            }
           })
           .catch((e) => console.error("Failed to load initial json doc", e));
       } else {
         fetch(`/docs/${docId}`)
           .then((r) => r.text())
           .then((text) => {
+            setRawText(text);
             const newContent: Block[] = text
               .split("\n\n")
               .filter((t: string) => t.trim())
@@ -1014,82 +1285,178 @@ const CorePage = () => {
   const [saving, setSaving] = useState(false);
   const [savePhase, setSavePhase] = useState(0);
 
-  useEffect(() => {
-    if (!docId) return;
-
+  const handleSecure = useCallback(async () => {
+    if (!docId || !rawText) return;
+    setSaving(true);
+    setAgentLogs(["Establishing secure connection..."]);
     setJobStatus("processing");
 
-    let pollTimer: ReturnType<typeof setInterval>;
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const backendBase =
       process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://127.0.0.1:8000";
+    const wsUrl = `${backendBase.replace(/^http/, "ws")}/api/ws/redact`;
 
-    const checkStatus = async () => {
-      try {
-        const res = await fetch(`${backendBase}/api/redact/status/${docId}`);
-        if (!res.ok) return;
-        const data = await res.json();
+    const ws = new WebSocket(wsUrl);
 
-        if (data.status === "failed") {
-          setJobStatus("failed");
-          setAgentSummary("Redaction job failed. Please retry.");
-          clearInterval(pollTimer);
-          return;
+    ws.onopen = () => {
+      setAgentLogs((prev) => [...prev, "Connected. Initializing agent..."]);
+      ws.send(
+        JSON.stringify({
+          doc_id: docId,
+          text: rawText,
+          max_iterations: 3,
+          framework: "HIPAA",
+        }),
+      );
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      if (data._status === "INITIAL_STATE") {
+        const state = data.state;
+        if (state?.original_text) {
+          const blocks = markdownToBlocks(state.original_text);
+          setContent(blocks);
+          setPhase("scrambling");
         }
+        return;
+      }
 
-        if (data.status === "completed") {
-          setJobStatus("completed");
-          let textWithBrackets = data.original_text || "";
-          const newAbs: Record<string, string> = {};
+      if (data._status === "COMPLETED") {
+        setJobStatus("completed");
+        setSaving(false);
+        setIsScanning(false);
+        setPhase("settled");
+        ws.close();
+        return;
+      }
 
-          data.redaction_manifest?.forEach((m: any) => {
-            newAbs[m.original] = m.redacted;
+      if (data.error) {
+        setAgentLogs((prev) => [...prev, `[ERROR] ${data.error}`]);
+        setJobStatus("failed");
+        setSaving(false);
+        setIsScanning(false);
+        ws.close();
+        return;
+      }
+
+      // Backend sends state fields directly at top level + _source_node key
+      const node = data._source_node as string | undefined;
+
+      if (node) {
+        const nodeLabel = node.toLowerCase();
+        setAgentLogs((prev) => [
+          ...prev,
+          `[${nodeLabel.toUpperCase()}] Processing...`,
+        ]);
+
+        if (nodeLabel === "redactor" || nodeLabel === "scrambler") {
+          setIsScanning(true);
+        } else {
+          setIsScanning(false);
+        }
+      }
+
+      // Update technical stats from top-level fields
+      if (
+        data.best_q_score !== undefined ||
+        data.combined_score !== undefined
+      ) {
+        setTechnicalStats({
+          privacyScore: data.privacy_score || 0,
+          utilityScore: data.utility_score || 0,
+          combinedScore: data.combined_score || data.best_q_score || 0,
+          iterations: data.iteration || 0,
+          framework: data.framework || "HIPAA",
+        });
+      }
+
+      // Apply redacted text from the redactor node
+      const originalText = data.original_text as string | undefined;
+      const manifest = data.redaction_manifest as
+        | { original: string; redacted: string }[]
+        | undefined;
+      const redactedText = data.redacted_text as string | undefined;
+
+      if (manifest && manifest.length > 0) {
+        // Build abstractions map
+        const newAbs: Record<string, string> = {};
+        manifest.forEach((m) => {
+          newAbs[m.original] = m.redacted;
+        });
+        setAbstractions((prev) => ({ ...prev, ...newAbs }));
+
+        // Use redacted_text if available; otherwise mark up original
+        let displayText = redactedText || originalText || "";
+        if (!redactedText && originalText) {
+          manifest.forEach((m) => {
             try {
               const escaped = m.original.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
               const regex = new RegExp(`\\b${escaped}\\b`, "gi");
-              textWithBrackets = textWithBrackets.replace(
-                regex,
-                `{{${m.original}}}`,
-              );
-            } catch (e) {
-              textWithBrackets = textWithBrackets
+              displayText = displayText.replace(regex, `{{${m.original}}}`);
+            } catch {
+              displayText = displayText
                 .split(m.original)
                 .join(`{{${m.original}}}`);
             }
           });
-
-          const newContent: Block[] = textWithBrackets
-            .split("\n\n")
-            .filter((t: string) => t.trim())
-            .map((t: string) => ({
-              type: "p",
-              text: t,
-            }));
-
-          if (newContent.length > 0) setContent(newContent);
-          setAbstractions(newAbs);
-
-          const findings = data.descrambler_findings
-            ?.map((f: any) => `${f.value} (${Math.round(f.confidence * 100)}%)`)
-            .join(", ");
-          setAgentSummary(
-            findings
-              ? `Scraper Findings: ${findings}`
-              : "No critical findings detected by Scraper.",
-          );
-
-          setPhase("scrambling");
-          clearInterval(pollTimer);
         }
-      } catch (err) {
-        console.error(err);
+
+        const newContent = markdownToBlocks(displayText);
+        if (newContent.length > 0) setContent(newContent);
+        setPhase("scrambling");
+      }
+
+      // Update agent summary from scraper findings
+      const findings = data.scraper_findings as
+        | { value: string; confidence: number }[]
+        | undefined;
+      if (findings && findings.length > 0) {
+        const summary = findings
+          .map((f) => `${f.value} (${Math.round(f.confidence * 100)}%)`)
+          .join(", ");
+        setAgentSummary(`Scraper Findings: ${summary}`);
+      }
+
+      // Supervisor emits best_redacted_text — use it as the final display
+      const bestRedacted = data.best_redacted_text as string | undefined;
+      const bestManifest = data.redaction_manifest as
+        | { original: string; redacted: string }[]
+        | undefined;
+      if (bestRedacted && bestManifest && bestManifest.length > 0) {
+        const newAbs: Record<string, string> = {};
+        bestManifest.forEach((m) => {
+          newAbs[m.original] = m.redacted;
+        });
+        setAbstractions((prev) => ({ ...prev, ...newAbs }));
+        const newContent = markdownToBlocks(bestRedacted);
+        if (newContent.length > 0) setContent(newContent);
+        setPhase("scrambling");
       }
     };
 
-    pollTimer = setInterval(checkStatus, 2000);
-    checkStatus();
+    ws.onerror = (err) => {
+      console.error("WebSocket error", err);
+      setAgentLogs((prev) => [
+        ...prev,
+        "[CONNECTION ERROR] Failed to stream updates.",
+      ]);
+      setJobStatus("failed");
+      setSaving(false);
+    };
 
-    return () => clearInterval(pollTimer);
-  }, [docId]);
+    ws.onclose = () => {
+      setAgentLogs((prev) => [...prev, "Connection closed."]);
+    };
+  }, [docId, rawText]);
+
+  // Auto-initiate redaction when document is loaded
+  useEffect(() => {
+    if (docId && rawText && jobStatus === "idle") {
+      handleSecure();
+    }
+  }, [docId, rawText, jobStatus, handleSecure]);
 
   const [emSelected, setEmSelected] = useState(0);
   const [emDisplayIdx, setEmDisplayIdx] = useState(0);
@@ -1494,7 +1861,7 @@ const CorePage = () => {
         >
           <div className="bg-lime-400 flex flex-col py-3">
             {vaults.length === 0 && (
-              <span className="text-neutral-950/40 text-[10px] tracking-[0.2em] font-mono text-center py-4">
+              <span className="text-neutral-950/40 text-[10px] tracking-widest font-mono text-center py-4">
                 NO VAULTS AVAILABLE
               </span>
             )}
@@ -1561,7 +1928,7 @@ const CorePage = () => {
             }}
           />
           <span
-            className="relative z-10 text-[11px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
+            className="relative z-10 text-[11px] tracking-widest font-mono uppercase transition-colors duration-300"
             style={{
               color: active
                 ? terminateHover
@@ -1893,10 +2260,12 @@ const CorePage = () => {
                       <div className="flex items-center">
                         <div
                           className="flex-1 px-4 py-2"
-                          style={{ backgroundColor: "rgba(180, 30, 30, 0.25)" }}
+                          style={{
+                            backgroundColor: "rgba(180, 30, 30, 0.25)",
+                          }}
                         >
                           <span
-                            className="text-[10px] tracking-[0.2em] font-mono uppercase"
+                            className="text-[10px] tracking-widest font-mono uppercase"
                             style={{ color: "rgb(220, 60, 60)" }}
                           >
                             {postSecureTerminate
@@ -1907,7 +2276,7 @@ const CorePage = () => {
                         <div className="w-fit flex items-center gap-1.5 px-4">
                           <BlackwallLogo size={12} fill="rgb(220, 60, 60)" />
                           <span
-                            className="text-[9px] tracking-[0.15em] font-mono uppercase"
+                            className="text-[9px] tracking-widest font-mono uppercase"
                             style={{ color: "rgb(220, 60, 60)" }}
                           >
                             Blackwall
@@ -1927,7 +2296,7 @@ const CorePage = () => {
                             : "Secrets Exposed"}
                         </h2>
                         <span
-                          className="text-[9px] tracking-[0.15em] font-mono uppercase"
+                          className="text-[9px] tracking-widest font-mono uppercase"
                           style={{ color: "rgba(200, 50, 50, 0.5)" }}
                         >
                           {agentSummary ||
@@ -1955,6 +2324,7 @@ const CorePage = () => {
                     paddingRight: "10rem",
                   }}
                 >
+                  <ScanLine active={isScanning} />
                   {content.length > 0 ? (
                     content.map((block, i) =>
                       renderBlock(
@@ -1967,6 +2337,7 @@ const CorePage = () => {
                         abstractions,
                         phase === "exposed",
                         phase === "settled",
+                        isScanning,
                       ),
                     )
                   ) : (
@@ -1979,16 +2350,16 @@ const CorePage = () => {
                               animation: "loadBlink 1.2s ease-in-out infinite",
                             }}
                           />
-                          <span className="text-neutral-500 text-xs font-mono tracking-[0.2em] uppercase">
+                          <span className="text-neutral-500 text-xs font-mono tracking-widest uppercase">
                             Redaction in progress...
                           </span>
                         </>
                       ) : jobStatus === "failed" ? (
-                        <span className="text-red-500 text-xs font-mono tracking-[0.2em] uppercase">
+                        <span className="text-red-500 text-xs font-mono tracking-widest uppercase">
                           Redaction failed
                         </span>
                       ) : (
-                        <span className="text-neutral-600 text-xs font-mono tracking-[0.2em] uppercase">
+                        <span className="text-neutral-600 text-xs font-mono tracking-widest uppercase">
                           No document loaded
                         </span>
                       )}
@@ -2089,7 +2460,7 @@ const CorePage = () => {
                       transition={{ duration: 0.6, ease: "easeOut" }}
                     >
                       <span
-                        className="text-neutral-100 tracking-[0.25em] uppercase"
+                        className="text-neutral-100 tracking-widest uppercase"
                         style={{
                           fontFamily: "var(--font-unique)",
                           fontSize: "2.4rem",
@@ -2107,7 +2478,7 @@ const CorePage = () => {
                       transition={{ duration: 0.6, ease: "easeOut" }}
                     >
                       <span
-                        className="text-neutral-100 tracking-[0.25em] uppercase"
+                        className="text-neutral-100 tracking-widest uppercase"
                         style={{
                           fontFamily: "var(--font-unique)",
                           fontSize: "2.4rem",
@@ -2125,7 +2496,7 @@ const CorePage = () => {
                       transition={{ duration: 0.6, ease: "easeOut" }}
                     >
                       <span
-                        className="text-neutral-100 tracking-[0.25em] uppercase"
+                        className="text-neutral-100 tracking-widest uppercase"
                         style={{
                           fontFamily: "var(--font-unique)",
                           fontSize: "2.4rem",
@@ -2135,13 +2506,13 @@ const CorePage = () => {
                       </span>
                       <div
                         className="flex shadow-2xl cursor-pointer"
-                        onClick={() => setSaving(true)}
+                        onClick={handleSecure}
                       >
                         <div
                           className="bg-white flex flex-col justify-between p-4"
                           style={{ width: 140, height: 90 }}
                         >
-                          <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
+                          <span className="text-[7px] tracking-widest text-neutral-400 font-mono uppercase">
                             INSTA_00_STG01-1
                           </span>
                           <span className="text-2xl font-medium text-neutral-900 leading-tight">
@@ -2152,7 +2523,7 @@ const CorePage = () => {
                           className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200"
                           style={{ width: 100, height: 90 }}
                         >
-                          <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
+                          <span className="text-[7px] tracking-widest text-neutral-400 font-mono">
                             SGQA_RF_00
                           </span>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2198,7 +2569,7 @@ const CorePage = () => {
                             />
                           ))}
                         </div>
-                        <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
+                        <span className="text-[10px] tracking-widest font-mono uppercase text-neutral-500">
                           Awaiting Scrambled Doc
                         </span>
                       </motion.div>
@@ -2269,7 +2640,7 @@ const CorePage = () => {
                             />
                           ))}
                         </div>
-                        <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
+                        <span className="text-[10px] tracking-widest font-mono uppercase text-neutral-500">
                           Awaiting Scrambled Doc
                         </span>
                       </motion.div>
@@ -2302,7 +2673,7 @@ const CorePage = () => {
                             />
                           ))}
                         </div>
-                        <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-400">
+                        <span className="text-[10px] tracking-widest font-mono uppercase text-neutral-400">
                           You&apos;re Toast
                         </span>
                       </motion.div>
@@ -2337,7 +2708,7 @@ const CorePage = () => {
                           ))}
                         </div>
                         <span
-                          className="text-[10px] tracking-[0.15em] font-mono uppercase"
+                          className="text-[10px] tracking-widest font-mono uppercase"
                           style={{ color: "rgb(163, 230, 53)" }}
                         >
                           Unscrambling
@@ -2355,7 +2726,7 @@ const CorePage = () => {
                         transition={{ duration: 0.25, ease: "easeInOut" }}
                       >
                         <div className="w-1.5 h-1.5 rounded-full bg-neutral-300" />
-                        <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-300">
+                        <span className="text-[10px] tracking-widest font-mono uppercase text-neutral-300">
                           Couldn&apos;t Unscramble
                         </span>
                       </motion.div>
@@ -2428,6 +2799,132 @@ const CorePage = () => {
         </div>
       </div>
 
+      {/* System.View trapezoid — absolute at page bottom, under left 60% */}
+      {!analyzeOpen && (
+        <div
+          className="absolute bottom-0 z-40 flex flex-col items-center"
+          style={{
+            left: "calc(32px + (100% - 64px - 16px) * 0.3)",
+            transform: "translateX(-50%)",
+          }}
+          onMouseEnter={() => setAnalyzeHover(true)}
+          onMouseLeave={() => setAnalyzeHover(false)}
+        >
+          <div
+            onClick={() => {
+              setAnalyzeOpen(true);
+              setAnalyzeHover(false);
+            }}
+            className="relative flex items-center justify-center select-none cursor-pointer"
+            style={{ width: 240, height: 32 }}
+          >
+            <div
+              className="absolute inset-0 transition-all duration-300"
+              style={{
+                clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)",
+                background: analyzeHover
+                  ? "rgb(245, 245, 245)"
+                  : "rgb(115, 115, 115)",
+              }}
+            />
+            <div
+              className="absolute transition-all duration-300"
+              style={{
+                top: 1,
+                left: 1,
+                right: 1,
+                bottom: 0,
+                clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)",
+                background: analyzeHover
+                  ? "rgb(255, 255, 255)"
+                  : "rgb(38, 38, 38)",
+              }}
+            />
+            <span
+              className="relative z-10 text-[10px] tracking-widest font-mono uppercase transition-colors duration-300"
+              style={{
+                color: analyzeHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)",
+              }}
+            >
+              System.View
+            </span>
+          </div>
+          <div
+            className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            style={{
+              width: 240,
+              maxHeight: analyzeHover ? 10 : 0,
+              opacity: analyzeHover ? 1 : 0,
+            }}
+          >
+            <div className="bg-white h-2.5 w-full" />
+          </div>
+        </div>
+      )}
+
+      {/* Connection.Check trapezoid — absolute at page bottom, under right 40% */}
+      {!connOpen && (
+        <div
+          className="absolute bottom-0 z-40 flex flex-col items-center"
+          style={{
+            right: "calc(32px + (100% - 64px - 16px) * 0.2)",
+            transform: "translateX(50%)",
+          }}
+          onMouseEnter={() => setConnHover(true)}
+          onMouseLeave={() => setConnHover(false)}
+        >
+          <div
+            onClick={() => {
+              setConnOpen(true);
+              setConnHover(false);
+            }}
+            className="relative flex items-center justify-center select-none cursor-pointer"
+            style={{ width: 200, height: 32 }}
+          >
+            <div
+              className="absolute inset-0 transition-all duration-300"
+              style={{
+                clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)",
+                background: connHover
+                  ? "rgb(245, 245, 245)"
+                  : "rgb(115, 115, 115)",
+              }}
+            />
+            <div
+              className="absolute transition-all duration-300"
+              style={{
+                top: 1,
+                left: 1,
+                right: 1,
+                bottom: 0,
+                clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)",
+                background: connHover
+                  ? "rgb(255, 255, 255)"
+                  : "rgb(38, 38, 38)",
+              }}
+            />
+            <span
+              className="relative z-10 text-[10px] tracking-widest font-mono uppercase transition-colors duration-300"
+              style={{
+                color: connHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)",
+              }}
+            >
+              Connection.Check
+            </span>
+          </div>
+          <div
+            className="overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            style={{
+              width: 200,
+              maxHeight: connHover ? 10 : 0,
+              opacity: connHover ? 1 : 0,
+            }}
+          >
+            <div className="bg-white h-2.5 w-full" />
+          </div>
+        </div>
+      )}
+
       {saving && (
         <>
           <style>{`
@@ -2448,7 +2945,7 @@ const CorePage = () => {
             }
           `}</style>
           <div className="fixed inset-0 z-50 bg-neutral-950 flex flex-col items-center justify-center gap-10">
-            <div className="text-lime-400 text-[11px] font-mono tracking-[0.25em] uppercase">
+            <div className="text-lime-400 text-[11px] font-mono tracking-widest uppercase">
               Downloading
               <span
                 style={{ animation: "saveDot 1.4s ease-in-out infinite 0s" }}
@@ -2554,7 +3051,7 @@ const CorePage = () => {
             <div className="text-center space-y-2 h-12">
               {savePhase >= 1 && (
                 <p
-                  className="text-lime-400 text-[11px] font-mono tracking-[0.2em] uppercase"
+                  className="text-lime-400 text-[11px] font-mono tracking-widest uppercase"
                   style={{ animation: "saveFadeIn 400ms ease-out" }}
                 >
                   Secure File Saved
@@ -2562,7 +3059,7 @@ const CorePage = () => {
               )}
               {savePhase >= 2 && (
                 <p
-                  className="text-neutral-500 text-[11px] font-mono tracking-[0.15em]"
+                  className="text-neutral-500 text-[11px] font-mono tracking-widest"
                   style={{ animation: "saveFadeIn 400ms ease-out" }}
                 >
                   Maximised context minimised risk
@@ -2572,6 +3069,17 @@ const CorePage = () => {
           </div>
         </>
       )}
+      <SystemViewPanel
+        open={analyzeOpen}
+        onClose={() => setAnalyzeOpen(false)}
+        logs={agentLogs}
+      />
+
+      <ConnCheckPanel
+        open={connOpen}
+        onClose={() => setConnOpen(false)}
+        stats={technicalStats}
+      />
     </div>
   );
 };

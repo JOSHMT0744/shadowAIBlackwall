@@ -58,24 +58,18 @@ function scrambleText(text: string): string {
 }
 
 const Page = () => {
-  const [fading, setFading] = useState(false);
   const [display, setDisplay] = useState(ORIGINAL);
   const [hovered, setHovered] = useState(false);
-  const [wiping, setWiping] = useState(false);
-  const [revealedTiles, setRevealedTiles] = useState<Set<number>>(new Set());
-  const gridRows = 10;
-  const gridCols = 10;
-  const totalTiles = gridRows * gridCols;
 
   const frameRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    if (hovered && !wiping) {
+    if (hovered) {
       if (frameRef.current) clearInterval(frameRef.current);
       frameRef.current = null;
       setDisplay(ORIGINAL);
-    } else if (!wiping) {
+    } else {
       if (frameRef.current) clearInterval(frameRef.current);
       frameRef.current = setInterval(() => {
         setDisplay(scrambleText(ORIGINAL));
@@ -85,48 +79,10 @@ const Page = () => {
     return () => {
       if (frameRef.current) clearInterval(frameRef.current);
     };
-  }, [hovered, wiping]);
+  }, [hovered]);
 
   const handleClick = () => {
-    if (wiping) return;
-    setWiping(true);
-    setFading(true);
-    if (frameRef.current) {
-      clearInterval(frameRef.current);
-      frameRef.current = null;
-    }
-    setDisplay(ORIGINAL);
-
-    const tiles = Array.from({ length: totalTiles }, (_, i) => i);
-    // Shuffle tiles
-    for (let i = tiles.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
-    }
-
-    // Reveal them in batches quickly
-    let revealed = new Set<number>();
-    const batchSize = Math.ceil(totalTiles / 15);
-    let currentIdx = 0;
-
-    const interval = setInterval(() => {
-      for (
-        let i = 0;
-        i < batchSize && currentIdx < totalTiles;
-        i++, currentIdx++
-      ) {
-        revealed.add(tiles[currentIdx]);
-      }
-      setRevealedTiles(new Set(revealed));
-
-      if (currentIdx >= totalTiles) {
-        clearInterval(interval);
-        setTimeout(() => {
-          // Go directly to the synthetic training vault
-          router.push("/vault/synthetic");
-        }, 300);
-      }
-    }, 30);
+    router.push("/vault/synthetic");
   };
 
   return (
@@ -144,26 +100,6 @@ const Page = () => {
           {display}
         </span>
       </div>
-
-      {fading && (
-        <div
-          className="absolute inset-0 z-50 pointer-events-none"
-          style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
-            gridTemplateRows: `repeat(${gridRows}, 1fr)`,
-          }}
-        >
-          {Array.from({ length: totalTiles }).map((_, i) => (
-            <div
-              key={i}
-              className={`bg-white transition-opacity duration-100 ease-in ${
-                revealedTiles.has(i) ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 };

@@ -107,6 +107,100 @@ body {
   animation: glitch 0.3s ease-in-out;
 }
 
+@keyframes devilJawScream {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(18px); }
+  100% { transform: translateY(24px); }
+}
+
+@keyframes devilDissolve {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; transform: translateY(-30px); }
+  100% { opacity: 0; transform: translateY(-60px); }
+}
+
+@keyframes devilLaugh {
+  0% { transform: translateY(0); }
+  12% { transform: translateY(8px); }
+  24% { transform: translateY(1px); }
+  36% { transform: translateY(11px); }
+  48% { transform: translateY(2px); }
+  60% { transform: translateY(7px); }
+  72% { transform: translateY(1px); }
+  84% { transform: translateY(4px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes terminateShake {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-3px, 1px); }
+  20% { transform: translate(2px, -2px); }
+  30% { transform: translate(-2px, 0px); }
+  40% { transform: translate(3px, 2px); }
+  50% { transform: translate(-1px, -1px); }
+  60% { transform: translate(2px, 1px); }
+  70% { transform: translate(-2px, -1px); }
+  80% { transform: translate(1px, 1px); }
+  90% { transform: translate(-1px, 0px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes runwayBlink {
+  0%, 100% { opacity: 0.12; }
+  20% { opacity: 0.9; }
+  40% { opacity: 0.12; }
+}
+
+@keyframes loadBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+@keyframes logoBarFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes secBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes saveParticle {
+  0% { transform: translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(160px); opacity: 0; }
+}
+
+@keyframes saveDot {
+  0%, 20% { opacity: 0; }
+  40%, 60% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes saveFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lockFadeOut {
+  0%, 40% { opacity: 1; }
+  50%, 90% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes unlockFadeIn {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @layer utilities {
   .scrollbar-hide {
     -ms-overflow-style: none;

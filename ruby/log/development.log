@@ -230,3 +230,172 @@ FOREIGN KEY ("vault_id")
   [1m[36mActiveRecord::SchemaMigration Create (0.2ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260222072713') RETURNING "version" /*application='Frontend'*/[0m
   [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
   [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.3ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m
+  [1m[36mVault Load (0.3ms)[0m  [1m[34mSELECT "vaults".* FROM "vaults" WHERE "vaults"."name" = 'Synthetic Training Dataset' LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mVault Create (0.4ms)[0m  [1m[32mINSERT INTO "vaults" ("name", "code", "created_at", "updated_at") VALUES ('Synthetic Training Dataset', 42, '2026-02-22 07:33:29.235944', '2026-02-22 07:33:29.235944') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (2.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 01 Doctors Note Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (0.3ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 01 Doctors Note Medium', 'Medium', 166, 'unsecured', 1, '2026-02-22 07:33:29.414639', '2026-02-22 07:33:29.414639') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 02 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (5.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 02 Doctors Note Easy', 'Easy', 887, 'unsecured', 1, '2026-02-22 07:33:29.428164', '2026-02-22 07:33:29.428164') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 12 Transfer of Confidential Info Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (4.9ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 12 Transfer of Confidential Info Medium', 'Medium', 416, 'unsecured', 1, '2026-02-22 07:33:29.446985', '2026-02-22 07:33:29.446985') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 10 Clinical Trial Plan Report Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (6.2ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 10 Clinical Trial Plan Report Easy', 'Easy', 727, 'unsecured', 1, '2026-02-22 07:33:29.462747', '2026-02-22 07:33:29.462747') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'P001 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.0ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('P001 Research Study Extreme', 'Extreme', 713, 'unsecured', 1, '2026-02-22 07:33:29.477196', '2026-02-22 07:33:29.477196') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 11 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.7ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 11 Doctors Note Easy', 'Easy', 600, 'unsecured', 1, '2026-02-22 07:33:29.488459', '2026-02-22 07:33:29.488459') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 09 Doctors Note Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (15.1ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 09 Doctors Note Extreme', 'Extreme', 796, 'unsecured', 1, '2026-02-22 07:33:29.500502', '2026-02-22 07:33:29.500502') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 17 Doctors Note Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.8ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 17 Doctors Note Extreme', 'Extreme', 557, 'unsecured', 1, '2026-02-22 07:33:29.527630', '2026-02-22 07:33:29.527630') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 12 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.2ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 12 Research Study Extreme', 'Extreme', 974, 'unsecured', 1, '2026-02-22 07:33:29.541166', '2026-02-22 07:33:29.541166') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 02 Clinical Trial Plan Report Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.9ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 02 Clinical Trial Plan Report Easy', 'Easy', 844, 'unsecured', 1, '2026-02-22 07:33:29.552597', '2026-02-22 07:33:29.552597') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'P001 Transfer of Confidential Info Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.6ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('P001 Transfer of Confidential Info Easy', 'Easy', 315, 'unsecured', 1, '2026-02-22 07:33:29.566276', '2026-02-22 07:33:29.566276') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 08 Clinical Trial Plan Report Hard' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 08 Clinical Trial Plan Report Hard', 'Hard', 462, 'unsecured', 1, '2026-02-22 07:33:29.576348', '2026-02-22 07:33:29.576348') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.1ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 09 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.2ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 09 Research Study Extreme', 'Extreme', 549, 'unsecured', 1, '2026-02-22 07:33:29.587180', '2026-02-22 07:33:29.587180') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 11 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.9ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 11 Research Study Extreme', 'Extreme', 833, 'unsecured', 1, '2026-02-22 07:33:29.597832', '2026-02-22 07:33:29.597832') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 16 Clinical Trial Plan Report Hard' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.9ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 16 Clinical Trial Plan Report Hard', 'Hard', 609, 'unsecured', 1, '2026-02-22 07:33:29.608332', '2026-02-22 07:33:29.608332') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 06 Clinical Trial Plan Report Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 06 Clinical Trial Plan Report Extreme', 'Extreme', 419, 'unsecured', 1, '2026-02-22 07:33:29.628735', '2026-02-22 07:33:29.628735') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 20 Research Study Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 20 Research Study Medium', 'Medium', 573, 'unsecured', 1, '2026-02-22 07:33:29.640558', '2026-02-22 07:33:29.640558') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 19 Transfer of Confidential Info Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.9ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 19 Transfer of Confidential Info Extreme', 'Extreme', 574, 'unsecured', 1, '2026-02-22 07:33:29.653466', '2026-02-22 07:33:29.653466') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 09 Transfer of Confidential Info Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.6ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 09 Transfer of Confidential Info Easy', 'Easy', 801, 'unsecured', 1, '2026-02-22 07:33:29.666265', '2026-02-22 07:33:29.666265') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 01 Clinical Trial Plan Report Hard' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (4.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 01 Clinical Trial Plan Report Hard', 'Hard', 762, 'unsecured', 1, '2026-02-22 07:33:29.676570', '2026-02-22 07:33:29.676570') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 16 Doctors Note Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.5ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 16 Doctors Note Medium', 'Medium', 332, 'unsecured', 1, '2026-02-22 07:33:29.689182', '2026-02-22 07:33:29.689182') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 07 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.3ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 07 Doctors Note Easy', 'Easy', 284, 'unsecured', 1, '2026-02-22 07:33:29.701296', '2026-02-22 07:33:29.701296') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 03 Transfer of Confidential Info Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.9ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 03 Transfer of Confidential Info Medium', 'Medium', 184, 'unsecured', 1, '2026-02-22 07:33:29.711737', '2026-02-22 07:33:29.711737') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 07 Clinical Trial Plan Report Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (2.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 07 Clinical Trial Plan Report Extreme', 'Extreme', 410, 'unsecured', 1, '2026-02-22 07:33:29.724291', '2026-02-22 07:33:29.724291') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 13 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.1ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 13 Research Study Extreme', 'Extreme', 919, 'unsecured', 1, '2026-02-22 07:33:29.741810', '2026-02-22 07:33:29.741810') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 20 Doctors Note Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (4.7ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 20 Doctors Note Medium', 'Medium', 509, 'unsecured', 1, '2026-02-22 07:33:29.754202', '2026-02-22 07:33:29.754202') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 08 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (4.4ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 08 Doctors Note Easy', 'Easy', 927, 'unsecured', 1, '2026-02-22 07:33:29.768070', '2026-02-22 07:33:29.768070') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 07 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.6ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 07 Research Study Extreme', 'Extreme', 471, 'unsecured', 1, '2026-02-22 07:33:29.781305', '2026-02-22 07:33:29.781305') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.1ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 17 Research Study Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.0ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 17 Research Study Easy', 'Easy', 298, 'unsecured', 1, '2026-02-22 07:33:29.791910', '2026-02-22 07:33:29.791910') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.2ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 04 Research Study Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mDoc Create (3.7ms)[0m  [1m[32mINSERT INTO "docs" ("name", "category", "code", "status", "vault_id", "created_at", "updated_at") VALUES ('sample 04 Research Study Medium', 'Medium', 902, 'unsecured', 1, '2026-02-22 07:33:29.803732', '2026-02-22 07:33:29.803732') RETURNING "id" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (0.1ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mVault Count (0.1ms)[0m  [1m[34mSELECT COUNT(*) FROM "vaults" /*application='Frontend'*/[0m
+  [1m[36mDoc Count (0.1ms)[0m  [1m[34mSELECT COUNT(*) FROM "docs" /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m
+Migrating to AddDocFileToDocs (20260222073938)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN immediate TRANSACTION /*application='Frontend'*/[0m
+  [1m[35m (6.0ms)[0m  [1m[35mALTER TABLE "docs" ADD "doc_file" varchar /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.3ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260222073938') RETURNING "version" /*application='Frontend'*/[0m
+  [1m[36mTRANSACTION (2.9ms)[0m  [1m[35mCOMMIT TRANSACTION /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.1ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='Frontend'*/[0m
+  [1m[36mVault Load (0.3ms)[0m  [1m[34mSELECT "vaults".* FROM "vaults" WHERE "vaults"."name" = 'Synthetic Training Dataset' LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 01 Doctors Note Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 02 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 12 Transfer of Confidential Info Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 10 Clinical Trial Plan Report Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'P001 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 11 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 09 Doctors Note Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 17 Doctors Note Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 12 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 02 Clinical Trial Plan Report Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'P001 Transfer of Confidential Info Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 08 Clinical Trial Plan Report Hard' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 09 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 11 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 16 Clinical Trial Plan Report Hard' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 06 Clinical Trial Plan Report Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 20 Research Study Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 19 Transfer of Confidential Info Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 09 Transfer of Confidential Info Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 01 Clinical Trial Plan Report Hard' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 16 Doctors Note Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 07 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 03 Transfer of Confidential Info Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 07 Clinical Trial Plan Report Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.4ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 13 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 20 Doctors Note Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 08 Doctors Note Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.2ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 07 Research Study Extreme' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 17 Research Study Easy' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mDoc Load (0.3ms)[0m  [1m[34mSELECT "docs".* FROM "docs" WHERE "docs"."name" = 'sample 04 Research Study Medium' AND "docs"."vault_id" = 1 LIMIT 1 /*application='Frontend'*/[0m
+  [1m[36mVault Count (0.3ms)[0m  [1m[34mSELECT COUNT(*) FROM "vaults" /*application='Frontend'*/[0m
+  [1m[36mDoc Count (0.2ms)[0m  [1m[34mSELECT COUNT(*) FROM "docs" /*application='Frontend'*/[0m

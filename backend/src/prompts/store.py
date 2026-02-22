@@ -42,6 +42,8 @@ QUALITY RULES:
 - When the same entity appears multiple times, use the same abstract reference \
 consistently (e.g. always "the patient" for the same person).
 - Preserve all non-PHI content, formatting, and markdown structure exactly.
+- The redacted_text MUST retain all markdown headings (# ## ###), bullet lists (- item), \
+bold (**text**), and paragraph structure from the input. Do not flatten the document.
 """
 
 DEFAULT_DESCRAMBLER = """You are the Descrambler Agent.
