@@ -95,6 +95,20 @@ def get_full_scrambler_prompt(version: str = "latest") -> str:
     return SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
 
 
+def get_full_scrambler_prompt(version: str = "latest") -> str:
+    """Return the complete scrambler prompt: immutable goal + improvable body.
+
+    The improvable body comes from ``get_prompt("scrambler", version)``.
+    If the stored prompt already starts with the immutable goal (legacy),
+    the duplicate prefix is stripped before concatenation.
+    """
+    improvable = get_prompt("scrambler", version)
+    # Guard against double-prepend from legacy full-prompt saves
+    if improvable.startswith(SCRAMBLER_IMMUTABLE_GOAL):
+        improvable = improvable[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
+    return SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
+
+
 def save_prompt(agent_name: str, content: str, version: str = "latest"):
     """Save *content* as the prompt file for *agent_name* at *version*."""
     version_dir = PROMPTS_BASE_DIR / version

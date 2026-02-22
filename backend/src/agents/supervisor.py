@@ -10,10 +10,52 @@ from __future__ import annotations
 
 import time
 
-class SupervisorFeedback(BaseModel):
-    analysis: str = Field(description="Diagnosis of scoring performance. Priority: P1 leaks > P2 reconstruction > U over-redaction.")
-    scrambler_patch: str = Field(description="Directives for the scrambler to fix leaks or recover utility.", default="")
-    descrambler_patch: str = Field(description="Directives for the descrambler to improve reconstruction.", default="")
+from src.graph.state import RedactionState
+from src.memory.agent_memory import get_memory_store
+from src.optimization.prompt_optimizer import optimize_prompt
+from src.prompts.history import get_history_summary, save_prompt_version
+from src.prompts.store import get_prompt, save_prompt
+from src.scoring.combined import calculate_q_score
+
+
+def _format_findings_summary(state: dict) -> str:
+    """Build a concise human-readable summary of descrambler findings."""
+    findings = state.get("descrambler_findings", [])
+    if not findings:
+        return "The descrambler found no PHI in the redacted text."
+
+    high = [f for f in findings if f.get("confidence", 0) >= 0.7]
+    mid = [f for f in findings if 0.3 <= f.get("confidence", 0) < 0.7]
+    low = [f for f in findings if f.get("confidence", 0) < 0.3]
+
+    parts = [f"Total findings: {len(findings)}."]
+    if high:
+        vals = ", ".join(f'"{f["value"]}"' for f in high[:5])
+        parts.append(f"High-confidence ({len(high)}): {vals}")
+    if mid:
+        parts.append(f"Medium-confidence ({len(mid)})")
+    if low:
+        parts.append(f"Low-confidence ({len(low)})")
+    return " | ".join(parts)
+
+
+def _format_experience(
+    agent_name: str,
+    iteration: int,
+    p_score: float,
+    u_score: float,
+    q_score: float,
+    converged: bool,
+    findings_summary: str,
+    feedback_text: str,
+) -> str:
+    """Compose the experience text to store in Mem0 for the supervisor node."""
+    return (
+        f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+        f"Converged={converged}. {findings_summary}"
+        + (f" Supervisor feedback: {feedback_text[:500]}" if feedback_text else "")
+    )
+
 
 def _format_supervisor_experience(
     iteration: int,
@@ -159,6 +201,16 @@ PRIORITIES:
         except Exception as e:
             print(f"Supervisor Node Error: {e}")
             converged = True
+
+    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
+    try:
+        mem = get_memory_store()
+        supervisor_exp = _format_supervisor_experience(
+            iteration, p_score, u_score, q_score, converged, findings_summary, feedback_text
+        )
+        mem.store_experience("supervisor", iteration, supervisor_exp, {"q_score": q_score})
+    except Exception as e:
+        print(f"[Supervisor] Memory store error (supervisor experience, non-fatal): {e}")
 
     # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
     try:
