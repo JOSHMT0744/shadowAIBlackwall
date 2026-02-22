@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cyber-blue: #00f3ff;
+  --color-cyber-orange: #ff4c00;
+  --color-cyber-dark: #0a0a0f;
+  --color-panel-bg: rgba(20, 20, 30, 0.8);
+
+  --animate-wave-wipe: wave-wipe 0.8s ease-in-out forwards;
+  --animate-tile-vanish: tile-vanish 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  --animate-glitch: glitch 0.2s ease-in-out infinite;
+}
+
+@keyframes wave-wipe {
+  0% {
+    clip-path: polygon(0 0, 0 0, 0 0);
+  }
+  100% {
+    clip-path: polygon(0 0, 300% 0, 0 300%);
+  }
+}
+
+@keyframes tile-vanish {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(15deg);
+  }
+}
+
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+    text-shadow:
+      -2px 0 red,
+      2px 0 blue;
+  }
+  25% {
+    transform: translate(-2px, 2px);
+  }
+  50% {
+    transform: translate(2px, -2px);
+  }
+  75% {
+    transform: translate(-2px, -2px);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+
+.glow-blue {
+  text-shadow:
+    0 0 10px #00f3ff,
+    0 0 20px #00f3ff,
+    0 0 30px #00f3ff;
+}
+
+.glow-orange {
+  text-shadow:
+    0 0 10px #ff4c00,
+    0 0 20px #ff4c00,
+    0 0 30px #ff4c00;
+}
+
+.scramble-span {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  background: rgba(0, 243, 255, 0.1);
+  padding: 0 2px;
+  border-radius: 2px;
+  color: #00f3ff;
+}
+
+.scramble-span.cracked {
+  background: rgba(255, 76, 0, 0.1);
+  color: #ff4c00;
+  animation: glitch 0.3s ease-in-out;
+}
