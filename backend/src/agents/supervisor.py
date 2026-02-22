@@ -84,6 +84,7 @@ def _format_supervisor_experience(
 
 def supervisor_node(state: RedactionState) -> dict:
     """Supervisor node: score, memorise, reflect, and optimise prompts."""
+    print("[supervisor] Starting (iteration will be %d)" % (state.get("iteration", 0) + 1))
     profile = state.get("profile") is True
     profile_timings = list(state.get("profile_timings") or [])
 
@@ -107,7 +108,7 @@ def supervisor_node(state: RedactionState) -> dict:
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
 
-    converged = q_score >= 0.98 or iteration >= max_iter
+    converged = q_score >= 0.85 or iteration >= max_iter
 
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
@@ -230,4 +231,5 @@ def supervisor_node(state: RedactionState) -> dict:
     }
     if profile:
         out["profile_timings"] = profile_timings
+    print("[supervisor] Done")
     return out

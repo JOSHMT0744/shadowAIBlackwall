@@ -34,7 +34,7 @@ def scrambler_node(state: RedactionState) -> dict:
     """Scrambler agent node: abstract PHI with context-aware references
     while preserving semantic meaning.  Memories from prior iterations
     are injected as additional context when available."""
-
+    print("[scrambler] Starting (doc_len=%d)" % len(state.get("original_text", "")))
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
     structured_llm = llm.with_structured_output(RedactionResult)
 
@@ -73,6 +73,7 @@ def scrambler_node(state: RedactionState) -> dict:
     except Exception as e:
         print(f"Error in Scrambler agent: {e}")
 
+    print("[scrambler] Done (manifest_entries=%d)" % len(manifest))
     return {
         "redacted_text": redacted_text,
         "redaction_manifest": manifest,

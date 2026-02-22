@@ -444,6 +444,163 @@
               "category": "DATE"
             }
           ]
+        },
+        {
+          "name": "example.md",
+          "category": "Upload",
+          "code": 773,
+          "status": "unsecured",
+          "docFile": "upload-1771751662120-example.md"
+        },
+        {
+          "name": "example.md",
+          "category": "Upload",
+          "code": 125,
+          "status": "secured",
+          "docFile": "upload-1771751746808-example.md",
+          "redactedText": "# Clinical Report - Cardiology\n\n**Report date:** the report date\n\n## Patient Demographics\n\n- **Name:** the patient\n- **Date of birth:** the patient's date of birth\n- **MRN:** the patient's medical record number\n- **Address:** the patient's address\n- **Phone:** the patient's phone number\n- **Fax:** the patient's fax number\n- **Email:** the patient's email address\n- **Health plan / Account:** the patient's health plan account number\n\n## Clinical Information\n\n- **Facility:** the facility\n- **Referring physician:** the referring physician\n- **Admission date:** the admission date\n- **Discharge date:** the discharge date\n\n## History and Chief Complaint\n\nPatient the patient was admitted on the admission date to the facility. Contact number on file: the patient's phone number. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at the facility on the report date. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to the referring physician.",
+          "redactionManifest": [
+            {
+              "original": "26/06/2025",
+              "redacted": "the report date",
+              "category": "DATE"
+            },
+            {
+              "original": "Robert Rodriguez",
+              "redacted": "the patient",
+              "category": "NAME"
+            },
+            {
+              "original": "23/08/2007",
+              "redacted": "the patient's date of birth",
+              "category": "DATE"
+            },
+            {
+              "original": "MRN-19470198",
+              "redacted": "the patient's medical record number",
+              "category": "MEDICAL_RECORD_NUMBER"
+            },
+            {
+              "original": "6 Mill Lane, Birmingham, 60 242",
+              "redacted": "the patient's address",
+              "category": "GEOGRAPHIC_DATA"
+            },
+            {
+              "original": "555-376-5714",
+              "redacted": "the patient's phone number",
+              "category": "TELEPHONE_NUMBER"
+            },
+            {
+              "original": "555-769-7359",
+              "redacted": "the patient's fax number",
+              "category": "FAX_NUMBER"
+            },
+            {
+              "original": "robert.rodriguez@example.com",
+              "redacted": "the patient's email address",
+              "category": "EMAIL_ADDRESS"
+            },
+            {
+              "original": "HP-44787915",
+              "redacted": "the patient's health plan account number",
+              "category": "ACCOUNT_NUMBER"
+            },
+            {
+              "original": "General Hospital",
+              "redacted": "the facility",
+              "category": "GEOGRAPHIC_DATA"
+            },
+            {
+              "original": "Dr William Rodriguez",
+              "redacted": "the referring physician",
+              "category": "NAME"
+            },
+            {
+              "original": "20/12/2025",
+              "redacted": "the admission date",
+              "category": "DATE"
+            },
+            {
+              "original": "24/12/2025",
+              "redacted": "the discharge date",
+              "category": "DATE"
+            }
+          ]
+        },
+        {
+          "name": "example.md",
+          "category": "Upload",
+          "code": 812,
+          "status": "secured",
+          "docFile": "upload-1771752438864-example.md",
+          "redactedText": "# Clinical Report - Cardiology\n\n**Report date:** the report date\n\n## Patient Demographics\n\n- **Name:** the patient\n- **Date of birth:** the patient's date of birth\n- **MRN:** the patient's medical record number\n- **Address:** the patient's address\n- **Phone:** the patient's phone number\n- **Fax:** a fax number\n- **Email:** the patient's email address\n- **Health plan / Account:** the patient's health plan account number\n\n## Clinical Information\n\n- **Facility:** the facility\n- **Referring physician:** the referring physician\n- **Admission date:** the admission date\n- **Discharge date:** the discharge date\n\n## History and Chief Complaint\n\nPatient the patient was admitted on the admission date to the facility. Contact number on file: the patient's phone number. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at the facility on the report date. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to the referring physician.",
+          "redactionManifest": [
+            {
+              "original": "26/06/2025",
+              "redacted": "the report date",
+              "category": "DATE"
+            },
+            {
+              "original": "Robert Rodriguez",
+              "redacted": "the patient",
+              "category": "NAME"
+            },
+            {
+              "original": "23/08/2007",
+              "redacted": "the patient's date of birth",
+              "category": "DATE"
+            },
+            {
+              "original": "MRN-19470198",
+              "redacted": "the patient's medical record number",
+              "category": "MEDICAL_RECORD_NUMBER"
+            },
+            {
+              "original": "6 Mill Lane, Birmingham, 60 242",
+              "redacted": "the patient's address",
+              "category": "GEOGRAPHIC_DATA"
+            },
+            {
+              "original": "555-376-5714",
+              "redacted": "the patient's phone number",
+              "category": "TELEPHONE_NUMBER"
+            },
+            {
+              "original": "555-769-7359",
+              "redacted": "a fax number",
+              "category": "FAX_NUMBER"
+            },
+            {
+              "original": "robert.rodriguez@example.com",
+              "redacted": "the patient's email address",
+              "category": "EMAIL_ADDRESS"
+            },
+            {
+              "original": "HP-44787915",
+              "redacted": "the patient's health plan account number",
+              "category": "ACCOUNT_NUMBER"
+            },
+            {
+              "original": "General Hospital",
+              "redacted": "the facility",
+              "category": "GEOGRAPHIC_DATA"
+            },
+            {
+              "original": "Dr William Rodriguez",
+              "redacted": "the referring physician",
+              "category": "NAME"
+            },
+            {
+              "original": "20/12/2025",
+              "redacted": "the admission date",
+              "category": "DATE"
+            },
+            {
+              "original": "24/12/2025",
+              "redacted": "the discharge date",
+              "category": "DATE"
+            }
+          ]
         }
       ],
       "pendingUploads": []

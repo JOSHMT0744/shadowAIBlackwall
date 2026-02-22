@@ -128,9 +128,12 @@ export function useRedactWebSocket(options: UseRedactWebSocketOptions) {
 
       const decoder = new TextDecoder();
       let buffer = "";
+      let completed = false;
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done) {
+          break;
+        }
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -140,16 +143,20 @@ export function useRedactWebSocket(options: UseRedactWebSocketOptions) {
           try {
             const data: RedactUpdate = JSON.parse(trimmed);
             if (data._status === "COMPLETED") {
+              completed = true;
               optionsRef.current.onComplete?.();
+              reader.cancel();
               return;
             }
             if (data.error) {
               optionsRef.current.onError?.(data.error);
+              reader.cancel();
               return;
             }
             optionsRef.current.onMessage(data);
           } catch {
             optionsRef.current.onError?.("Failed to parse server message");
+            reader.cancel();
             return;
           }
         }
@@ -157,13 +164,19 @@ export function useRedactWebSocket(options: UseRedactWebSocketOptions) {
       if (buffer.trim()) {
         try {
           const data: RedactUpdate = JSON.parse(buffer.trim());
-          if (data._status === "COMPLETED") optionsRef.current.onComplete?.();
-          else if (data.error) optionsRef.current.onError?.(data.error);
-          else optionsRef.current.onMessage(data);
+          if (data._status === "COMPLETED") {
+            completed = true;
+            optionsRef.current.onComplete?.();
+          } else if (data.error) {
+            optionsRef.current.onError?.(data.error);
+          } else {
+            optionsRef.current.onMessage(data);
+          }
         } catch {
           optionsRef.current.onError?.("Failed to parse server message");
         }
-      } else {
+      }
+      if (!completed) {
         optionsRef.current.onComplete?.();
       }
     } catch (e) {

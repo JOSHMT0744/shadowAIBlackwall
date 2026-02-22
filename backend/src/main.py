@@ -1,6 +1,14 @@
 """FastAPI backend for the shadowAIBlackwall Redaction Engine."""
+import asyncio
 import json
+import sys
+from pathlib import Path
 from typing import Optional, List
+
+# Ensure backend directory is on path (fixes ModuleNotFoundError when uvicorn reloader spawns)
+_backend = Path(__file__).resolve().parent.parent
+if str(_backend) not in sys.path:
+    sys.path.insert(0, str(_backend))
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -202,6 +210,7 @@ async def health_check():
 
 async def _stream_redact_events(text: str, max_iterations: int, framework: str):
     """Yield NDJSON lines for each LangGraph node completion."""
+    print("[stream] Starting redaction stream (text_len=%d, max_iterations=%d, framework=%s)" % (len(text), max_iterations, framework))
     initial_state = {
         "original_text": text,
         "max_iterations": max_iterations,
@@ -226,11 +235,16 @@ async def _stream_redact_events(text: str, max_iterations: int, framework: str):
         "prompt_history": None,
         "messages": [],
     }
+    event_count = 0
     for event in workflow.stream(initial_state):
         for node_name, state_update in event.items():
+            event_count += 1
+            iteration = state_update.get("iteration", "?")
+            print("[stream] Node done: %s (iteration=%s, event#%d)" % (node_name, iteration, event_count))
             clean = {k: v for k, v in state_update.items() if k != "messages"}
             clean["_source_node"] = node_name
             yield json.dumps(clean, default=str) + "\n"
+    print("[stream] Workflow finished, sending COMPLETED (total events=%d)" % event_count)
     yield json.dumps({"_status": "COMPLETED"}) + "\n"
 
 
@@ -238,7 +252,11 @@ async def _stream_redact_events(text: str, max_iterations: int, framework: str):
 @app.post("/redact/stream")
 async def redact_stream(request: RedactRequest):
     """HTTP streaming alternative to the WebSocket endpoint (NDJSON)."""
+    max_iter = request.max_iterations or 3
+    fw = request.framework or "HIPAA"
+    print("[stream] POST /api/redact/stream received (text_len=%d, max_iterations=%d)" % (len(request.text), max_iter))
     return StreamingResponse(
-        _stream_redact_events(request.text, request.max_iterations or 3, request.framework or "HIPAA"),
+        _stream_redact_events(request.text, max_iter, fw),
         media_type="application/x-ndjson",
+        headers={"Connection": "close", "Cache-Control": "no-store"},
     )

@@ -14,6 +14,8 @@ interface DocItem {
   category: string;
   code: number;
   status: Status;
+  redactedText?: string;
+  redactionManifest?: { original: string; redacted: string; category: string }[];
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -96,20 +98,22 @@ const VaultPage = () => {
         }))
       : [];
 
-    await fetch(`/api/vaults/${id}/items/${itemIdx}`, {
+    const res = await fetch(`/api/vaults/${id}/items/${itemIdx}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         redactedText,
         redactionManifest: manifestEntries,
-        status: "unsecured",
+        status: "secured",
       }),
     });
 
+    if (!res.ok) return;
+    const { item } = (await res.json()) as { item: DocItem };
     setItems((prev) => {
       const next = [...prev];
-      if (next[itemIdx]) {
-        next[itemIdx] = { ...next[itemIdx], status: "unsecured" };
+      if (next[itemIdx] && item) {
+        next[itemIdx] = { ...next[itemIdx], ...item };
       }
       return next;
     });
@@ -320,7 +324,7 @@ const VaultPage = () => {
             if (content.trim()) {
               redactUpdatesRef.current = [];
               redactingItemIdxRef.current = newIdx;
-              connectWs({ text: content, max_iterations: 3, framework: "HIPAA" });
+              connectWs({ text: content, max_iterations: 1, framework: "HIPAA" });
             }
           }
         } else if (data.error) {

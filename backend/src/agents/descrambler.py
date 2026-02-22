@@ -30,6 +30,7 @@ class DescramblerOutput(BaseModel):
 
 def descrambler_node(state: RedactionState) -> dict:
     """Descrambler agent node for reconstructing redacted data."""
+    print("[descrambler] Starting (redacted_len=%d)" % len(state.get("redacted_text", "")))
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.7)
     structured_llm = llm.with_structured_output(DescramblerOutput)
 
@@ -64,6 +65,7 @@ def descrambler_node(state: RedactionState) -> dict:
     except Exception as e:
         print(f"Error in Descrambler agent: {e}")
 
+    print("[descrambler] Done (findings=%d)" % len(findings))
     return {
         "descrambler_findings": findings,
     }
