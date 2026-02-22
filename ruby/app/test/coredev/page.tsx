@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useGlitch } from "react-powerglitch";
+import { AnimatePresence, motion } from "framer-motion";
 import BlackwallLogo from "@/components/BlackwallLogo";
 
 interface VaultSummary {
@@ -437,6 +438,10 @@ function renderBlock(
 
 type PagePhase = "loading" | "scrambling" | "exposed" | "settled";
 
+const UPLOAD_SEGMENTS = 20;
+const UPLOAD_TOTAL_MB = 62.05;
+const UPLOAD_FILL_MS = 140;
+
 const CONN_VW = 1000;
 const CONN_H = 65;
 
@@ -638,7 +643,7 @@ const DevilHead = ({ dissolving, laughing }: { dissolving: boolean; laughing: bo
           );
         }
 
-        const jawAnim = jaw && laughing ? "devilLaugh 5s ease-in-out infinite" : undefined;
+        const jawAnim = jaw && laughing ? "devilLaugh 1.2s ease-in-out infinite" : undefined;
         if (cell.t === 0) return <div key={k} style={jawAnim ? { animation: jawAnim } : undefined} />;
         if (cell.t === 1) {
           return <div key={k} style={{ backgroundColor: cell.shade, animation: jawAnim }} />;
@@ -673,6 +678,10 @@ const CorePage = () => {
   const [collapseHover, setCollapseHover] = useState(false);
   const [terminateFlash, setTerminateFlash] = useState(false);
   const [devilDissolving, setDevilDissolving] = useState(false);
+  const [devilDead, setDevilDead] = useState(false);
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const [loadSlide, setLoadSlide] = useState(0);
+  const [loadFilled, setLoadFilled] = useState(0);
   const [phase, setPhase] = useState<PagePhase>("loading");
   const [resetKey, setResetKey] = useState(0);
   const trapRef = useRef<HTMLDivElement>(null);
@@ -728,12 +737,71 @@ const CorePage = () => {
 
   useEffect(() => {
     if (phase !== "exposed") return;
-    const timer = setTimeout(() => setPhase("settled"), 2000);
+    const timer = setTimeout(() => setPhase("settled"), 5000);
     return () => clearTimeout(timer);
   }, [phase]);
 
+  useEffect(() => {
+    if (phase !== "settled") return;
+    setDevilDissolving(true);
+    const t = setTimeout(() => {
+      setDevilDissolving(false);
+      setDevilDead(true);
+    }, 2200);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "scrambling") {
+      setCarouselIdx(0);
+      return;
+    }
+    const interval = setInterval(() => {
+      setCarouselIdx((prev) => (prev === 0 ? 1 : 0));
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "loading") {
+      setLoadSlide(0);
+      setLoadFilled(0);
+      return;
+    }
+    if (loadSlide === 0) {
+      const t = setTimeout(() => {
+        setLoadFilled(0);
+        setLoadSlide(1);
+      }, 3000);
+      return () => clearTimeout(t);
+    }
+    if (loadSlide === 1) {
+      const id = setInterval(() => {
+        setLoadFilled((prev) => {
+          if (prev >= UPLOAD_SEGMENTS) {
+            clearInterval(id);
+            return prev;
+          }
+          return prev + 1;
+        });
+      }, UPLOAD_FILL_MS);
+      return () => clearInterval(id);
+    }
+  }, [phase, loadSlide]);
+
+  useEffect(() => {
+    if (phase === "loading" && loadSlide === 1 && loadFilled >= UPLOAD_SEGMENTS) {
+      const t = setTimeout(() => setLoadSlide(0), 600);
+      return () => clearTimeout(t);
+    }
+  }, [phase, loadSlide, loadFilled]);
+
   const handleReset = useCallback(() => {
     setPhase("loading");
+    setLoadSlide(0);
+    setLoadFilled(0);
+    setDevilDead(false);
+    setDevilDissolving(false);
     setResetKey((k) => k + 1);
   }, []);
 
@@ -1134,8 +1202,188 @@ const CorePage = () => {
               )}
             </div>
           </div>
-          <div className="rounded-lg border border-neutral-600 flex items-center justify-center overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)", width: "40%" }}>
-            <DevilHead dissolving={devilDissolving} laughing={phase === "scrambling"} />
+          <div className="rounded-lg border border-neutral-600 flex flex-col overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)", width: "40%" }}>
+            <div className="flex-1 flex items-center justify-center min-h-0">
+              <AnimatePresence mode="wait">
+                {!devilDead ? (
+                  <motion.div
+                    key="devil"
+                    initial={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <DevilHead dissolving={devilDissolving} laughing={phase === "scrambling" && carouselIdx === 1} />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="secure"
+                    className="flex flex-col items-center gap-5"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  >
+                    <span
+                      className="text-neutral-100 tracking-[0.25em] uppercase"
+                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
+                    >
+                      Secure
+                    </span>
+                    <button
+                      className="px-6 py-2 rounded border border-neutral-500 text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-400 hover:text-neutral-200 hover:border-neutral-400 transition-colors duration-200 cursor-pointer"
+                      onClick={() => {}}
+                    >
+                      Export
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            {active && (
+              <div className="shrink-0 border-t border-neutral-600/50 h-10 relative overflow-hidden">
+                <AnimatePresence mode="wait">
+                  {phase === "loading" && loadSlide === 0 && (
+                    <motion.div
+                      key="load-await"
+                      className="absolute inset-0 flex items-center px-5 gap-2.5"
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                    >
+                      <div className="flex space-x-1 items-center">
+                        {[0, 1, 2].map((i) => (
+                          <motion.div
+                            key={i}
+                            className="bg-neutral-400 rounded-full h-1.5 w-1.5"
+                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
+                        Awaiting Scrambled Doc
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {phase === "loading" && loadSlide === 1 && (
+                    <motion.div
+                      key="load-upload"
+                      className="absolute inset-0 flex items-center px-5 gap-2"
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                    >
+                      <motion.div
+                        className="bg-neutral-400 rounded-full h-1.5 w-1.5 shrink-0"
+                        animate={{ opacity: [0.35, 0.7, 0.35] }}
+                        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                      />
+                      <span className="text-[10px] font-mono text-neutral-300 shrink-0">Biopsy.md</span>
+                      <span className="text-[10px] font-mono text-neutral-500 tracking-tight shrink-0">
+                        [{Array.from({ length: UPLOAD_SEGMENTS }, (_, i) => (i < loadFilled ? "⣿" : "⣀")).join("")}]
+                      </span>
+                      <span className="text-[10px] font-mono text-neutral-400 shrink-0">
+                        {Math.min((loadFilled / UPLOAD_SEGMENTS) * UPLOAD_TOTAL_MB, UPLOAD_TOTAL_MB).toFixed(2)}MB / {UPLOAD_TOTAL_MB}MB Uploading
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {phase === "scrambling" && carouselIdx === 0 && (
+                    <motion.div
+                      key="scr-await"
+                      className="absolute inset-0 flex items-center px-5 gap-2.5"
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                    >
+                      <div className="flex space-x-1 items-center">
+                        {[0, 1, 2].map((i) => (
+                          <motion.div
+                            key={i}
+                            className="bg-neutral-400 rounded-full h-1.5 w-1.5"
+                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
+                        Awaiting Scrambled Doc
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {phase === "scrambling" && carouselIdx === 1 && (
+                    <motion.div
+                      key="scr-taunt"
+                      className="absolute inset-0 flex items-center px-5 gap-2.5"
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                    >
+                      <div className="flex space-x-1 items-center">
+                        {[0, 1, 2].map((i) => (
+                          <motion.div
+                            key={i}
+                            className="bg-neutral-400 rounded-full h-1.5 w-1.5"
+                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-400">
+                        You&apos;re Toast
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {phase === "exposed" && (
+                    <motion.div
+                      key="unscrambling"
+                      className="absolute inset-0 flex items-center px-5 gap-2.5"
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                    >
+                      <div className="flex space-x-1 items-center">
+                        {[0, 1, 2].map((i) => (
+                          <motion.div
+                            key={i}
+                            className="rounded-full h-1.5 w-1.5"
+                            style={{ backgroundColor: "rgb(163, 230, 53)" }}
+                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(163, 230, 53)" }}>
+                        Unscrambling
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {phase === "settled" && (
+                    <motion.div
+                      key="failed"
+                      className="absolute inset-0 flex items-center px-5 gap-2.5"
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                    >
+                      <div className="w-1.5 h-1.5 rounded-full bg-neutral-300" />
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-300">
+                        Couldn&apos;t Unscramble
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1169,15 +1417,14 @@ const CorePage = () => {
             100% { opacity: 0; transform: translateY(-60px); }
           }
           @keyframes devilLaugh {
-            0%, 60% { transform: translateY(0); }
-            64% { transform: translateY(8px); }
-            68% { transform: translateY(1px); }
-            72% { transform: translateY(11px); }
-            76% { transform: translateY(2px); }
-            80% { transform: translateY(7px); }
-            84% { transform: translateY(1px); }
-            88% { transform: translateY(4px); }
-            92% { transform: translateY(0); }
+            0% { transform: translateY(0); }
+            12% { transform: translateY(8px); }
+            24% { transform: translateY(1px); }
+            36% { transform: translateY(11px); }
+            48% { transform: translateY(2px); }
+            60% { transform: translateY(7px); }
+            72% { transform: translateY(1px); }
+            84% { transform: translateY(4px); }
             100% { transform: translateY(0); }
           }
           @keyframes terminateShake {
