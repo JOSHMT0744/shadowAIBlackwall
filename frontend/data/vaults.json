@@ -245,46 +245,11 @@
           "docFile": "upload-1771725981476-Sample-filled-in-MR.pdf"
         },
         {
-          "name": "traceability_analysis (1).md",
-          "category": "Hepatology",
-          "code": 201,
-          "status": "unsecured",
-          "docFile": "upload-1771726089841-traceability_analysis__1_.json"
-        }
-      ],
-      "pendingUploads": []
-    },
-    "omnicyte-labs": {
-      "name": "OmniCyte Labs",
-      "code": 13,
-      "items": [
-        {
-          "name": "traceability_analysis (1).md",
+          "name": "example.md",
           "category": "Upload",
-          "code": 596,
+          "code": 942,
           "status": "unsecured",
-          "docFile": "upload-1771726525896-traceability_analysis__1_.json"
-        },
-        {
-          "name": "traceability_analysis (1).md",
-          "category": "Upload",
-          "code": 128,
-          "status": "unsecured",
-          "docFile": "upload-1771726668304-traceability_analysis__1_.md"
-        },
-        {
-          "name": "traceability_analysis.md",
-          "category": "Upload",
-          "code": 219,
-          "status": "unsecured",
-          "docFile": "upload-1771726668350-traceability_analysis.md"
-        },
-        {
-          "name": "traceability_beyond_git_markdown.md",
-          "category": "Upload",
-          "code": 957,
-          "status": "unsecured",
-          "docFile": "upload-1771726668401-traceability_beyond_git_markdown.md"
+          "docFile": "upload-1771728225302-example.md"
         }
       ],
       "pendingUploads": []
