@@ -106,7 +106,7 @@ def supervisor_node(state: RedactionState) -> dict:
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
 
-    converged = q_score >= 0.85 or iteration >= max_iter
+    converged = q_score >= 0.92 or iteration >= max_iter
 
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
@@ -141,8 +141,11 @@ def supervisor_node(state: RedactionState) -> dict:
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        memories_text_s = "\n".join(scrambler_memories) if scrambler_memories else "No memories yet."
-        memories_text_d = "\n".join(descrambler_memories) if descrambler_memories else "No memories yet."
+        # Keep memory text short so the optimizer context stays small (avoids LM truncation).
+        _max_mem_chars = 120
+        _cap = lambda ms: "\n".join((m[: _max_mem_chars] + ("..." if len(m) > _max_mem_chars else "") for m in ms[:5]))
+        memories_text_s = _cap(scrambler_memories) if scrambler_memories else "No memories yet."
+        memories_text_d = _cap(descrambler_memories) if descrambler_memories else "No memories yet."
 
         history_s = get_history_summary("scrambler")
         history_d = get_history_summary("descrambler")

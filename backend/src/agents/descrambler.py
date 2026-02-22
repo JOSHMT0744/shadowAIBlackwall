@@ -46,8 +46,10 @@ def descrambler_node(state: RedactionState) -> dict:
             f"{memories_block}"
         )
 
+    # Escape curly braces in the system prompt so LangChain does not treat JSON examples as template variables.
+    system_content = (prompt_str or "").replace("{", "{{").replace("}", "}}")
     prompt = ChatPromptTemplate.from_messages([
-        ("system", prompt_str),
+        ("system", system_content),
         ("user", "Here is the redacted document. Uncover the PHI:\n{redacted_text}"),
     ])
 

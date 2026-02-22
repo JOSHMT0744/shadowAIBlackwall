@@ -38,3 +38,4 @@ next-env.d.ts
 
 # history logging
 backend/src/prompts/history/*
+backend/src/prompts/__pycache__/*
