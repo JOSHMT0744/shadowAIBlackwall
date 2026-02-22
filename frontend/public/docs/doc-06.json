@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "Emergency Triage Assessment" },
+  { "type": "h2", "text": "Presenting Complaint" },
+  { "type": "p", "text": "32-year-old female brought to the emergency department by ambulance following a motor vehicle collision at approximately 14:20. Patient was the restrained driver in a front-end collision at estimated 45 km/h. Airbags deployed. Patient is alert and oriented with a GCS of 15." },
+  { "type": "h2", "text": "Triage Classification" },
+  { "type": "p", "text": "Triage Level: ESI-2 (Emergent). Patient reports severe anterior chest pain exacerbated by deep inspiration, mild abdominal tenderness in the left upper quadrant, and pain in the left wrist. No loss of consciousness at the scene. No neurological deficits noted on primary survey." },
+  { "type": "h3", "text": "Vital Signs on Arrival" },
+  { "type": "list", "items": [
+    "Heart Rate: 104 bpm (tachycardic)",
+    "Blood Pressure: 118/76 mmHg",
+    "Respiratory Rate: 22 breaths/min",
+    "SpO2: 96% on room air",
+    "Temperature: 36.8°C",
+    "Pain Score: 8/10"
+  ]},
+  { "type": "h2", "text": "Initial Orders" },
+  { "type": "p", "text": "FAST ultrasound ordered to evaluate for intra-abdominal hemorrhage. CT chest/abdomen/pelvis with contrast. Left wrist X-ray. IV access established with 18G cannula, 1L normal saline infusion started. Morphine 4 mg IV administered for pain control. Tetanus status verified as current." }
+]

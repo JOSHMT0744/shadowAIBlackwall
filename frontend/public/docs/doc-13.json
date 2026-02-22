@@ -1,0 +1,20 @@
+[
+  { "type": "title", "text": "Allergy Profile Assessment" },
+  { "type": "h2", "text": "Clinical History" },
+  { "type": "p", "text": "Patient is a 34-year-old female referred for comprehensive allergy evaluation following two episodes of urticaria and angioedema within the past 6 months. First episode occurred following ingestion of shellfish; second episode was unprovoked. Patient also reports perennial nasal congestion and seasonal exacerbation in spring." },
+  { "type": "h2", "text": "Skin Prick Testing Results" },
+  { "type": "list", "items": [
+    "Shrimp extract: POSITIVE (wheal 8 mm, flare 25 mm)",
+    "Crab extract: POSITIVE (wheal 6 mm, flare 20 mm)",
+    "Lobster extract: POSITIVE (wheal 5 mm, flare 18 mm)",
+    "Tree pollen mix: POSITIVE (wheal 4 mm, flare 15 mm)",
+    "Dust mite (D. pteronyssinus): POSITIVE (wheal 5 mm, flare 18 mm)",
+    "Cat dander: Negative",
+    "Mold mix: Negative",
+    "Histamine control: Positive (valid test)"
+  ]},
+  { "type": "h2", "text": "Serum IgE" },
+  { "type": "p", "text": "Total serum IgE: 285 IU/mL (elevated, ref <100). Specific IgE to shrimp: 12.4 kUA/L (Class 3, strongly positive). Results are consistent with IgE-mediated shellfish allergy and allergic rhinitis secondary to tree pollen and dust mite sensitization." },
+  { "type": "h2", "text": "Management Plan" },
+  { "type": "p", "text": "Strict avoidance of all crustacean shellfish. Epinephrine auto-injector (0.3 mg) prescribed — patient educated on use. Medical alert bracelet recommended. Intranasal corticosteroid prescribed for rhinitis management. Follow-up in 6 months or sooner if new reactions occur." }
+]

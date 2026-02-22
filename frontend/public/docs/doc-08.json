@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "Clinical Trial Authorization" },
+  { "type": "h2", "text": "Study Overview" },
+  { "type": "p", "text": "Protocol ID: BW-ONCO-2025-014. A Phase III, randomized, double-blind, placebo-controlled multicenter trial evaluating the efficacy and safety of compound BW-7742 as adjuvant therapy in patients with Stage IIIA non-small cell lung cancer following surgical resection." },
+  { "type": "h2", "text": "Eligibility Criteria Met" },
+  { "type": "list", "items": [
+    "Histologically confirmed Stage IIIA NSCLC",
+    "Complete surgical resection (R0) within preceding 8 weeks",
+    "ECOG performance status 0–1",
+    "Adequate organ function (ANC ≥1500, platelets ≥100,000, creatinine clearance ≥60 mL/min)",
+    "No prior systemic therapy for NSCLC",
+    "Written informed consent obtained"
+  ]},
+  { "type": "h2", "text": "Randomization and Treatment" },
+  { "type": "p", "text": "Patient randomized to Treatment Arm A (1:1 allocation). Treatment consists of BW-7742 200 mg IV every 3 weeks for up to 12 cycles or until disease recurrence, unacceptable toxicity, or withdrawal of consent. Primary endpoint: Disease-free survival at 24 months." },
+  { "type": "h3", "text": "Monitoring Requirements" },
+  { "type": "p", "text": "CT imaging every 12 weeks. Laboratory assessments including CBC, CMP, and hepatic function panel prior to each treatment cycle. Adverse event reporting per CTCAE v5.0. Data safety monitoring board reviews scheduled quarterly." }
+]

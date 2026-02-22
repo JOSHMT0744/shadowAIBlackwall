@@ -1,0 +1,19 @@
+[
+  { "type": "title", "text": "Specimen Collection Log" },
+  { "type": "h2", "text": "Collection Summary" },
+  { "type": "p", "text": "This log documents all specimens collected during the scheduled phlebotomy and sample acquisition session for patient pre-operative workup prior to cardiac bypass surgery. All specimens collected by certified phlebotomist under standard aseptic technique." },
+  { "type": "h2", "text": "Specimens Collected" },
+  { "type": "list", "items": [
+    "Tube 1: EDTA (purple top) — CBC with differential, ESR",
+    "Tube 2: Sodium citrate (blue top) — PT/INR, aPTT",
+    "Tube 3: SST (gold top) — CMP, lipid panel, thyroid panel",
+    "Tube 4: SST (gold top) — Type and screen, antibody panel",
+    "Tube 5: Lithium heparin (green top) — Ionized calcium, lactate",
+    "Tube 6: Blood culture (aerobic) — from peripheral venipuncture",
+    "Tube 7: Blood culture (anaerobic) — from peripheral venipuncture"
+  ]},
+  { "type": "h2", "text": "Collection Details" },
+  { "type": "p", "text": "Venipuncture site: Left antecubital fossa. 21G butterfly needle used. All tubes filled to minimum volume requirements. No hemolysis noted on visual inspection. Specimens labeled at bedside with two patient identifiers verified. Blood cultures collected prior to any antibiotic administration." },
+  { "type": "h3", "text": "Transport and Handling" },
+  { "type": "p", "text": "All specimens transported to the central laboratory within 30 minutes of collection. Blood culture bottles placed in automated incubation system immediately upon receipt. Citrate tube centrifuged and aliquoted within 1 hour per coagulation laboratory protocol." }
+]
