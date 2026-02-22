@@ -35,7 +35,7 @@ def redactor_node(state: RedactionState) -> dict:
     while preserving semantic meaning.  Memories from prior iterations
     are injected as additional context when available."""
 
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+    llm = _get_scrambler_llm()
     structured_llm = llm.with_structured_output(RedactionResult)
 
     # Build full prompt: immutable goal (fixed) + improvable body (evolves)
