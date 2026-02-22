@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 // ── Content & types ──────────────────────────────────────────────────────────
 
@@ -92,7 +92,7 @@ function ScrambleSpan({
       char: ch,
       blacked: false,
       maxWidth: "1ch" as const,
-    }))
+    })),
   );
 
   useEffect(() => {
@@ -102,7 +102,7 @@ function ScrambleSpan({
           char: ch,
           blacked: false,
           maxWidth: "1ch" as const,
-        }))
+        })),
       );
       return;
     }
@@ -123,7 +123,7 @@ function ScrambleSpan({
         char: ch === " " ? " " : randomChar(),
         blacked: false,
         maxWidth: "1ch" as const,
-      }))
+      })),
     );
 
     const interval = setInterval(() => {
@@ -134,7 +134,7 @@ function ScrambleSpan({
           prev.map((s, i) => ({
             ...s,
             char: original[i] === " " ? " " : randomChar(),
-          }))
+          })),
         );
 
         if (
@@ -264,10 +264,7 @@ function ScrambleSpan({
 
 // ── Text parsers ──────────────────────────────────────────────────────────────
 
-function parseBoldSegment(
-  text: string,
-  keyPrefix: string
-): React.ReactNode[] {
+function parseBoldSegment(text: string, keyPrefix: string): React.ReactNode[] {
   return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
       <strong
@@ -278,7 +275,7 @@ function parseBoldSegment(
       </strong>
     ) : (
       part
-    )
+    ),
   );
 }
 
@@ -310,12 +307,12 @@ function parseText(
   text: string,
   keyPrefix: string,
   resetKey: number,
-  scrambleActive: boolean
+  scrambleActive: boolean,
 ): React.ReactNode[] {
   const rawSegments = text.split(/({{.*?}})/g);
   const segments = mergeAdjacentScrambles(rawSegments);
 
-  return segments.flatMap((seg, i) => {
+  return segments.flatMap((seg, i): any => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
       const abs = ABSTRACTIONS[phrase] ?? phrase;
@@ -338,7 +335,7 @@ function renderBlock(
   block: Block,
   i: number,
   resetKey: number,
-  scrambleActive: boolean
+  scrambleActive: boolean,
 ) {
   switch (block.type) {
     case "title":
@@ -436,7 +433,7 @@ export default function ScramblePage() {
         {/* Document content */}
         <div className="absolute inset-0 overflow-y-auto scrollbar-hide bg-white p-10">
           {CONTENT.map((block, i) =>
-            renderBlock(block, i, resetKey, phase === "scrambling")
+            renderBlock(block, i, resetKey, phase === "scrambling"),
           )}
         </div>
 
@@ -467,9 +464,10 @@ export default function ScramblePage() {
           className="absolute z-40 left-1/2 pointer-events-none"
           style={{
             top: phase === "loading" ? "50%" : "calc(100% - 4rem)",
-            transform: phase === "loading"
-              ? "translate(-50%, -50%)"
-              : "translate(-50%, 0)",
+            transform:
+              phase === "loading"
+                ? "translate(-50%, -50%)"
+                : "translate(-50%, 0)",
             transition: "top 600ms ease-in-out, transform 600ms ease-in-out",
           }}
         >

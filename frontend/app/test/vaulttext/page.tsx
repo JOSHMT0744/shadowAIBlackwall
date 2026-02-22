@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 // ── Block type system (same as test/text) ────────────────────────────────────
 
@@ -75,7 +75,7 @@ const MICROPIC = {
 function renderBlock(
   block: Block,
   i: number,
-  refs: React.MutableRefObject<Record<number, HTMLElement | null>>
+  refs: React.MutableRefObject<Record<number, HTMLElement | null>>,
 ) {
   const refCb = (el: HTMLElement | null) => {
     refs.current[i] = el;
@@ -128,7 +128,12 @@ function renderBlock(
       );
     case "list":
       return (
-        <ul key={i} ref={refCb} data-block-idx={i} className="list-disc pl-6 mb-4 space-y-2">
+        <ul
+          key={i}
+          ref={refCb}
+          data-block-idx={i}
+          className="list-disc pl-6 mb-4 space-y-2"
+        >
           {block.items.map((item, j) => (
             <li
               key={j}
@@ -236,9 +241,7 @@ const Page = () => {
 
         {/* Delete button (Bridging style) */}
         <button className="flex items-center gap-2 px-4 py-1.5 bg-neutral-900 border border-amber-500/40 text-amber-400 text-xs font-mono tracking-[0.15em] uppercase cursor-pointer hover:border-amber-400 hover:text-amber-300 transition-colors">
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-amber-400"
-          />
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
           DELETE
         </button>
       </div>
@@ -258,7 +261,10 @@ const Page = () => {
           {/* Card */}
           <div className="flex shadow-2xl w-full">
             {/* Left panel */}
-            <div className="bg-white flex flex-col justify-between p-4 flex-1" style={{ height: 90 }}>
+            <div
+              className="bg-white flex flex-col justify-between p-4 flex-1"
+              style={{ height: 90 }}
+            >
               <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
                 {MICROPIC.codeLabel}
               </span>
@@ -267,7 +273,10 @@ const Page = () => {
               </span>
             </div>
             {/* Right panel */}
-            <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style={{ width: 90, height: 90 }}>
+            <div
+              className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200"
+              style={{ width: 90, height: 90 }}
+            >
               <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
                 {MICROPIC.refCode}
               </span>
@@ -286,20 +295,36 @@ const Page = () => {
 
             <div className="space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">TYPE</span>
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">PDF</span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                  TYPE
+                </span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                  PDF
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">SIZE</span>
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">2.4 MB</span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                  SIZE
+                </span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                  2.4 MB
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">PAGES</span>
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">14</span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                  PAGES
+                </span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                  14
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">HASH</span>
-                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">a3f8…c1d2</span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                  HASH
+                </span>
+                <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                  a3f8…c1d2
+                </span>
               </div>
             </div>
           </div>
@@ -311,6 +336,7 @@ const Page = () => {
           className="flex-1 min-w-0 overflow-y-auto scrollbar-hide py-10 px-12"
         >
           <div className="max-w-2xl mx-auto">
+            {/* eslint-disable-next-line react-compiler/react-compiler, react-hooks/refs */}
             {CONTENT.map((block, i) => renderBlock(block, i, blockRefs))}
           </div>
         </div>

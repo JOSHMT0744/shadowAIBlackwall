@@ -1,11 +1,17 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import { useParams, useRouter } from "next/navigation";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import ReactMarkdown, { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
-import ConfirmDialog from "@/components/ConfirmDialog";
 
 type Block =
   | { type: "title"; text: string }
@@ -19,12 +25,13 @@ interface DocItem {
   category: string;
   code: number;
   status: string;
+  docFile?: string;
 }
 
 function renderBlock(
   block: Block,
   i: number,
-  refs: React.MutableRefObject<Record<number, HTMLElement | null>>
+  refs: React.MutableRefObject<Record<number, HTMLElement | null>>,
 ) {
   const refCb = (el: HTMLElement | null) => {
     refs.current[i] = el;
@@ -33,33 +40,61 @@ function renderBlock(
   switch (block.type) {
     case "title":
       return (
-        <h1 key={i} ref={refCb} data-block-idx={i} className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6">
+        <h1
+          key={i}
+          ref={refCb}
+          data-block-idx={i}
+          className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6"
+        >
           {block.text}
         </h1>
       );
     case "h2":
       return (
-        <h2 key={i} ref={refCb} data-block-idx={i} className="text-2xl font-semibold text-neutral-50 mt-10 mb-3">
+        <h2
+          key={i}
+          ref={refCb}
+          data-block-idx={i}
+          className="text-2xl font-semibold text-neutral-50 mt-10 mb-3"
+        >
           {block.text}
         </h2>
       );
     case "h3":
       return (
-        <h3 key={i} ref={refCb} data-block-idx={i} className="text-lg font-semibold text-neutral-200 mt-7 mb-2">
+        <h3
+          key={i}
+          ref={refCb}
+          data-block-idx={i}
+          className="text-lg font-semibold text-neutral-200 mt-7 mb-2"
+        >
           {block.text}
         </h3>
       );
     case "p":
       return (
-        <p key={i} ref={refCb} data-block-idx={i} className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">
+        <p
+          key={i}
+          ref={refCb}
+          data-block-idx={i}
+          className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4"
+        >
           {block.text}
         </p>
       );
     case "list":
       return (
-        <ul key={i} ref={refCb} data-block-idx={i} className="list-disc pl-6 mb-4 space-y-2">
+        <ul
+          key={i}
+          ref={refCb}
+          data-block-idx={i}
+          className="list-disc pl-6 mb-4 space-y-2"
+        >
           {block.items.map((item, j) => (
-            <li key={j} className="text-[0.95rem] leading-relaxed text-neutral-400">
+            <li
+              key={j}
+              className="text-[0.95rem] leading-relaxed text-neutral-400"
+            >
               {item}
             </li>
           ))}
@@ -69,7 +104,11 @@ function renderBlock(
 }
 
 const BAR_WIDTH: Record<Block["type"], number> = {
-  title: 36, h2: 28, h3: 20, p: 14, list: 14,
+  title: 36,
+  h2: 28,
+  h3: 20,
+  p: 14,
+  list: 14,
 };
 
 const BAR_DIM = "bg-neutral-600";
@@ -84,11 +123,18 @@ const LABEL_SIZE: Record<Block["type"], string> = {
 
 function getBarLabel(block: Block): string {
   switch (block.type) {
-    case "title": return block.text;
-    case "h2": return block.text;
-    case "h3": return block.text;
-    case "p": return block.text.length > 50 ? block.text.slice(0, 50) + "\u2026" : block.text;
-    case "list": return `List (${block.items.length} items)`;
+    case "title":
+      return block.text;
+    case "h2":
+      return block.text;
+    case "h3":
+      return block.text;
+    case "p":
+      return block.text.length > 50
+        ? block.text.slice(0, 50) + "\u2026"
+        : block.text;
+    case "list":
+      return `List (${block.items.length} items)`;
   }
 }
 
@@ -139,7 +185,7 @@ const DocViewerPage = () => {
       >
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
         DELETE
-      </button>
+      </button>,
     );
     return () => setAction(null);
   }, [setAction]);
@@ -191,39 +237,111 @@ const DocViewerPage = () => {
 
   const isMarkdown = rawMarkdown !== null;
 
-  const mdComponents = useMemo<Components>(() => ({
-    h1: ({ children }) => <h1 className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6">{children}</h1>,
-    h2: ({ children }) => <h2 className="text-2xl font-semibold text-neutral-50 mt-10 mb-3">{children}</h2>,
-    h3: ({ children }) => <h3 className="text-lg font-semibold text-neutral-200 mt-7 mb-2">{children}</h3>,
-    h4: ({ children }) => <h4 className="text-base font-semibold text-neutral-300 mt-5 mb-1">{children}</h4>,
-    p: ({ children }) => <p className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">{children}</p>,
-    ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
-    ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
-    li: ({ children }) => <li className="text-[0.95rem] leading-relaxed text-neutral-400">{children}</li>,
-    a: ({ href, children }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">{children}</a>,
-    blockquote: ({ children }) => <blockquote className="border-l-2 border-neutral-600 pl-4 my-4 text-neutral-500 italic">{children}</blockquote>,
-    code: ({ children, className }) => {
-      const isBlock = className?.startsWith("language-");
-      if (isBlock) {
-        return <code className={`block bg-neutral-800 rounded px-4 py-3 my-4 text-sm text-neutral-300 overflow-x-auto font-mono whitespace-pre ${className}`}>{children}</code>;
-      }
-      return <code className="bg-neutral-800 rounded px-1.5 py-0.5 text-sm text-neutral-300 font-mono">{children}</code>;
-    },
-    pre: ({ children }) => <pre className="my-4">{children}</pre>,
-    hr: () => <hr className="border-neutral-700 my-8" />,
-    table: ({ children }) => <div className="overflow-x-auto my-4"><table className="min-w-full text-sm text-neutral-400">{children}</table></div>,
-    thead: ({ children }) => <thead className="border-b border-neutral-600 text-neutral-300">{children}</thead>,
-    th: ({ children }) => <th className="px-3 py-2 text-left font-semibold">{children}</th>,
-    td: ({ children }) => <td className="px-3 py-2 border-b border-neutral-800">{children}</td>,
-    strong: ({ children }) => <strong className="text-neutral-200 font-semibold">{children}</strong>,
-    em: ({ children }) => <em className="text-neutral-300">{children}</em>,
-  }), []);
+  const mdComponents = useMemo<Components>(
+    () => ({
+      h1: ({ children }) => (
+        <h1 className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6">
+          {children}
+        </h1>
+      ),
+      h2: ({ children }) => (
+        <h2 className="text-2xl font-semibold text-neutral-50 mt-10 mb-3">
+          {children}
+        </h2>
+      ),
+      h3: ({ children }) => (
+        <h3 className="text-lg font-semibold text-neutral-200 mt-7 mb-2">
+          {children}
+        </h3>
+      ),
+      h4: ({ children }) => (
+        <h4 className="text-base font-semibold text-neutral-300 mt-5 mb-1">
+          {children}
+        </h4>
+      ),
+      p: ({ children }) => (
+        <p className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">
+          {children}
+        </p>
+      ),
+      ul: ({ children }) => (
+        <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>
+      ),
+      ol: ({ children }) => (
+        <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>
+      ),
+      li: ({ children }) => (
+        <li className="text-[0.95rem] leading-relaxed text-neutral-400">
+          {children}
+        </li>
+      ),
+      a: ({ href, children }) => (
+        <a
+          href={href}
+          className="text-blue-400 hover:text-blue-300 underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {children}
+        </a>
+      ),
+      blockquote: ({ children }) => (
+        <blockquote className="border-l-2 border-neutral-600 pl-4 my-4 text-neutral-500 italic">
+          {children}
+        </blockquote>
+      ),
+      code: ({ children, className }) => {
+        const isBlock = className?.startsWith("language-");
+        if (isBlock) {
+          return (
+            <code
+              className={`block bg-neutral-800 rounded px-4 py-3 my-4 text-sm text-neutral-300 overflow-x-auto font-mono whitespace-pre ${className}`}
+            >
+              {children}
+            </code>
+          );
+        }
+        return (
+          <code className="bg-neutral-800 rounded px-1.5 py-0.5 text-sm text-neutral-300 font-mono">
+            {children}
+          </code>
+        );
+      },
+      pre: ({ children }) => <pre className="my-4">{children}</pre>,
+      hr: () => <hr className="border-neutral-700 my-8" />,
+      table: ({ children }) => (
+        <div className="overflow-x-auto my-4">
+          <table className="min-w-full text-sm text-neutral-400">
+            {children}
+          </table>
+        </div>
+      ),
+      thead: ({ children }) => (
+        <thead className="border-b border-neutral-600 text-neutral-300">
+          {children}
+        </thead>
+      ),
+      th: ({ children }) => (
+        <th className="px-3 py-2 text-left font-semibold">{children}</th>
+      ),
+      td: ({ children }) => (
+        <td className="px-3 py-2 border-b border-neutral-800">{children}</td>
+      ),
+      strong: ({ children }) => (
+        <strong className="text-neutral-200 font-semibold">{children}</strong>
+      ),
+      em: ({ children }) => <em className="text-neutral-300">{children}</em>,
+    }),
+    [],
+  );
 
   const handleDelete = useCallback(async () => {
     setConfirmOpen(false);
     const name = item?.name ?? "Document";
     await fetch(`/api/vaults/${id}/items/${docId}`, { method: "DELETE" });
-    router.push(`/vault/${id}?deletedIdx=${docId}&deletedName=${encodeURIComponent(name)}`);
+    router.push(
+      `/vault/${id}?deletedIdx=${docId}&deletedName=${encodeURIComponent(name)}`,
+    );
   }, [id, docId, router, item]);
 
   useEffect(() => {
@@ -239,7 +357,10 @@ const DocViewerPage = () => {
       if (prog >= TRANS_TOTAL) {
         clearInterval(interval);
         setTimeout(() => {
-          if (alive) router.push("/core");
+          if (alive)
+            router.push(
+              item?.docFile ? `/core?docId=${item.docFile}` : "/core",
+            );
         }, 400);
       }
     }, 50);
@@ -248,7 +369,7 @@ const DocViewerPage = () => {
       alive = false;
       clearInterval(interval);
     };
-  }, [transitioning, router, TRANS_TOTAL]);
+  }, [transitioning, router, TRANS_TOTAL, item?.docFile]);
 
   const transTopNum = Math.floor((transProgress / TRANS_TOTAL) * 47);
   const transBotNum = Math.floor((transProgress / TRANS_TOTAL) * 12);
@@ -256,7 +377,9 @@ const DocViewerPage = () => {
   if (loading) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">LOADING...</span>
+        <span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">
+          LOADING...
+        </span>
       </div>
     );
   }
@@ -273,10 +396,13 @@ const DocViewerPage = () => {
                   className="h-1.5 w-1.5 rounded-full"
                   style={{
                     backgroundColor:
-                      item.status === "compromised" ? "rgb(220,60,60)"
-                        : item.status === "new" ? "rgb(163,230,53)"
-                        : item.status === "secured" ? "rgb(200,200,200)"
-                        : "rgb(115,115,115)",
+                      item.status === "compromised"
+                        ? "rgb(220,60,60)"
+                        : item.status === "new"
+                          ? "rgb(163,230,53)"
+                          : item.status === "secured"
+                            ? "rgb(200,200,200)"
+                            : "rgb(115,115,115)",
                   }}
                 />
                 <span className="text-[9px] tracking-[0.2em] font-mono uppercase text-neutral-400">
@@ -290,7 +416,10 @@ const DocViewerPage = () => {
                 onMouseEnter={() => setCardHovered(true)}
                 onMouseLeave={() => setCardHovered(false)}
               >
-                <div className="bg-white flex flex-col justify-between p-4 flex-1" style={{ height: 90 }}>
+                <div
+                  className="bg-white flex flex-col justify-between p-4 flex-1"
+                  style={{ height: 90 }}
+                >
                   <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
                     {`INSTA_${String(item.code).padStart(2, "0")}_STG01-1`}
                   </span>
@@ -298,16 +427,25 @@ const DocViewerPage = () => {
                     Secure
                   </span>
                 </div>
-                <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200 overflow-hidden" style={{ width: 90, height: 90 }}>
+                <div
+                  className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200 overflow-hidden"
+                  style={{ width: 90, height: 90 }}
+                >
                   <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
                     {`SGQA_RF_${item.code}`}
                   </span>
-                  <div className="relative overflow-hidden" style={{ height: 36 }}>
+                  <div
+                    className="relative overflow-hidden"
+                    style={{ height: 36 }}
+                  >
                     <span
                       className="absolute bottom-0 left-1 text-3xl font-medium text-neutral-900 leading-none"
                       style={{
-                        transform: cardHovered ? 'translateX(200%)' : 'translateX(0)',
-                        transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        transform: cardHovered
+                          ? "translateX(200%)"
+                          : "translateX(0)",
+                        transition:
+                          "transform 500ms cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                     >
                       &#8594;
@@ -315,8 +453,11 @@ const DocViewerPage = () => {
                     <span
                       className="absolute bottom-0 left-1 text-3xl font-medium text-neutral-900 leading-none"
                       style={{
-                        transform: cardHovered ? 'translateX(0)' : 'translateX(-200%)',
-                        transition: 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        transform: cardHovered
+                          ? "translateX(0)"
+                          : "translateX(-200%)",
+                        transition:
+                          "transform 500ms cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                     >
                       &#8594;
@@ -330,16 +471,28 @@ const DocViewerPage = () => {
                 <span className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-neutral-500" />
                 <div className="space-y-1.5">
                   <div className="flex justify-between">
-                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">STATUS</span>
-                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">{item.status.toUpperCase()}</span>
+                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                      STATUS
+                    </span>
+                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                      {item.status.toUpperCase()}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">CODE</span>
-                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">{item.code}</span>
+                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                      CODE
+                    </span>
+                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                      {item.code}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">CATEGORY</span>
-                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">{item.category.toUpperCase()}</span>
+                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-600">
+                      CATEGORY
+                    </span>
+                    <span className="text-[8px] font-mono tracking-[0.15em] text-neutral-400">
+                      {item.category.toUpperCase()}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -348,13 +501,20 @@ const DocViewerPage = () => {
         </div>
 
         {/* Center: Document */}
-        <div ref={scrollRef} className="flex-1 min-w-0 overflow-y-auto scrollbar-hide py-10 px-12">
+        <div
+          ref={scrollRef}
+          className="flex-1 min-w-0 overflow-y-auto scrollbar-hide py-10 px-12"
+        >
           <div className="max-w-2xl mx-auto">
             {isMarkdown ? (
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={mdComponents}
+              >
                 {rawMarkdown}
               </ReactMarkdown>
             ) : (
+              // eslint-disable-next-line react-compiler/react-compiler, react-hooks/refs
               content.map((block, i) => renderBlock(block, i, blockRefs))
             )}
           </div>
@@ -372,7 +532,9 @@ const DocViewerPage = () => {
                 <div
                   key={i}
                   className={`h-[2px] transition-all duration-150 ${
-                    i === activeIdx ? "bg-neutral-50 shadow-[0_0_6px_rgba(255,255,255,0.4)]" : BAR_DIM
+                    i === activeIdx
+                      ? "bg-neutral-50 shadow-[0_0_6px_rgba(255,255,255,0.4)]"
+                      : BAR_DIM
                   }`}
                   style={{ width: BAR_WIDTH[block.type] }}
                 />
@@ -381,7 +543,9 @@ const DocViewerPage = () => {
 
             <div
               className={`absolute top-0 right-0 h-full bg-neutral-800/95 backdrop-blur-sm pt-10 pr-4 pl-5 flex flex-col gap-1 transition-all duration-100 ease-out overflow-hidden ${
-                sidebarHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full pointer-events-none"
+                sidebarHovered
+                  ? "opacity-100 translate-x-0"
+                  : "opacity-0 translate-x-full pointer-events-none"
               }`}
             >
               {content.map((block, i) => (
@@ -426,8 +590,12 @@ const DocViewerPage = () => {
                     className="h-full bg-neutral-50 p-2 flex flex-col transition-[width] duration-100 ease-linear"
                     style={{ width: `${(transProgress / TRANS_TOTAL) * 100}%` }}
                   >
-                    <h3 className="text-3xl text-neutral-900">{Math.floor((transProgress / TRANS_TOTAL) * 100)}%</h3>
-                    <p className="text-xs text-neutral-900">{transProgress}/{TRANS_TOTAL}</p>
+                    <h3 className="text-3xl text-neutral-900">
+                      {Math.floor((transProgress / TRANS_TOTAL) * 100)}%
+                    </h3>
+                    <p className="text-xs text-neutral-900">
+                      {transProgress}/{TRANS_TOTAL}
+                    </p>
                   </div>
                 </div>
                 <div className="flex-1 h-full flex flex-col">

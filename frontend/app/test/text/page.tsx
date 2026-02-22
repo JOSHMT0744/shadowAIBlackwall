@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 
 type Block =
   | { type: "title"; text: string }
@@ -90,7 +90,7 @@ function ScrambleSpan({
       char: ch === " " ? " " : randomChar(),
       blacked: false,
       maxWidth: "1ch" as const,
-    }))
+    })),
   );
 
   useEffect(() => {
@@ -98,7 +98,8 @@ function ScrambleSpan({
     const aLen = abstraction.length;
     const minLen = Math.min(oLen, aLen);
 
-    let phase: "scramble" | "blacked" | "reveal" | "adjust" | "done" = "scramble";
+    let phase: "scramble" | "blacked" | "reveal" | "adjust" | "done" =
+      "scramble";
     let tick = 0;
     let blackedCount = 0;
     let revealedCount = 0;
@@ -109,7 +110,7 @@ function ScrambleSpan({
         char: ch === " " ? " " : randomChar(),
         blacked: false,
         maxWidth: "1ch" as const,
-      }))
+      })),
     );
 
     const interval = setInterval(() => {
@@ -120,10 +121,14 @@ function ScrambleSpan({
           prev.map((s, i) => ({
             ...s,
             char: original[i] === " " ? " " : randomChar(),
-          }))
+          })),
         );
 
-        if (tick > SCRAMBLE_LEAD_TICKS && tick % BLACKOUT_EVERY === 0 && blackedCount < oLen) {
+        if (
+          tick > SCRAMBLE_LEAD_TICKS &&
+          tick % BLACKOUT_EVERY === 0 &&
+          blackedCount < oLen
+        ) {
           const idx = blackedCount++;
           setSlots((prev) => {
             const n = [...prev];
@@ -246,10 +251,7 @@ function ScrambleSpan({
 
 // ── Text parsers ──────────────────────────────────────────────────────────────
 
-function parseBoldSegment(
-  text: string,
-  keyPrefix: string
-): React.ReactNode[] {
+function parseBoldSegment(text: string, keyPrefix: string): React.ReactNode[] {
   return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
       <strong
@@ -260,7 +262,7 @@ function parseBoldSegment(
       </strong>
     ) : (
       part
-    )
+    ),
   );
 }
 
@@ -291,12 +293,12 @@ function mergeAdjacentScrambles(segments: string[]): string[] {
 function parseText(
   text: string,
   keyPrefix: string,
-  resetKey: number
+  resetKey: number,
 ): React.ReactNode[] {
   const rawSegments = text.split(/({{.*?}})/g);
   const segments = mergeAdjacentScrambles(rawSegments);
 
-  return segments.flatMap((seg, i) => {
+  return segments.flatMap((seg, i): any => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
       const abs = ABSTRACTIONS[phrase] ?? phrase;

@@ -1,8 +1,10 @@
 """FastAPI backend for the shadowAIBlackwall Redaction Engine."""
 import json
 from typing import Optional, List
+import os
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, BackgroundTasks
 from pydantic import BaseModel, Field
 
 from src.graph.flow import create_arl_workflow
@@ -21,6 +23,11 @@ get_memory_store()
 # Initialize the workflow
 workflow = create_arl_workflow()
 
+# Ensure background jobs directory exists
+JOBS_DIR = Path("data/jobs")
+JOBS_DIR.mkdir(parents=True, exist_ok=True)
+
+
 class RedactRequest(BaseModel):
     """Request model for text redaction."""
     text: str = Field(..., description="The original text to redact")
@@ -30,6 +37,14 @@ class RedactRequest(BaseModel):
     framework: Optional[str] = Field(
         "HIPAA", description="The compliance framework to use: HIPAA or GDPR"
     )
+
+class RedactAsyncRequest(BaseModel):
+    """Request model for long-running async redaction."""
+    doc_id: str = Field(..., description="Unique document ID to store the results")
+    text: str = Field(..., description="The original text to redact")
+    max_iterations: Optional[int] = Field(3)
+    framework: Optional[str] = Field("HIPAA")
+
     
 class RedactionEntryModel(BaseModel):
     """Model for a single redaction entry."""
@@ -169,6 +184,92 @@ async def redact_content_ws(websocket: WebSocket):
             await websocket.close()
         except Exception:
             pass
+
+def run_redaction_job(doc_id: str, text: str, max_iterations: int, framework: str):
+    """Background task to run the ARL workflow and save the result."""
+    job_path = JOBS_DIR / f"{doc_id}.json"
+    
+    # Write initial state
+    job_path.write_text(json.dumps({"status": "running", "iteration": 0}))
+    
+    try:
+        initial_state = {
+            "original_text": text,
+            "max_iterations": max_iterations,
+            "iteration": 0,
+            "framework": framework,
+            "scrambler_prompt": get_prompt("scrambler"),
+            "descrambler_prompt": get_prompt("descrambler"),
+            "converged": False,
+            "redacted_text": None,
+            "redaction_manifest": [],
+            "descrambler_findings": [],
+            "ground_truth_phi": None,
+            "privacy_score": None,
+            "utility_score": None,
+            "combined_score": None,
+            "best_q_score": None,
+            "best_redacted_text": None,
+            "best_redaction_manifest": None,
+            "supervisor_feedback": None,
+            "scrambler_memories": None,
+            "descrambler_memories": None,
+            "prompt_history": None,
+            "messages": []
+        }
+        
+        result = workflow.invoke(initial_state)
+        
+        # Serialize the final state
+        redaction_manifest = result.get("best_redaction_manifest") or result.get("redaction_manifest", [])
+        descrambler_findings = result.get("descrambler_findings", [])
+        
+        final_state = {
+            "status": "completed",
+            "original_text": result.get("original_text", text),
+            "redacted_text": result.get("best_redacted_text") or result.get("redacted_text"),
+            "redaction_manifest": [m if isinstance(m, dict) else (m.model_dump() if hasattr(m, "model_dump") else m.dict()) for m in redaction_manifest],
+            "descrambler_findings": [f if isinstance(f, dict) else (f.model_dump() if hasattr(f, "model_dump") else f.dict()) for f in descrambler_findings],
+            "privacy_score": result.get("privacy_score"),
+            "utility_score": result.get("utility_score"),
+            "combined_score": result.get("best_q_score") or result.get("combined_score"),
+            "iteration": result.get("iteration", 0),
+            "converged": result.get("converged", False)
+        }
+        
+        job_path.write_text(json.dumps(final_state))
+    except Exception as e:
+        job_path.write_text(json.dumps({"status": "failed", "error": str(e)}))
+
+@app.post("/api/redact/async")
+async def redact_content_async(request: RedactAsyncRequest, background_tasks: BackgroundTasks):
+    """Trigger an async redaction job."""
+    job_path = JOBS_DIR / f"{request.doc_id}.json"
+    if job_path.exists():
+        return {"message": "Job already exists", "doc_id": request.doc_id}
+        
+    background_tasks.add_task(
+        run_redaction_job, 
+        request.doc_id, 
+        request.text, 
+        request.max_iterations, 
+        request.framework
+    )
+    return {"message": "Job accepted", "doc_id": request.doc_id}
+
+@app.get("/api/redact/status/{doc_id}")
+async def get_redact_status(doc_id: str):
+    """Check the status of an async redaction job."""
+    job_path = JOBS_DIR / f"{doc_id}.json"
+    if not job_path.exists():
+        raise HTTPException(status_code=404, detail="Job not found")
+        
+    try:
+        data = json.loads(job_path.read_text())
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Error reading job state")
+
 
 @app.get("/health")
 async def health_check():

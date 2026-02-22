@@ -1,25 +1,57 @@
-import { NextResponse } from "next/server";
-import { readStore, writeStore, DocItem } from "@/lib/vaultStore";
+import { DocItem, readStore, writeStore } from "@/lib/vaultStore";
 import fs from "fs";
+import { NextResponse } from "next/server";
 import path from "path";
 
 const DOC_PREFIXES = [
-  "PATIENT", "CLINICAL", "MEDICAL", "SURGICAL", "DIAGNOSTIC",
-  "EMERGENCY", "LABORATORY", "RADIOLOGY", "PATHOLOGY", "CARDIAC",
+  "PATIENT",
+  "CLINICAL",
+  "MEDICAL",
+  "SURGICAL",
+  "DIAGNOSTIC",
+  "EMERGENCY",
+  "LABORATORY",
+  "RADIOLOGY",
+  "PATHOLOGY",
+  "CARDIAC",
 ];
 
 const DOC_TYPES = [
-  "DISCHARGE SUMMARY", "EVALUATION REPORT", "ASSESSMENT FORM",
-  "SCREENING PANEL", "PROCEDURE LOG", "FUNCTION TEST",
-  "IMAGING REQUEST", "CONSENT FORM", "TREATMENT PLAN",
-  "EXAMINATION REPORT", "BIOPSY RESULTS", "CLEARANCE RECORD",
+  "DISCHARGE SUMMARY",
+  "EVALUATION REPORT",
+  "ASSESSMENT FORM",
+  "SCREENING PANEL",
+  "PROCEDURE LOG",
+  "FUNCTION TEST",
+  "IMAGING REQUEST",
+  "CONSENT FORM",
+  "TREATMENT PLAN",
+  "EXAMINATION REPORT",
+  "BIOPSY RESULTS",
+  "CLEARANCE RECORD",
 ];
 
 const DOC_CATEGORIES = [
-  "Discharge", "Hematology", "Radiology", "Consent", "Pathology",
-  "Pharmacy", "Emergency", "Immunization", "Imaging", "Cardiology",
-  "Oncology", "Neurology", "Hepatology", "Dermatology", "Pulmonary",
-  "Nephrology", "Genetics", "Nutrition", "Forensic", "Audiology",
+  "Discharge",
+  "Hematology",
+  "Radiology",
+  "Consent",
+  "Pathology",
+  "Pharmacy",
+  "Emergency",
+  "Immunization",
+  "Imaging",
+  "Cardiology",
+  "Oncology",
+  "Neurology",
+  "Hepatology",
+  "Dermatology",
+  "Pulmonary",
+  "Nephrology",
+  "Genetics",
+  "Nutrition",
+  "Forensic",
+  "Audiology",
 ];
 
 const DOCS_DIR = path.join(process.cwd(), "public", "docs");
@@ -27,7 +59,8 @@ const DOCS_DIR = path.join(process.cwd(), "public", "docs");
 function randomDoc(name?: string): DocItem {
   const prefix = DOC_PREFIXES[Math.floor(Math.random() * DOC_PREFIXES.length)];
   const type = DOC_TYPES[Math.floor(Math.random() * DOC_TYPES.length)];
-  const category = DOC_CATEGORIES[Math.floor(Math.random() * DOC_CATEGORIES.length)];
+  const category =
+    DOC_CATEGORIES[Math.floor(Math.random() * DOC_CATEGORIES.length)];
   return {
     name: name ?? `${prefix} ${type}`,
     category,
@@ -42,7 +75,7 @@ function sanitizeFileName(name: string): string {
 
 export async function POST(
   req: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   const store = readStore();
@@ -73,7 +106,10 @@ export async function POST(
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    let extractedText = "";
+
     if (ext === ".md") {
+      extractedText = buffer.toString("utf-8");
       fs.writeFileSync(docPath, buffer);
       doc = {
         name: originalName,
@@ -87,11 +123,14 @@ export async function POST(
       ext === ".txt" ||
       ext === ".json"
     ) {
-      const text = buffer.toString("utf-8");
+      extractedText = buffer.toString("utf-8");
       const docContent =
         ext === ".json"
-          ? text
-          : JSON.stringify([{ type: "title", text: originalName }, { type: "p", text }]);
+          ? extractedText
+          : JSON.stringify([
+              { type: "title", text: originalName },
+              { type: "p", text: extractedText },
+            ]);
       const jsonName = `${path.basename(uniqueName, path.extname(uniqueName))}.json`;
       fs.writeFileSync(path.join(DOCS_DIR, jsonName), docContent, "utf-8");
       doc = {
@@ -114,6 +153,23 @@ export async function POST(
 
     vault.items.push(doc);
     writeStore(store);
+
+    if (extractedText) {
+      try {
+        await fetch("http://127.0.0.1:8000/api/redact/async", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            doc_id: doc.docFile,
+            text: extractedText,
+            max_iterations: 3,
+            framework: "HIPAA",
+          }),
+        });
+      } catch (err) {
+        console.error("Failed to trigger async redaction", err);
+      }
+    }
 
     return NextResponse.json({
       item: doc,
