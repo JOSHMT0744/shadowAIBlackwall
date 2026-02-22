@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
+import ReactMarkdown, { Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import ConfirmDialog from "@/components/ConfirmDialog";
 
@@ -103,6 +105,7 @@ const DocViewerPage = () => {
   const { setSegment, setAction } = useBreadcrumb();
 
   const [content, setContent] = useState<Block[]>([]);
+  const [rawMarkdown, setRawMarkdown] = useState<string | null>(null);
   const [item, setItem] = useState<DocItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -142,7 +145,13 @@ const DocViewerPage = () => {
       .then((r) => r.json())
       .then((data) => {
         setItem(data.item);
-        setContent(data.content ?? []);
+        if (data.markdown) {
+          setRawMarkdown(data.markdown);
+          setContent([]);
+        } else {
+          setRawMarkdown(null);
+          setContent(data.content ?? []);
+        }
         setLoading(false);
       });
   }, [id, docId]);
@@ -175,6 +184,36 @@ const DocViewerPage = () => {
     const el = blockRefs.current[idx];
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
+
+  const isMarkdown = rawMarkdown !== null;
+
+  const mdComponents = useMemo<Components>(() => ({
+    h1: ({ children }) => <h1 className="text-[2.25rem] leading-tight font-bold text-neutral-50 mb-6">{children}</h1>,
+    h2: ({ children }) => <h2 className="text-2xl font-semibold text-neutral-50 mt-10 mb-3">{children}</h2>,
+    h3: ({ children }) => <h3 className="text-lg font-semibold text-neutral-200 mt-7 mb-2">{children}</h3>,
+    h4: ({ children }) => <h4 className="text-base font-semibold text-neutral-300 mt-5 mb-1">{children}</h4>,
+    p: ({ children }) => <p className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4">{children}</p>,
+    ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
+    ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
+    li: ({ children }) => <li className="text-[0.95rem] leading-relaxed text-neutral-400">{children}</li>,
+    a: ({ href, children }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline" target="_blank" rel="noopener noreferrer">{children}</a>,
+    blockquote: ({ children }) => <blockquote className="border-l-2 border-neutral-600 pl-4 my-4 text-neutral-500 italic">{children}</blockquote>,
+    code: ({ children, className }) => {
+      const isBlock = className?.startsWith("language-");
+      if (isBlock) {
+        return <code className={`block bg-neutral-800 rounded px-4 py-3 my-4 text-sm text-neutral-300 overflow-x-auto font-mono whitespace-pre ${className}`}>{children}</code>;
+      }
+      return <code className="bg-neutral-800 rounded px-1.5 py-0.5 text-sm text-neutral-300 font-mono">{children}</code>;
+    },
+    pre: ({ children }) => <pre className="my-4">{children}</pre>,
+    hr: () => <hr className="border-neutral-700 my-8" />,
+    table: ({ children }) => <div className="overflow-x-auto my-4"><table className="min-w-full text-sm text-neutral-400">{children}</table></div>,
+    thead: ({ children }) => <thead className="border-b border-neutral-600 text-neutral-300">{children}</thead>,
+    th: ({ children }) => <th className="px-3 py-2 text-left font-semibold">{children}</th>,
+    td: ({ children }) => <td className="px-3 py-2 border-b border-neutral-800">{children}</td>,
+    strong: ({ children }) => <strong className="text-neutral-200 font-semibold">{children}</strong>,
+    em: ({ children }) => <em className="text-neutral-300">{children}</em>,
+  }), []);
 
   const handleDelete = useCallback(async () => {
     setConfirmOpen(false);
@@ -258,46 +297,54 @@ const DocViewerPage = () => {
         {/* Center: Document */}
         <div ref={scrollRef} className="flex-1 min-w-0 overflow-y-auto scrollbar-hide py-10 px-12">
           <div className="max-w-2xl mx-auto">
-            {content.map((block, i) => renderBlock(block, i, blockRefs))}
+            {isMarkdown ? (
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                {rawMarkdown}
+              </ReactMarkdown>
+            ) : (
+              content.map((block, i) => renderBlock(block, i, blockRefs))
+            )}
           </div>
         </div>
 
-        {/* Right sidebar: Mini navbar */}
-        <div
-          className="relative shrink-0 w-16"
-          onMouseEnter={() => setSidebarHovered(true)}
-          onMouseLeave={() => setSidebarHovered(false)}
-        >
-          <div className="flex flex-col items-end pt-10 pr-4 gap-[6px]">
-            {content.map((block, i) => (
-              <div
-                key={i}
-                className={`h-[2px] transition-all duration-150 ${
-                  i === activeIdx ? "bg-neutral-50 shadow-[0_0_6px_rgba(255,255,255,0.4)]" : BAR_DIM
-                }`}
-                style={{ width: BAR_WIDTH[block.type] }}
-              />
-            ))}
-          </div>
-
+        {/* Right sidebar: Mini navbar (block-based docs only) */}
+        {!isMarkdown && (
           <div
-            className={`absolute top-0 right-0 h-full bg-neutral-800/95 backdrop-blur-sm pt-10 pr-4 pl-5 flex flex-col gap-1 transition-all duration-100 ease-out overflow-hidden ${
-              sidebarHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full pointer-events-none"
-            }`}
+            className="relative shrink-0 w-16"
+            onMouseEnter={() => setSidebarHovered(true)}
+            onMouseLeave={() => setSidebarHovered(false)}
           >
-            {content.map((block, i) => (
-              <span
-                key={i}
-                className={`font-mono tracking-wider whitespace-nowrap cursor-pointer ${LABEL_SIZE[block.type]} ${
-                  i === activeIdx ? "!text-neutral-50" : ""
-                }`}
-                onClick={() => handleBarClick(i)}
-              >
-                {getBarLabel(block)}
-              </span>
-            ))}
+            <div className="flex flex-col items-end pt-10 pr-4 gap-[6px]">
+              {content.map((block, i) => (
+                <div
+                  key={i}
+                  className={`h-[2px] transition-all duration-150 ${
+                    i === activeIdx ? "bg-neutral-50 shadow-[0_0_6px_rgba(255,255,255,0.4)]" : BAR_DIM
+                  }`}
+                  style={{ width: BAR_WIDTH[block.type] }}
+                />
+              ))}
+            </div>
+
+            <div
+              className={`absolute top-0 right-0 h-full bg-neutral-800/95 backdrop-blur-sm pt-10 pr-4 pl-5 flex flex-col gap-1 transition-all duration-100 ease-out overflow-hidden ${
+                sidebarHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full pointer-events-none"
+              }`}
+            >
+              {content.map((block, i) => (
+                <span
+                  key={i}
+                  className={`font-mono tracking-wider whitespace-nowrap cursor-pointer ${LABEL_SIZE[block.type]} ${
+                    i === activeIdx ? "!text-neutral-50" : ""
+                  }`}
+                  onClick={() => handleBarClick(i)}
+                >
+                  {getBarLabel(block)}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <ConfirmDialog
