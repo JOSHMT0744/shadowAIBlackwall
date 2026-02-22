@@ -1,0 +1,29 @@
+**Longitudinal Geriatric Health Monitoring Study (LGHMS) - Participant File**
+
+**Participant ID:** MRN-71602568
+**Status:** Active
+
+**1.0 Participant Summary**
+
+This case file pertains to Mr. William Smith, a participant recruited for the LGHMS initiative. He was referred to the study by his primary physician, Dr James Garcia, who practices at General Hospital. The participant's date of birth is 03/02/1956, making him an ideal candidate for this study's demographic focus.
+
+**2.0 Contact and Location Information**
+
+For purposes of mail-in surveys and in-person visit scheduling, the current residential address on file is 106 High Street, Leeds. The postal code is listed as 56 451.
+
+- Primary contact number: 555-356-5444
+- Participant's email for digital correspondence: william.smith@demo.net
+
+**3.0 Study Chronology and Clinical Notes**
+
+Initial enrollment and baseline assessment was completed on 02/06/2024. A review of his records shows a prior discharge from General Hospital on 21/03/2024, following a routine observation period; this event predates his study involvement.
+
+A key upcoming milestone is a scheduled inpatient follow-up assessment. This is scheduled for 23/05/2025. All pre-admission paperwork for the 23/05/2025 visit should be sent directly to the research coordinator's office.
+
+**4.0 Administrative and Communication Log**
+
+Participant's health coverage for billing study-related procedures is through HP-14320430. For identity verification purposes, the partial SSN on record is 500-05-5694.
+
+*Log Entry - 02/06/2024:* Spoke with William Smith to confirm study protocol details and next steps. He seemed engaged and understood the requirements. Confirmed he can still be reached at 555-356-5444 for any urgent matters.
+
+*Records Request Note:* All updated clinical charts from his primary physician, Dr James Garcia, at General Hospital should be requested in advance of appointments. Records can be sent to our secure research fax at 555-452-3064.

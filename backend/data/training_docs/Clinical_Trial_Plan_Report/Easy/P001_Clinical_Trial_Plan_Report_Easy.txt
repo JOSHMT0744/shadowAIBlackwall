@@ -1,0 +1,39 @@
+Clinical Trial Enrollment Report
+Document ID: SP-ENR-442
+Date: October 26, 2023
+
+**Trial Title:** A Phase IV Study on the Long-Term Efficacy of Antihypertensive Treatments (Protocol #HTN-LTS-004)
+
+**Section 1: Participant Information**
+
+Participant ID: P001
+Full Name: Jennifer Smith
+Date of Birth: 1968-07-15
+Social Security Number: 999-10-1121
+Medical Record Number: MRN7348910
+Address: 123 Maple St, Springfield, CA 90210
+
+**Section 2: Contact Details**
+
+Primary Phone Number: (555) 123-4567
+Email Address: jennifer.smith@example.com
+
+**Section 3: Medical History Summary**
+
+This section summarizes the medical background for participant Jennifer Smith.
+
+Primary Diagnosis: Hypertension. The participant has a documented history of high blood pressure and is eligible for this trial.
+
+Secondary Condition: Hyperlipidemia. This condition is noted but does not affect eligibility.
+
+Current Medications:
+1. Lisinopril
+2. Atorvastatin
+
+**Section 4: Enrollment Status**
+
+Participant P001, Jennifer Smith, has successfully passed the initial screening on October 25, 2023. Informed consent has been obtained. The participant is scheduled for their baseline visit next week. All correspondence should be sent to her address at 123 Maple St, Springfield, CA 90210 or her email jennifer.smith@example.com.
+
+**Section 5: Administrative Notes**
+
+All records for this participant are filed under Medical Record Number MRN7348910. For urgent communication, please contact Jennifer Smith directly at her phone number, (555) 123-4567. Her Social Security Number, 999-10-1121, is on file for stipend processing.

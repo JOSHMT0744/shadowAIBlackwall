@@ -1,0 +1,28 @@
+**CONFIDENTIAL INFORMATION TRANSFER**
+
+**DATE:** 12/03/2026
+**TO:** Dr. Robert Davis
+**FROM:** Maplewood Medical Center
+**FAX:** 555-841-7739
+
+**SUBJECT:** Transfer of Records for Patient: William Anderson, MRN-87341102
+
+**PATIENT DETAILS**
+
+*   **Full Name:** William Anderson
+*   **Date of Birth:** 15/07/1958
+*   **Medical Record Number (MRN):** MRN-87341102
+*   **Address:** 452 Maple Avenue, Oakville, 48201
+*   **Primary Phone:** 555-219-4468
+*   **Email Address:** william.anderson@emailprovider.net
+
+**CASE INFORMATION**
+
+*   **Referring Physician:** Dr. Robert Davis
+*   **Treating Facility:** Maplewood Medical Center
+*   **Admission Date:** 19/02/2026
+*   **Discharge Date:** 01/10/2026
+
+**MESSAGE**
+
+Attached are the records for William Anderson regarding his stay at Maplewood Medical Center starting 19/02/2026. A discharge summary was completed on 12/03/2026. The patient can be reached at 555-219-4468. Please direct any inquiries to our records department.

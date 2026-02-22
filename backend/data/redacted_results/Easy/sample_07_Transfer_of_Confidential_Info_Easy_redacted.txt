@@ -1,0 +1,29 @@
+**CONFIDENTIAL INFORMATION TRANSFER MEMORANDUM**
+
+**TO:** Receiving Medical Records Department
+**FROM:** Cityside Medical Center Records Administration
+**DATE:** 07/11/2026
+**SUBJECT:** Transfer of Confidential Records for James Peterson, MRN-89125476
+
+This document contains confidential patient information. Please handle it in accordance with all privacy regulations.
+
+**PATIENT IDENTIFICATION**
+- **Full Name:** James Peterson
+- **Date of Birth:** 15/04/1985
+- **Medical Record Number (MRN):** MRN-89125476
+- **Health Plan Account:** HP-25931684
+
+**CONTACT INFORMATION**
+- **Address:** 452 Oak Street, Springfield, 62704
+- **Primary Phone:** 555-829-3107
+- **Fax Number:** 555-491-8265
+- **Email Address:** james.peterson@emailprovider.net
+
+**ENCOUNTER DETAILS**
+- **Treating Facility:** Cityside Medical Center
+- **Referring Physician:** Dr. David Chen
+- **Admission Date:** 05/08/2026
+- **Discharge Date:** 28/03/2027
+
+**SUMMARY NOTE**
+This is a summary of care for James Peterson. He was admitted to Cityside Medical Center on 05/08/2026. His contact phone number on file is 555-829-3107. The most recent assessment was conducted at Cityside Medical Center on 07/11/2026. A copy of that report was sent to Dr. David Chen.

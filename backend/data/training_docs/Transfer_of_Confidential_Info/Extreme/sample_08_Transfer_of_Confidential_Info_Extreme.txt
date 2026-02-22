@@ -1,0 +1,44 @@
+INTERNAL COMMUNICATION: FORWARDING PACKET
+TRANSMISSION ID: FWD-GH-771B-20241206
+DATE_INITIATED: 06/12/2024
+STATUS: PENDING_RECEIPT
+-----------------------------------------------------------
+
+SUBJECT: Urgent: Record Consolidation for Pt. Profile Migration (Ref. Case Series 4B)
+
+Per internal directive GH-Admin-2024-Q4, this transmission contains the complete, albeit fragmented, information packet for the subject Jennifer Garcia, whose case requires migration to the new archival system. The associated insurance identifier is HP-91804394 (verify against master list, not the deprecated alpha-numeric system). All subsequent data entries should be cross-referenced with this primary key.
+
+*** CLIENT DATA EXTRACT - RAW ***
+*   Identity Confirmation:
+    Primary Name.......: Garcia, Jennifer
+    Known Aliases......: None on file.
+    Master Record No...: SYS-ID-990-X / MRN-53071597
+    Birthdate..........: 01/02/1939 (Note: System flagged a typo entry of 01/02/1938 in a 2021 intake form, which was corrected).
+    Contact Protocols..: Primary is voice call to 555-977-2470; secondary is email notice to jennifer.garcia@demo.net for non-urgent comms.
+
+*   Case History Log (Summary View):
+    This section summarizes key chronological milestones. Full notes are attached as appendices.
+    - Initial Referral... from Dr Mary Rodriguez, prior to formal intake.
+    - Official Intake.... Processed at General Hospital.
+        - Start of current care cycle: 20/07/2024.
+        NB: Do not confuse with preliminary contact logged on 18/07/2024.
+    - Projected End-of-Care..... 08/08/2025 (This is a soft date, subject to review).
+
+*   Administrative & Correspondence Memos:
+    A review was conducted on 06/12/2024 at the main campus (General Hospital) which generated this transfer request. The report was routed to the primary referring physician on file (see entry for Dr Mary Rodriguez).
+    All attached documents cover the period post-20/07/2024. Earlier records are stored off-site.
+    -CONTACT VERIF. NOTE-
+    A system check was run to validate pt. contact details.
+    The number 555-977-2470 has been confirmed active as of last week's system ping.
+
+*   Physical File Routing Instructions:
+    The hardcopy file dossier (Ref. MRN-53071597) must be couriered to the Records Annex.
+    The destination address for the courier service is:
+    Central Archiving,
+    c/o Temporary Intake Processing
+    57 Park Avenue
+    The facility is located in Birmingham, courier route ZIP is 97 957. All deliveries must be signed for by authorized personnel.
+
+-----------------------------------------------------------
+END OF TRANSMISSION
+Originating Dept: Records Mgmt, General Hospital

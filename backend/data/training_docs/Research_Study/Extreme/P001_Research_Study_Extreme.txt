@@ -1,0 +1,60 @@
+**[Internal Use Only] Springfield Cardiovascular Health Initiative (SCHI) - Study #P001-C4**
+**Preliminary Case Report: Efficacy of Lifestyle Intervention on Blood Pressure in Patients with Comorbid Hyperlipidemia**
+**Lead Investigator: Dr. A. Chandra**
+**Revision Date: 2023-10-26**
+
+---
+**1.0 Introduction & Study Aims**
+
+The prevalence of essential hypertension (HTN) continues to be a major public health concern. This study, conducted in partnership with Springfield General Hospital, aims to evaluate the efficacy of a structured, 12-week lifestyle modification program on adult patients with a primary diagnosis of hypertension. A secondary aim is to observe effects on lipid profiles, particularly in patients with a concurrent diagnosis of hyperlipidemia. This report details the progress and initial findings for a representative participant from the cohort, identified for the purposes of this study as P001.
+
+**2.0 Methodology**
+
+Participants were recruited from the greater Springfield metropolitan area. Inclusion criteria included an age range of 45-65 and stable medication dosage for at least 6 months prior to enrollment. Data was collected via in-clinic visits, self-reported logs, and remote monitoring. All clinical data was extracted and de-identified from the primary EHR system; for instance, the record for this case was sourced from file MRN7348910 (note: do not confuse with the adjacent record in the system, MRN7348911, which belongs to a different trial).
+
+Initial communication logs for scheduling show the following entry:
+`LOG-01A: Initial contact attempt made to 555.123.4567. Voicemail left.`
+`LOG-01B: Follow-up packet sent via secure mailer. Per protocol, a confirmation was also sent to the participant's personal email, jennifer.smith @`
+`example.com, to verify receipt.`
+
+**3.0 Case Presentation: Participant P001**
+
+Participant P001 is a female subject whose age at the time of enrollment was calculated to be 55 years (based on a D.O.B. of 15-JUL-1968). She meets all inclusion criteria. The participant's baseline pharmacological regimen consisted of two common medications for her conditions: Lisinopril (for HTN) and Atorvastatin (for Hyperlipidemia).
+
+An excerpt from the initial intake interview transcript follows:
+> **RA:** "For the record, can you please state and spell your last name?"
+> **P001:** "It's Smith, S-M-I-T-H."
+> **RA:** "And your first name?"
+> **P001:** "Jennifer."
+
+The participant was assigned a unique study identifier P001, which maps back to a legacy Federal Health Initiative tracking number for longitudinal data consistency.¹ This ensures that data is not duplicated across collaborating research bodies.
+
+**4.0 Data & Observations**
+
+**Table 1: Baseline Biometric Data for P001**
+
+| Metric | Value | Notes |
+|---|---|---|
+| BP (avg) | 142/91 mmHg | Pre-intervention baseline |
+| LDL-C | 135 mg/dL | Consistent with HLD diagnosis |
+| BMI | 28.1 | Overweight category |
+| Adherence | N/A | Pre-intervention |
+
+Remote monitoring compliance was verified during a home visit. A logistical note from the research assistant's file stated:
+"Device setup confirmed at participant residence. NB: The address is one-two-three
+Maple St., Springfield, CA, zip 90210. This is the correct location, not the similarly named Maple *Avenue* listed in the old city directory."
+
+Follow-up calls were logged to ensure proper device usage.
+`Call Log 2023-09-15:`
+`Caller: RN Davis`
+`Recipient: P001`
+`Number Dialed: (555) 123-
+4567`
+`Outcome: Successful. Pt confirmed understanding of device usage.`
+
+**5.0 Discussion**
+
+Participant P001 represents a typical profile for this study. The primary condition of hypertension and secondary dx of Hyperlipidemia are well-managed by standard prescriptions (Lisinopril/Atorvastatin), making this participant an ideal candidate to measure the impact of non-pharmacological interventions. Further analysis is required to correlate the biometric data with lifestyle changes over the 12-week period.
+
+---
+¹Cross-referencing for longitudinal tracking with national health databases is managed via a unique alphanumeric identifier. For historical participants enrolled prior to 2010, this is often the government-assigned Social Security Number. The corresponding identifier on file for this subject is 999-10-1121, which has been converted to the new anonymized study ID for all forward-facing reports.

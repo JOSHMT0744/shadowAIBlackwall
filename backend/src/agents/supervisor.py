@@ -45,23 +45,16 @@ def _format_experience(
     p_score: float,
     u_score: float,
     q_score: float,
-    state: dict,
+    converged: bool,
+    findings_summary: str,
+    feedback_text: str,
 ) -> str:
-    """Compose the experience text to store in Mem0."""
-    manifest = state.get("redaction_manifest", [])
-    manifest_count = len(manifest)
-
-    if agent_name == "scrambler":
-        return (
-            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
-            f"Scrambler produced {manifest_count} redaction entries. "
-        )
-    else:
-        findings_summary = _format_findings_summary(state)
-        return (
-            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
-            f"Descrambler attempted to recover PHI from redacted text. {findings_summary}"
-        )
+    """Compose the experience text to store in Mem0 for the supervisor node."""
+    return (
+        f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+        f"Converged={converged}. {findings_summary}"
+        + (f" Supervisor feedback: {feedback_text[:500]}" if feedback_text else "")
+    )
 
 
 def _format_supervisor_experience(
@@ -105,7 +98,8 @@ def supervisor_node(state: RedactionState) -> dict:
 
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
-
+    
+    # Convergence threshold
     converged = q_score >= 0.85 or iteration >= max_iter
 
     feedback_text = ""
@@ -141,12 +135,29 @@ def supervisor_node(state: RedactionState) -> dict:
 
     # ---- 3. GEPA prompt optimisation (only when not converged) ----
     if not converged:
-        memories_text_s = "\n".join(scrambler_memories) if scrambler_memories else "No memories yet."
-        memories_text_d = "\n".join(descrambler_memories) if descrambler_memories else "No memories yet."
+        llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+        structured_llm = llm.with_structured_output(SupervisorFeedback)
+        
+        # System prompt with ARL rules
+        prompt_str = f"""
+You are the Supervisor oversees a high-stakes ARL redaction loop.
+Current Strategy: SECURITY DOMINANCE.
 
-        history_s = get_history_summary("scrambler")
-        history_d = get_history_summary("descrambler")
+SCORING RULES:
+1. P1 (Privacy Leak): If ANY ground-truth PHI remains in the text, Privacy=0 and Q-Score=0. THIS IS A CRITICAL FAILURE.
+2. U2 (Over-Redaction): We allow heavy scrubbing in early rounds, but if the Descrambler fails (P2 is high), we TIGHTEN the requirement for original text recovery.
 
+PRIORITIES:
+1. Fix all P1 Leaks (Missing information).
+2. Harden P2 (Adversary success).
+3. If P=1.0, recover U (Utility) by reducing over-scrubbing.
+"""
+        
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", prompt_str),
+            ("user", "Iteration: {iteration}/{max_iter}\nPrivacy Score: {p_score}\nUtility Score: {u_score}\nCombined Q Score: {q_score}\n\nManifest:\n{manifest}\n\nFindings:\n{findings}\n\nPatches?")
+        ])
+        
         try:
             if profile:
                 t0 = time.perf_counter()
@@ -157,8 +168,8 @@ def supervisor_node(state: RedactionState) -> dict:
                 utility_score=u_score,
                 q_score=q_score,
                 findings_summary=findings_summary,
-                memories=memories_text_s,
-                history_summary=history_s,
+                memories="\n---\n".join(scrambler_memories_list),
+                history_summary=""
             )
             if profile:
                 profile_timings.append({"step": "supervisor.gepa_scrambler", "duration_sec": time.perf_counter() - t0})
@@ -179,8 +190,8 @@ def supervisor_node(state: RedactionState) -> dict:
                 utility_score=u_score,
                 q_score=q_score,
                 findings_summary=findings_summary,
-                memories=memories_text_d,
-                history_summary=history_d,
+                memories="\n---\n".join(descrambler_memories_list),
+                history_summary=""
             )
             if profile:
                 profile_timings.append({"step": "supervisor.gepa_descrambler", "duration_sec": time.perf_counter() - t0})
@@ -188,13 +199,18 @@ def supervisor_node(state: RedactionState) -> dict:
             save_prompt_version("descrambler", new_descrambler, iteration, q_score, reflection_d)
             save_prompt("descrambler", new_descrambler, version="latest")
         except Exception as e:
-            print(f"[Supervisor] Descrambler optimisation failed: {e}")
-            reflection_d = f"Error: {e}"
+            print(f"Supervisor Node Error: {e}")
+            converged = True
 
-        feedback_text = f"Scrambler reflection: {reflection_s}\nDescrambler reflection: {reflection_d}"
-    else:
-        save_prompt_version("scrambler", next_scrambler_prompt, iteration, q_score, "Converged.")
-        save_prompt_version("descrambler", next_descrambler_prompt, iteration, q_score, "Converged.")
+    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
+    try:
+        mem = get_memory_store()
+        supervisor_exp = _format_supervisor_experience(
+            iteration, p_score, u_score, q_score, converged, findings_summary, feedback_text
+        )
+        mem.store_experience("supervisor", iteration, supervisor_exp, {"q_score": q_score})
+    except Exception as e:
+        print(f"[Supervisor] Memory store error (supervisor experience, non-fatal): {e}")
 
     # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
     try:

@@ -1,0 +1,47 @@
+*** TOP SECRET - FOR AUTHORIZED RECIPIENTS ONLY ***
+DOCUMENT-ID: GH-XFER-9910-B
+TRANSMITTAL PROTOCOL: SECURE-FTP
+ORIGIN: Records Retention, General Hospital Archives
+
+SUBJECT: Transfer of Confidential Information Pursuant to Subpoena #A-9811
+DATE OF ACTION: 03/07/2025
+
+This document and its contents are being transferred in accordance with legal requirements. The information pertains to the subject identified under medical record number
+MRN-43820158.
+
+Care has been taken to verify the identity of the subject, Elizabeth Davis, against our internal records.
+
+--- DATA PAYLOAD ---
+
+SECTION 1: Subject Identification
+----------------------------------
+The following identifiers are provided for record-matching purposes.
+
+*   FULL NAME: Davis, Elizabeth
+*   DATE.OF.BIRTH: The subject's official DOB is 27/04/1993.
+*   CONTACT INFO:
+    All correspondence attempts should utilize the primary contact methods on file.
+    The patient's preferred telephone is 555-076-7279. For digital matters,
+    all queries should be directed to the e-mail address: elizabeth.davis@demo.net.
+    A secondary contact number is also listed as 555-076-7279.
+*   PHYSICAL ADDRESS:
+    The last known address for subject is:
+    138 Victoria St
+    Springfield
+    (State registry lists postal code as 49 650)
+*   INSURANCE/BILLING: All billing related to care at General Hospital
+    was processed under account HP-31062216.
+
+SECTION 2: Record Manifest
+----------------------------------
+The following is an itemization of the records being transferred from General Hospital.
+
+1.  ADMISSION FILE (INTAKE: 24/02/2024): This file from 24/02/2024 is the correct and final version,
+    overriding a preliminary draft with an incorrect date. The primary referring physician for this
+    admission period was Dr Elizabeth Jones.
+
+2.  ORTHOPEDIC ASSESSMENT (DATED: 03/07/2025): This is the most recent follow-up report. It outlines
+    a care plan with a projected discharge/review date of 26/06/2025. This document was also signed and
+    attested to by Dr Elizabeth Jones.
+
+--- END OF TRANSFER ---

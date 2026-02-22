@@ -1,0 +1,39 @@
+**Clinical Trial Plan/Report**
+
+**Protocol Number:** CTP-GH-004
+**Version:** 1.0
+**Report Date:** 21/08/2025
+
+---
+
+**1.0 Subject Information**
+
+*   **Subject Name:** Linda Garcia
+*   **Date of Birth:** 18/11/1964
+*   **Medical Record Number (MRN):** MRN-36786780
+*   **Address:** 21 Victoria St, Leeds, 62 205
+*   **Primary Phone:** 555-121-0736
+*   **Email Address:** linda.garcia@test.org
+*   **Health Plan:** HP-42655093
+
+---
+
+**2.0 Investigator and Site Information**
+
+*   **Principal Investigator:** Dr Linda Jones
+*   **Trial Site:** General Hospital
+*   **Site Fax:** 555-925-1170
+
+---
+
+**3.0 Trial Enrollment and Status Report**
+
+*   **Subject:** Linda Garcia
+*   **Enrollment Date:** 05/01/2025
+
+**Historical Note:** Subject had a previous hospital discharge on 07/08/2024.
+
+**Current Status (as of 21/08/2025):**
+A routine follow-up assessment for subject Linda Garcia was conducted today, 21/08/2025, at General Hospital. The patient is stable and no acute issues were noted. The trial plan will continue as scheduled.
+
+This report will be forwarded to the principal investigator, Dr Linda Jones. For any urgent matters regarding this subject, please contact the trial site, General Hospital, or the subject's primary phone at 555-121-0736.

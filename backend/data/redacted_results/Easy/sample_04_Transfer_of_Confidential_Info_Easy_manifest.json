@@ -1,0 +1,74 @@
+[
+  {
+    "original": "Dr John Johnson",
+    "redacted": "Dr. Robert Davis",
+    "category": "NAME",
+    "reasoning": "Replaced with a common, fictional name to protect the identity of the physician."
+  },
+  {
+    "original": "James Martinez",
+    "redacted": "William Anderson",
+    "category": "NAME",
+    "reasoning": "Replaced with a common, fictional name to protect the patient's identity."
+  },
+  {
+    "original": "04/01/2025",
+    "redacted": "12/03/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional date to protect temporal information."
+  },
+  {
+    "original": "29/01/1956",
+    "redacted": "15/07/1958",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional date of birth to protect the patient's age and identity."
+  },
+  {
+    "original": "27/11/2024",
+    "redacted": "19/02/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional admission date to protect temporal information."
+  },
+  {
+    "original": "05/08/2025",
+    "redacted": "01/10/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional discharge date to protect temporal information."
+  },
+  {
+    "original": "MRN-50094269",
+    "redacted": "MRN-87341102",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "Replaced with a structurally similar but fictional medical record number to protect the patient's unique identifier."
+  },
+  {
+    "original": "80 Station Road, Springfield, 39 719",
+    "redacted": "452 Maple Avenue, Oakville, 48201",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "Replaced with a fictional street address, city, and zip code to protect the patient's location."
+  },
+  {
+    "original": "555-733-2520",
+    "redacted": "555-841-7739",
+    "category": "FAX_NUMBER",
+    "reasoning": "Replaced with a fictional fax number in a standard format to protect contact information."
+  },
+  {
+    "original": "555-105-9097",
+    "redacted": "555-219-4468",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "Replaced with a fictional phone number in a standard format to protect contact information."
+  },
+  {
+    "original": "james.martinez@test.org",
+    "redacted": "william.anderson@emailprovider.net",
+    "category": "EMAIL_ADDRESS",
+    "reasoning": "Replaced with a fictional email address that corresponds to the redacted name to protect contact information."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "Maplewood Medical Center",
+    "category": "INSTITUTION",
+    "reasoning": "Replaced with a generic, fictional hospital name to protect the identity of the facility."
+  }
+]

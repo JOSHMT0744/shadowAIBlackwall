@@ -1,0 +1,69 @@
+CONFIDENTIAL INFO TRANSFER PROTOCOL 7-B
+INTERNAL USE ONLY // DO NOT DISTRIBUTE
+=====================================================
+
+**SECTION 1: TRANSMISSION MANIFEST**
+
+XMIT_DATE: 07/07/2025 // ROUTE: SECURE_FAX_GW
+FROM: Records Dept, Gen. Hosp. (Auth: Dr Michael Williams)
+TO: Durham Specialist Group - ATTN: Intake Coordinator
+FAX_CONFIRM_TARGET: 555-432-9811
+SUBJECT_REF: MRN-34935658
+
+**SECTION 2: AUTHORIZATION NOTE**
+
+Pursuant to the electronic request filed on 06/07/2025, authorization is granted for the one-time transfer of the specified records for Pt. Patricia Miller (Date of Birth: July 4th, 1962). Consent forms are digitally signed and archived under our system ID HP-10423879. All data herein pertains to the period of care commencing on or after 26/12/2024.
+
+**SECTION 3: SUBJECT DATA PACKET (ENCRYPTED PAYLOAD)**
+
+    --- BEGIN DATA STREAM ---
+
+    <SUBSECTION 3.A: IDENTITY VERIFICATION LOG>
+    
+    Operator ID: C_R_774
+    Timestamp: 06/07/2025 11:30 EST
+    Verification Methods Employed:
+    
+    1. KBA Question Set (Federal Taxpayer ID): Match confirmed for Social Security Number ending in 5384. Full identifier provided on encrypted attachment: 527-37-5384.
+    2. Telephonic Auth (Primary Line): Successful match for 555
+-995-3445. NOTE: Call attempt to 555-995-3440 failed.
+    3. Address on File Check: Last known valid is 77 Oak
+Lane. System flagged a prior address (PO Box 921) as outdated.
+
+    </SUBSECTION 3.A>
+
+    <SUBSECTION 3.B: CLINICAL SUMMARY TRANSFER>
+
+    Narrative Summary for: Miller, Patricia
+    Admit Ref: GH-ADM-26122024 // Discharge Planned: 07/07/2025
+    
+    The patient, Patricia Miller, was admitted to General Hospital following a standard referral from the practice of Dr Michael Williams. The initial consult on 26/12/2024 was for routine follow-up. Subsequent assessments, including the final review at the General Hospital cardiology wing performed on the morning of 06/07/2025, showed the patient to be in stable condition. This summary should not be confused with the procedural report dated 07/04/2025, which pertains to a different matter entirely. Primary consulting physician remains Dr. Williams.
+
+    </SUBSECTION 3.B>
+    
+    <SUBSECTION 3.C: CONTACT & BILLING LEDGER>
+    
+    Account.......................HP-10423879
+    Subject MRN.................MRN-34935658
+    
+    Mailing Information:
+    
+    C/O: Patricia Miller
+    Addr Line 1: 77 Oak Lane
+    City/State: Durham
+    Postal: 07 186
+    
+    Contact Prefs:
+    * E-Comms (NON-PHI ONLY): patricia.miller@example.com
+    * Voice (Primary): 555-995-3445
+
+    </SUBSECTION 3.C>
+    
+    --- END DATA STREAM ---
+
+**SECTION 4: METADATA AND FOOTER**
+
+DOC_ID: 9834-PM-20250707 // FACILITY_CODE: GH-DUR-CARD
+This document contains a summary of care provided at General Hospital under the supervision of Dr Michael Williams.
+
+== END OF TRANSMISSION ==

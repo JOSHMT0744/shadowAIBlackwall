@@ -1,0 +1,38 @@
+Clinical Trial Plan/Report
+
+**Document ID:** CT-PLAN-9871
+**Report Date:** 04/10/2024
+**Trial Title:** Orthopedic Functionality Assessment Study
+**Sponsoring Facility:** General Hospital
+**Principal Investigator:** Dr Mary Johnson
+
+---
+
+**1.0 Subject Information**
+
+*   **Subject Name:** Jennifer Martinez
+*   **Subject ID (MRN):** MRN-48125163
+*   **Date of Birth:** 14/05/1983
+*   **Address:** 79 Church Road, Leeds, 82 109
+*   **Phone Number:** 555-902-7607
+*   **Email Address:** jennifer.martinez@example.com
+*   **Health Plan:** HP-57302078
+
+---
+
+**2.0 Trial Schedule**
+
+*   **Enrollment Date (Admission):** 05/01/2025
+*   **Projected End Date (Discharge):** 19/01/2026
+
+---
+
+**3.0 Plan Summary**
+
+This document outlines the clinical trial plan for subject Jennifer Martinez. The trial is scheduled to begin with admission on 05/01/2025 at General Hospital.
+
+A preliminary assessment for this trial was conducted at General Hospital on 04/10/2024, and the subject was deemed suitable for participation.
+
+The principal investigator for this study is Dr Mary Johnson. All trial-related communication should be directed to her office. The subject, Jennifer Martinez, can be reached for scheduling purposes at 555-902-7607.
+
+The study will conclude on 19/01/2026, and a final report will be sent to the referring physician, Dr Mary Johnson.

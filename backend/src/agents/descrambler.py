@@ -1,50 +1,50 @@
-from __future__ import annotations
-
+"""Descrambler agent implementation for redaction."""
+import os
 from typing import List
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from src.graph.state import RedactionState
-from src.prompts.store import get_prompt
-from src.config import ALL_SENSITIVE_CATEGORIES
+from backend.src.graph.state import RedactionState
+from backend.src.prompts.store import get_prompt
+from backend.src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class PHICandidatePydantic(BaseModel):
-    value: str = Field(description="The inferred original PHI value from the redacted text.")
-    confidence: float = Field(description="Confidence score between 0.0 and 1.0 that this value is PHI.")
+    """Pydantic model for PHI candidate."""
+    value: str = Field(
+        description="The inferred original PHI value from the redacted text."
+    )
+    confidence: float = Field(
+        description="Confidence score between 0.0 and 1.0 that this value is PHI."
+    )
 
 
 class DescramblerOutput(BaseModel):
+    """Output model for descrambler findings."""
     findings: List[PHICandidatePydantic] = Field(
         description="A list of suspected PHI findings reconstructed from the obfuscated text."
     )
 
 
 def descrambler_node(state: RedactionState) -> dict:
-    """Descrambler agent node: adversary that attempts to reconstruct
-    redacted PHI *without* access to the original text.  Memories from
-    prior iterations are injected as additional context when available."""
-
+    """Descrambler agent node for reconstructing redacted data."""
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.7)
     structured_llm = llm.with_structured_output(DescramblerOutput)
 
-    prompt_str = state.get("descrambler_prompt") or get_prompt("descrambler", version="latest")
+    # Get prompt text
+    prompt_str = state.get("descrambler_prompt")
+    if not prompt_str:
+        prompt_str = get_prompt("descrambler", version="latest")
 
     framework = state.get("framework", "HIPAA")
-    categories = ALL_SENSITIVE_CATEGORIES.get(framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"])
+    categories = ALL_SENSITIVE_CATEGORIES.get(
+        framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"]
+    )
     categories_str = "\n".join(f"- {cat}" for cat in categories)
-    prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
-    memories = state.get("descrambler_memories") or []
-    if memories:
-        memories_block = "\n".join(f"- {m}" for m in memories)
-        prompt_str += (
-            "\n\nLEARNINGS FROM PREVIOUS ITERATIONS:\n"
-            "Use these insights to improve your reconstruction attempts.\n"
-            f"{memories_block}"
-        )
+    prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", prompt_str),
@@ -53,7 +53,7 @@ def descrambler_node(state: RedactionState) -> dict:
 
     chain = prompt | structured_llm
 
-    findings: list[dict] = []
+    findings = []
     try:
         redacted_text = state.get("redacted_text", "")
         if redacted_text:

@@ -1,0 +1,25 @@
+G.H. CARDIOLOGY SERVICES
+Patient Record Addendum - INTERNAL USE
+Auth. Date: 03/04/2025
+
+**PATIENT:** Williams, Michael
+**REGARDING:** Work Fitness Assessment & Follow-up
+
+This note is to confirm that I, Dr. Peterson, reviewed Michael Williams (DOB: 30/07/1971) today at the clinic. This appointment on 03/04/2025 is a standard follow-up related to his ongoing cardiac care plan, which commenced with his admission to General Hospital on 07/07/2024. A previous consult with a Dr. Smith on 12/11/2023 is noted but not relevant to this episode.
+
+The patient is stable and cleared for a gradual return to his occupational duties.
+
+Administrative records were checked for accuracy. His insurance provider confirmed coverage under plan ID
+HP-76792111 is active. For our internal records, the patient's file is cross-referenced with the primary identifier MRN-01017752. All communication related to the original admission event (ref: 07/07/2024) should use this number.
+
+We confirmed his contact information. While our scheduling department uses 555-100-2000, the patient's preferred direct contact number for urgent matters remains 555-788-8657.
+
+Patient correspondence address is still current:
+Attn: Michael Williams
+c/o Residence, 116 Church Road
+The city is listed as Bristol, with postal code
+71 546.
+
+A summary of this visit has been sent to the referring physician, Dr Jennifer Miller. He is also CC'd on the digital record update, which sends a notification to the patient's registered portal account (michael.williams@demo.net). All procedures took place at General Hospital.
+
+The long-term plan anticipates a final review around 21/12/2025, after which care will revert fully to his GP. For any physician-to-physician consults regarding this patient, please contact my office directly at 555-788-8657, noting this is a shared line for the cardiology department here at General Hospital. The report has been sent to Dr Jennifer Miller.

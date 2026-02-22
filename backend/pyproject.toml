@@ -12,6 +12,8 @@ dependencies = [
     "pydantic>=2.6.3",
     "python-dotenv>=1.0.1",
     "Faker>=22.0.0",
+    "solana>=0.30.0",
+    "requests>=2.31.0",
     "dspy",
     "mem0ai"
 ]

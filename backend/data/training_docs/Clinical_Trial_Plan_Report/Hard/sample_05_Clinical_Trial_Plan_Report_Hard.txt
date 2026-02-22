@@ -1,0 +1,17 @@
+CONFIDENTIAL - Clinical Trial Plan/Report GH-CARDIO-003
+
+Version 3.4
+Date of Report: 06/07/2025
+Principal Investigator: Dr. Susan Choi, MD, PhD, General Hospital
+
+**1.0 Participant Enrollment and Status Update**
+
+Subject 001, identified as Patricia Miller, was officially enrolled in the trial subsequent to her admission on 26/12/2024 at the General Hospital research wing. Initial screening criteria were met, following a referral from her primary cardiologist, Dr Michael Williams. The participant's identity was verified against her government-issued identification and hospital records, specifically her SSN 527-37-5384 and date of birth which is 07/04/1962, this information was then logged against her unique study ID and her facility MRN which is MRN-34935658 for tracking purposes throughout the study's duration. All future correspondence including adverse event reports will be sent to the primary investigator and a copy faxed to 555-432-9811 for the attention of Dr Michael Williams.
+
+**2.0 Subject Demographics and Contact Information**
+
+The subject Patricia Miller resides at 77 Oak Lane, Durham, 07 186 and all study materials requiring courier will be sent to this adress. The primary contact number for scheduling and emergency unblinding procedures is 555-995-3445, with a secondary contact point being her personal email patricia.miller@example.com which she provided on the informed consent form. The patinet's insurance carrier information (Health plan / Account: HP-10423879) has been logged for billing of standard care procedures not covered by the study grant.
+
+**3.0 Baseline Assesment and Visit Summary**
+
+A baseline assesment for subject Patricia Miller was conducted today, 06/07/2025 at General Hospital. The subject's vitals were stable and within protocol-defined limits, the initial pharmacokinetic blood draws were taken and sent to the central lab for analysis, no acute findings were noted during the physical exam. The initial drug titration is scheduled to begin tomorrow. The study coordinator at General Hospital tried to reach her on 555-995-3445 to confirm the next appointment. The anticipated end-of-study visit for this participant is currently scheduled for 07/07/2025, which coincides with her planned discharge from the inpatient cardiology unit where she was first admitted on 26/12/2024. All records related to this subject will be maintained on-site and made available for sponsor audit.

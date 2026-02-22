@@ -1,0 +1,52 @@
+**Clinical Trial Protocol: ORTHO-MOB-2024**
+
+**Version:** 1.2
+**Date:** 03/07/2025
+
+**1.0 Protocol Summary**
+
+This document outlines the protocol for the "Post-Operative Orthopedic Mobility Study" (ORTHO-MOB-2024), a prospective observational trial. The primary objective is to assess long-term mobility outcomes in patients following routine orthopedic procedures. The study is being conducted at the primary research site, General Hospital. The anticipated study period for the initial patient cohort is from their enrollment date until the final follow-up visit. For the index case, this period runs from 24/02/2024 through to the projected completion date of 26/06/2025.
+
+**2.0 Principal Investigator**
+
+All study-related queries should be directed to the Principal Investigator: Dr Elizabeth Jones.
+
+**3.0 Subject Eligibility and Enrollment**
+
+**3.1 Inclusion Criteria:**
+- Age 18-65 at time of enrollment.
+- Willing and able to provide informed consent.
+- Undergone a qualifying orthopedic procedure at General Hospital.
+
+**3.2 Enrollment Log (Example Subject):**
+- **Subject Name:** Elizabeth Davis
+- **Date of Birth:** 27/04/1993 (Verified against source record)
+- **Enrollment Date:** The patient was officially enrolled on 24/02/2024.
+- **Assigned Trial ID:** HP-31062216
+
+**4.0 Study Procedures & Schedule of Assessments**
+
+Participants will undergo a series of assessments at baseline and regular follow-up intervals.
+
+- **Visit 1 (Baseline - 24/02/2024):** Informed consent, baseline mobility assessment, QoL questionnaire.
+- **Visit 2 (6-month follow-up):** Physical examination, mobility testing.
+- **Visit 3 (12-month follow-up):** Physical examination, mobility testing.
+- **Visit 4 (Final Assessment):** An interim assessment for patient Elizabeth Davis was conducted at General Hospital on 03/07/2025. The results were stable and consistent with previous findings.
+
+**5.0 Data Management and Confidentiality**
+
+All participant information is to be kept strictly confidential. Each participant is identified within the study database by their assigned trial ID. Any cross-reference to hospital records must use the official Medical Record Number. For example, the subject discussed herein is identified as MRN-43820158 in the facility's system.
+
+**6.0 Participant Communication Plan**
+
+Regular contact will be maintained with participants to ensure compliance and schedule follow-up visits.
+
+**Participant Contact Information on File:**
+For participant Elizabeth Davis, please use the following details for all communication. Note: This info is for study team use ONLY.
+- **Mailing Address:** 138 Victoria St, Springfield, 49 650
+- **Primary Phone:** Our records show her main contact number is 555-076-7279.
+- **Email:** elizabeth.davis@demo.net
+
+**7.0 Adverse Event Reporting**
+
+Any adverse events must be immediately reported to the PI, Dr Elizabeth Jones, and the institutional review board at General Hospital. All reports should reference the subject by their unique trial ID (HP-31062216) and MRN (MRN-43820158).

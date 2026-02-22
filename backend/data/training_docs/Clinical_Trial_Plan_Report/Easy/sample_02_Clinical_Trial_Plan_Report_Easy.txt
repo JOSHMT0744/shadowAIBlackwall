@@ -1,0 +1,35 @@
+Clinical Trial Plan/Report
+
+Protocol ID: OBS-GH-2024-58
+Report Version Date: 31/03/2024
+
+**1.0 Trial Investigator and Site**
+
+Principal Investigator: Dr William Jones
+Investigator Site: General Hospital
+Investigator Fax: 555-867-1107
+
+**2.0 Participant Information**
+
+Participant Name: Patricia Brown
+Date of Birth: 01/11/1933
+Medical Record Number (MRN): MRN-83736607
+Social Security Number (SSN): 736-01-1754
+Health Insurance Plan ID: HP-20823499
+Address: 40 Station Road, Cardiff, 67 241
+Primary Telephone: 555-419-2654
+Email: patricia.brown@demo.net
+
+**3.0 Participant Eligibility and History**
+
+This report confirms the eligibility of Patricia Brown for the above-mentioned clinical trial.
+
+The participant was referred to this study by Dr William Jones.
+
+A preliminary record review was conducted at General Hospital on 31/03/2024. Key historical dates from the participant's file at General Hospital are as follows:
+- Admission Date: 02/01/2025
+- Discharge Date: 13/06/2024
+
+**4.0 Trial Plan**
+
+The participant, Patricia Brown, will be enrolled based on her clinical status following the assessment period starting 02/01/2025. The trial coordinator will contact the participant using the phone number 555-419-2654 to schedule the initial visit. All study activities will be conducted at General Hospital.
