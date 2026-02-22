@@ -12,6 +12,651 @@ interface VaultSummary {
   itemCount: number;
 }
 
+// ── Scramble content & types ────────────────────────────────────────────────
+
+type Block =
+  | { type: "title"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "h3"; text: string }
+  | { type: "p"; text: string }
+  | { type: "list"; items: string[] };
+
+const CONTENT: Block[] = [
+  {
+    type: "title",
+    text: "{{Cash flow}} and liquidity forecast",
+  },
+  { type: "h2", text: "Executive Summary" },
+  {
+    type: "p",
+    text: "Acme Equity closed Q3 2025 with a **strong {{cash}} position of €18.4M**, reflecting stable revenue growth and disciplined expense management.",
+  },
+  {
+    type: "p",
+    text: "While revenue has remained consistent with projections, **operating expenses increased by 7% QoQ**, driven by higher marketing spend related to the launch of new products.",
+  },
+  {
+    type: "p",
+    text: "Liquidity remains healthy, with **7.8 months of runway** at the current burn rate. However, upcoming capital expenditures and a planned office expansion in {{Berlin}} are expected to reduce liquidity to **5.5 months by mid-Q2 2026**, unless offset by increased revenue or external financing.",
+  },
+  { type: "h2", text: "{{Financial}} Overview" },
+  { type: "h3", text: "Revenue Performance" },
+  {
+    type: "p",
+    text: "Q3 2025 revenue totaled €9.2M, a 4% increase year-over-year and in line with management's forecasts. The primary drivers of growth were continued expansion in the DACH region and successful upselling to existing institutional clients. Recurring revenue accounted for 82% of total revenue, underscoring the stability of the business model.",
+  },
+  { type: "h3", text: "Expense breakdown" },
+  {
+    type: "p",
+    text: "Operating expenses for the quarter reached €7.1M, up from €6.6M in Q2 2025. The main contributors to this increase were:",
+  },
+  {
+    type: "list",
+    items: [
+      "**Personnel costs:** Up 9% QoQ, reflecting the addition of {{12 FTEs}} in engineering and product management.",
+      "**Marketing and sales:** Increased by 11% due to the launch campaign for the AI-driven portfolio analysis tool.",
+      "**General and administrative:** Remained stable, with minor increases related to legal and compliance costs.",
+    ],
+  },
+];
+
+const ABSTRACTIONS: Record<string, string> = {
+  "Cash flow": "Financial Metric",
+  cash: "currency",
+  Berlin: "German City",
+  Financial: "Monetary",
+  "12 FTEs": "employee count",
+};
+
+// ── Scramble engine ─────────────────────────────────────────────────────────
+
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const TICK_MS = 40;
+const SCRAMBLE_LEAD_TICKS = 15;
+const BLACKOUT_EVERY = 2;
+const BLACKED_WAIT_TICKS = Math.ceil(2000 / TICK_MS);
+const REVEAL_EVERY = 2;
+const ADJUST_EVERY = 3;
+
+function randomChar(): string {
+  return CHARS[Math.floor(Math.random() * CHARS.length)];
+}
+
+type Slot = {
+  char: string;
+  blacked: boolean;
+  revealed: boolean;
+  maxWidth: "1ch" | "0";
+};
+
+function ScrambleSpan({
+  original,
+  abstraction,
+  active,
+  exposed,
+  settled,
+}: {
+  original: string;
+  abstraction: string;
+  active: boolean;
+  exposed?: boolean;
+  settled?: boolean;
+}) {
+  const [glitching, setGlitching] = useState(false);
+
+  useEffect(() => {
+    if (!exposed) return;
+    let timeout: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const delay = 200 + Math.random() * 600;
+      timeout = setTimeout(() => {
+        setGlitching(true);
+        setTimeout(() => setGlitching(false), 100);
+        schedule();
+      }, delay);
+    };
+    schedule();
+    return () => clearTimeout(timeout);
+  }, [exposed]);
+
+  const [slots, setSlots] = useState<Slot[]>(() =>
+    original.split("").map((ch) => ({
+      char: ch,
+      blacked: false,
+      revealed: false,
+      maxWidth: "1ch" as const,
+    }))
+  );
+
+  useEffect(() => {
+    if (!active) {
+      setSlots(
+        original.split("").map((ch) => ({
+          char: ch,
+          blacked: false,
+          revealed: false,
+          maxWidth: "1ch" as const,
+        }))
+      );
+      return;
+    }
+
+    const oLen = original.length;
+    const aLen = abstraction.length;
+    const minLen = Math.min(oLen, aLen);
+
+    let phase: "scramble" | "blacked" | "reveal" | "adjust" | "done" =
+      "scramble";
+    let tick = 0;
+    let blackedCount = 0;
+    let revealedCount = 0;
+    let adjustedCount = 0;
+
+    setSlots(
+      original.split("").map((ch) => ({
+        char: ch === " " ? " " : randomChar(),
+        blacked: false,
+        revealed: false,
+        maxWidth: "1ch" as const,
+      }))
+    );
+
+    const interval = setInterval(() => {
+      tick++;
+
+      if (phase === "scramble") {
+        setSlots((prev) =>
+          prev.map((s, i) => ({
+            ...s,
+            char: original[i] === " " ? " " : randomChar(),
+          }))
+        );
+
+        if (
+          tick > SCRAMBLE_LEAD_TICKS &&
+          tick % BLACKOUT_EVERY === 0 &&
+          blackedCount < oLen
+        ) {
+          const idx = blackedCount++;
+          setSlots((prev) => {
+            const n = [...prev];
+            n[idx] = { ...n[idx], blacked: true };
+            return n;
+          });
+        }
+
+        if (blackedCount >= oLen) {
+          phase = "blacked";
+          tick = 0;
+
+          setSlots((prev) => {
+            const n: Slot[] = [];
+            for (let i = 0; i < oLen; i++) {
+              n.push({
+                char: i < aLen ? abstraction[i] : prev[i].char,
+                blacked: true,
+                maxWidth: "1ch",
+              });
+            }
+            return n;
+          });
+        }
+        return;
+      }
+
+      if (phase === "blacked") {
+        if (tick >= BLACKED_WAIT_TICKS) {
+          phase = "reveal";
+          tick = 0;
+          revealedCount = 0;
+        }
+        return;
+      }
+
+      if (phase === "reveal") {
+        if (tick % REVEAL_EVERY === 0 && revealedCount < minLen) {
+          const idx = revealedCount++;
+          setSlots((prev) => {
+            const n = [...prev];
+            n[idx] = { ...n[idx], blacked: false, revealed: true };
+            return n;
+          });
+        }
+
+        if (revealedCount >= minLen) {
+          if (oLen === aLen) {
+            phase = "done";
+            clearInterval(interval);
+          } else {
+            phase = "adjust";
+            tick = 0;
+            adjustedCount = 0;
+          }
+        }
+        return;
+      }
+
+      if (phase === "adjust") {
+        if (aLen < oLen) {
+          if (tick % ADJUST_EVERY === 0 && adjustedCount < oLen - aLen) {
+            const idx = aLen + adjustedCount++;
+            setSlots((prev) => {
+              const n = [...prev];
+              n[idx] = { ...n[idx], maxWidth: "0" };
+              return n;
+            });
+          }
+          if (adjustedCount >= oLen - aLen) {
+            phase = "done";
+            clearInterval(interval);
+          }
+        } else {
+          if (tick % ADJUST_EVERY === 0 && adjustedCount < aLen - oLen) {
+            const charIdx = oLen + adjustedCount++;
+            setSlots((prev) => [
+              ...prev,
+              {
+                char: abstraction[charIdx],
+                blacked: false,
+                revealed: true,
+                maxWidth: "1ch",
+              },
+            ]);
+          }
+          if (adjustedCount >= aLen - oLen) {
+            phase = "done";
+            clearInterval(interval);
+          }
+        }
+        return;
+      }
+    }, TICK_MS);
+
+    return () => clearInterval(interval);
+  }, [original, abstraction, active]);
+
+  return (
+    <span className="font-mono select-none inline-flex">
+      {slots.map((s, i) => (
+        <span
+          key={i}
+          style={{
+            display: "inline-block",
+            maxWidth: s.maxWidth,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            backgroundColor: s.blacked ? "rgb(229,229,229)" : "transparent",
+            color: s.blacked ? "rgb(229,229,229)" : settled ? "rgb(255, 255, 255)" : s.revealed ? "rgb(163, 230, 53)" : "inherit",
+            transition:
+              "max-width 250ms ease, background-color 80ms ease, color 80ms ease",
+          }}
+        >
+          {glitching && s.char !== " " ? randomChar() : s.char === " " ? "\u00A0" : s.char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// ── Text parsers ────────────────────────────────────────────────────────────
+
+function parseBoldSegment(
+  text: string,
+  keyPrefix: string
+): React.ReactNode[] {
+  return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong
+        key={`${keyPrefix}-b${i}`}
+        className="font-semibold text-neutral-50"
+      >
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    )
+  );
+}
+
+function mergeAdjacentScrambles(segments: string[]): string[] {
+  const merged: string[] = [];
+  let i = 0;
+  while (i < segments.length) {
+    if (segments[i].startsWith("{{") && segments[i].endsWith("}}")) {
+      let combined = segments[i].slice(2, -2);
+      while (
+        i + 2 < segments.length &&
+        /^\s+$/.test(segments[i + 1]) &&
+        segments[i + 2].startsWith("{{") &&
+        segments[i + 2].endsWith("}}")
+      ) {
+        combined += segments[i + 1] + segments[i + 2].slice(2, -2);
+        i += 2;
+      }
+      merged.push(`{{${combined}}}`);
+    } else {
+      merged.push(segments[i]);
+    }
+    i++;
+  }
+  return merged;
+}
+
+function parseText(
+  text: string,
+  keyPrefix: string,
+  resetKey: number,
+  scrambleActive: boolean,
+  exposed?: boolean,
+  settled?: boolean
+): React.ReactNode[] {
+  const rawSegments = text.split(/({{.*?}})/g);
+  const segments = mergeAdjacentScrambles(rawSegments);
+
+  return segments.flatMap((seg, i) => {
+    if (seg.startsWith("{{") && seg.endsWith("}}")) {
+      const phrase = seg.slice(2, -2);
+      const abs = ABSTRACTIONS[phrase] ?? phrase;
+      return [
+        <ScrambleSpan
+          key={`${keyPrefix}-s${i}-${resetKey}`}
+          original={phrase}
+          abstraction={abs}
+          active={scrambleActive}
+          exposed={exposed}
+          settled={settled}
+        />,
+      ];
+    }
+    return parseBoldSegment(seg, `${keyPrefix}-${i}`);
+  });
+}
+
+// ── Block renderer ──────────────────────────────────────────────────────────
+
+function renderBlock(
+  block: Block,
+  i: number,
+  resetKey: number,
+  scrambleActive: boolean,
+  exposed?: boolean,
+  settled?: boolean
+) {
+  switch (block.type) {
+    case "title":
+      return (
+        <h1
+          key={i}
+          className="text-[2.25rem] leading-tight font-bold text-neutral-100 mb-6"
+        >
+          {parseText(block.text, `t${i}`, resetKey, scrambleActive, exposed, settled)}
+        </h1>
+      );
+    case "h2":
+      return (
+        <h2
+          key={i}
+          className="text-2xl font-semibold text-neutral-100 mt-10 mb-3"
+        >
+          {parseText(block.text, `h2${i}`, resetKey, scrambleActive, exposed, settled)}
+        </h2>
+      );
+    case "h3":
+      return (
+        <h3
+          key={i}
+          className="text-lg font-semibold text-neutral-100 mt-7 mb-2"
+        >
+          {parseText(block.text, `h3${i}`, resetKey, scrambleActive, exposed, settled)}
+        </h3>
+      );
+    case "p":
+      return (
+        <p
+          key={i}
+          className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4"
+        >
+          {parseText(block.text, `p${i}`, resetKey, scrambleActive, exposed, settled)}
+        </p>
+      );
+    case "list":
+      return (
+        <ul key={i} className="list-disc pl-6 mb-4 space-y-2">
+          {block.items.map((item, j) => (
+            <li
+              key={j}
+              className="text-[0.95rem] leading-relaxed text-neutral-400"
+            >
+              {parseText(item, `l${i}-${j}`, resetKey, scrambleActive, exposed, settled)}
+            </li>
+          ))}
+        </ul>
+      );
+  }
+}
+
+type PagePhase = "loading" | "scrambling" | "exposed" | "settled";
+
+const CONN_VW = 1000;
+const CONN_H = 65;
+
+const CONN_SRC = Array.from({ length: 10 }, (_, i) =>
+  450 + (100 / 11) * (i + 1)
+);
+
+const CONN_DST_L = Array.from({ length: 6 }, (_, i) =>
+  (570 / 7) * (i + 1)
+);
+
+const CONN_DST_R = Array.from({ length: 4 }, (_, i) =>
+  630 + (345 / 5) * (i + 1)
+);
+
+const CONN_LINKS: { src: number; dx: number }[] = [
+  { src: 0, dx: CONN_DST_R[3] },
+  { src: 1, dx: CONN_DST_L[0] },
+  { src: 2, dx: CONN_DST_L[1] },
+  { src: 3, dx: CONN_DST_R[0] },
+  { src: 4, dx: CONN_DST_L[5] },
+  { src: 5, dx: CONN_DST_R[2] },
+  { src: 6, dx: CONN_DST_L[2] },
+  { src: 7, dx: CONN_DST_L[3] },
+  { src: 8, dx: CONN_DST_R[1] },
+  { src: 9, dx: CONN_DST_L[4] },
+];
+
+function buildConnPath(srcIdx: number, dx: number) {
+  const sx = CONN_SRC[srcIdx];
+  const sy = 2;
+  const dy = CONN_H - 2;
+  const drop = 3;
+  const bend = 28;
+  const y1 = sy + drop;
+  const y2 = dy - drop;
+  return `M${sx} ${sy} L${sx} ${y1} C${sx} ${y1 + bend}, ${dx} ${y2 - bend}, ${dx} ${y2} L${dx} ${dy}`;
+}
+
+// ── Devil Head ──────────────────────────────────────────────────────────────
+
+const DEVIL_CHARS = ["$", "!", "=", ";", "~", "-", ":", ","];
+
+const DEVIL_SHADES = [
+  "rgba(100, 70, 130, 0.75)",
+  "rgba(120, 85, 150, 0.65)",
+  "rgba(90, 60, 115, 0.85)",
+  "rgba(140, 100, 170, 0.55)",
+  "rgba(110, 75, 140, 0.70)",
+  "rgba(80, 55, 105, 0.80)",
+  "rgba(130, 90, 160, 0.60)",
+  "rgba(95, 65, 120, 0.72)",
+];
+
+const DEVIL_RAW = [
+  ".1............................1.",
+  "11...........................11.",
+  "111.........................111.",
+  "1111.......................1111.",
+  ".11111...................11111..",
+  "..111111...............111111..",
+  "...1111111..........1111111...",
+  "....11111111111111111111111...",
+  ".....1111111111111111111111...",
+  "....111111111111111111111111..",
+  "...1111111111111111111111111..",
+  "..111111111111111111111111111.",
+  ".1111111111111111111111111111.",
+  ".11111111111111111111111111111",
+  "111111111111111111111111111111",
+  "111111111111111111111111111111",
+  "11111..111111111111..111111111",
+  "11111..111111111111..111111111",
+  "111111111111111111111111111111",
+  ".1111111111111111111111111111.",
+  "..11111111111111111111111111..",
+  "..1111111111111111111111111...",
+  "...1111111111..11..11111111..",
+  "...1111111111111111111111111..",
+  "....11111111111111111111111...",
+  ".....111111111111111111.......",
+  "......1111111111111111........",
+  "........11111111111...........",
+  ".........1111111111............",
+];
+const DEVIL_MAX_W = Math.max(...DEVIL_RAW.map((r) => r.length));
+const DEVIL_GRID_NORM = DEVIL_RAW.map((r) => r.padEnd(DEVIL_MAX_W, "."));
+const DEVIL_NUM_ROWS = DEVIL_GRID_NORM.length;
+
+function devilRng(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+const _colRng = devilRng(6661);
+const DEVIL_COL_WIDTHS = Array.from({ length: DEVIL_MAX_W }, () =>
+  Math.floor(_colRng() * 10) + 10
+);
+const DEVIL_ROW_H = 14;
+
+type DevilCell =
+  | { t: 0 }
+  | { t: 1; shade: string }
+  | { t: 2; ch: string; op: number };
+
+// Curved jaw break — per column, bowl-shaped parabola
+const JAW_CURVE = Array.from({ length: DEVIL_MAX_W }, (_, c) => {
+  const center = DEVIL_MAX_W / 2;
+  const norm = (c - center) / center;
+  return Math.floor(23 + 3 * (1 - norm * norm));
+});
+
+const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
+  const rng = devilRng(4207);
+  const out: { cell: DevilCell; jaw: boolean }[][] = [];
+
+  for (let r = 0; r < DEVIL_NUM_ROWS; r++) {
+    const row: { cell: DevilCell; jaw: boolean }[] = [];
+    for (let c = 0; c < DEVIL_MAX_W; c++) {
+      const isJaw = r >= JAW_CURVE[c];
+      const filled = DEVIL_GRID_NORM[r][c] === "1";
+
+      if (!filled) {
+        let adj = false;
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < DEVIL_NUM_ROWS && nc >= 0 && nc < DEVIL_MAX_W && DEVIL_GRID_NORM[nr][nc] === "1") {
+            adj = true;
+            break;
+          }
+        }
+        if (adj && rng() < 0.08) {
+          const t = c / DEVIL_MAX_W;
+          if (t < 0.45 + rng() * 0.15) {
+            row.push({ cell: { t: 1, shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)] }, jaw: isJaw });
+          } else {
+            row.push({ cell: { t: 2, ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)], op: 0.2 + rng() * 0.15 }, jaw: isJaw });
+          }
+        } else {
+          row.push({ cell: { t: 0 }, jaw: isJaw });
+        }
+        continue;
+      }
+
+      let edge = false;
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= DEVIL_NUM_ROWS || nc < 0 || nc >= DEVIL_MAX_W || DEVIL_GRID_NORM[nr][nc] === ".") {
+          edge = true;
+          break;
+        }
+      }
+      if (edge && rng() < 0.12) {
+        row.push({ cell: { t: 0 }, jaw: isJaw });
+      } else {
+        const t = c / DEVIL_MAX_W;
+        if (t < 0.42 + rng() * 0.18) {
+          row.push({ cell: { t: 1, shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)] }, jaw: isJaw });
+        } else {
+          row.push({ cell: { t: 2, ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)], op: 0.3 + rng() * 0.25 }, jaw: isJaw });
+        }
+      }
+    }
+    out.push(row);
+  }
+  return out;
+})();
+
+const gridCols = DEVIL_COL_WIDTHS.map((w) => `${w}px`).join(" ");
+
+const DevilHead = ({ dissolving, laughing }: { dissolving: boolean; laughing: boolean }) => (
+  <div
+    className="select-none pointer-events-none"
+    style={{
+      display: "grid",
+      gridTemplateColumns: gridCols,
+      gridTemplateRows: `repeat(${DEVIL_NUM_ROWS}, ${DEVIL_ROW_H}px)`,
+    }}
+  >
+    {DEVIL_CELLS.flatMap((row, r) =>
+      row.map(({ cell, jaw }, c) => {
+        const k = `${r}-${c}`;
+
+        if (dissolving) {
+          const dissolveDelay = r * 35 + Math.abs(c - DEVIL_MAX_W / 2) * 4;
+          const jawOpen = jaw ? "devilJawScream 0.6s ease-out forwards" : undefined;
+          const dissolveAnim = `devilDissolve 0.4s ease-in ${dissolveDelay}ms forwards`;
+          const anim = jawOpen ? `${jawOpen}, ${dissolveAnim}` : dissolveAnim;
+          const s: React.CSSProperties = { animation: anim };
+          if (cell.t === 0) return <div key={k} style={s} />;
+          if (cell.t === 1) return <div key={k} style={{ backgroundColor: cell.shade, ...s }} />;
+          return (
+            <div key={k} className="font-mono flex items-center justify-center" style={{ color: `rgba(168, 140, 196, ${cell.op})`, fontSize: 10, ...s }}>
+              {cell.ch}
+            </div>
+          );
+        }
+
+        const jawAnim = jaw && laughing ? "devilLaugh 5s ease-in-out infinite" : undefined;
+        if (cell.t === 0) return <div key={k} style={jawAnim ? { animation: jawAnim } : undefined} />;
+        if (cell.t === 1) {
+          return <div key={k} style={{ backgroundColor: cell.shade, animation: jawAnim }} />;
+        }
+        return (
+          <div
+            key={k}
+            className="font-mono flex items-center justify-center"
+            style={{ color: `rgba(168, 140, 196, ${cell.op})`, fontSize: 10, animation: jawAnim }}
+          >
+            {cell.ch}
+          </div>
+        );
+      })
+    )}
+  </div>
+);
+
 const CorePage = () => {
   const [vaults, setVaults] = useState<VaultSummary[]>([]);
   const [selectedVault, setSelectedVault] = useState<VaultSummary | null>({
@@ -27,17 +672,40 @@ const CorePage = () => {
   const [analyzeOpen, setAnalyzeOpen] = useState(false);
   const [collapseHover, setCollapseHover] = useState(false);
   const [terminateFlash, setTerminateFlash] = useState(false);
+  const [devilDissolving, setDevilDissolving] = useState(false);
+  const [phase, setPhase] = useState<PagePhase>("loading");
+  const [resetKey, setResetKey] = useState(0);
   const trapRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [breathing, setBreathing] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (!selectedVault) {
+      setBreathing(new Set());
+      return;
+    }
+    const interval = setInterval(() => {
+      const idx = Math.floor(Math.random() * CONN_LINKS.length);
+      setBreathing(prev => new Set(prev).add(idx));
+      setTimeout(() => {
+        setBreathing(prev => {
+          const next = new Set(prev);
+          next.delete(idx);
+          return next;
+        });
+      }, 2000);
+    }, 1500);
+    return () => clearInterval(interval);
+  }, [selectedVault]);
 
   const glitch = useGlitch({
     playMode: "manual",
     createContainers: false,
     hideOverflow: false,
-    timing: { duration: 800, iterations: 1 },
+    timing: { duration: 600, iterations: 1 },
     glitchTimeSpan: false,
-    shake: { velocity: 20, amplitudeX: 0.08, amplitudeY: 0.04 },
-    slice: { count: 10, velocity: 18, minHeight: 0.02, maxHeight: 0.2, hueRotate: false },
+    shake: { velocity: 15, amplitudeX: 0.05, amplitudeY: 0.02 },
+    slice: { count: 6, velocity: 12, minHeight: 0.02, maxHeight: 0.15, hueRotate: false },
     pulse: false,
   });
 
@@ -45,6 +713,28 @@ const CorePage = () => {
     fetch("/api/vaults")
       .then((r) => r.json())
       .then((data: VaultSummary[]) => setVaults(data));
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setPhase("scrambling"), 5000);
+    return () => clearTimeout(timer);
+  }, [resetKey]);
+
+  useEffect(() => {
+    if (phase !== "scrambling") return;
+    const timer = setTimeout(() => setPhase("exposed"), 7000);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "exposed") return;
+    const timer = setTimeout(() => setPhase("settled"), 2000);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const handleReset = useCallback(() => {
+    setPhase("loading");
+    setResetKey((k) => k + 1);
   }, []);
 
   const handleMouseEnter = useCallback(() => {
@@ -75,9 +765,11 @@ const CorePage = () => {
     setSelectedVault(null);
     setTerminateHover(false);
     setTerminateFlash(true);
+    setDevilDissolving(true);
     glitch.startGlitch();
-    setTimeout(() => glitch.stopGlitch(), 800);
+    setTimeout(() => glitch.stopGlitch(), 600);
     setTimeout(() => setTerminateFlash(false), 1000);
+    setTimeout(() => setDevilDissolving(false), 2200);
   }, [glitch]);
 
   const active = selectedVault !== null;
@@ -201,6 +893,79 @@ const CorePage = () => {
         </div>
       </div>
 
+      {/* Connection curves — Terminate → panels */}
+      {active && (
+        <div
+          className="absolute pointer-events-none"
+          style={{ top: 48, left: 32, right: 32, height: CONN_H, zIndex: 35 }}
+        >
+          <svg
+            className="absolute inset-0"
+            width="100%"
+            height="100%"
+            viewBox={`0 0 ${CONN_VW} ${CONN_H}`}
+            preserveAspectRatio="none"
+          >
+            {CONN_LINKS.map((c, i) => (
+              <path
+                key={`conn-${i}`}
+                d={buildConnPath(c.src, c.dx)}
+                fill="none"
+                stroke="rgb(140,140,140)"
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+                style={{
+                  opacity: breathing.has(i) ? 0.55 : 0.3,
+                  transition: "opacity 1.5s ease-in-out",
+                }}
+              />
+            ))}
+          </svg>
+          {CONN_SRC.map((x, i) => (
+            <div
+              key={`cs-${i}`}
+              className="absolute"
+              style={{
+                left: `${(x / CONN_VW) * 100}%`,
+                top: 0,
+                width: 4,
+                height: 4,
+                marginLeft: -2,
+                backgroundColor: "rgba(120,120,120,0.4)",
+              }}
+            />
+          ))}
+          {CONN_DST_L.map((x, i) => (
+            <div
+              key={`cl-${i}`}
+              className="absolute"
+              style={{
+                left: `${(x / CONN_VW) * 100}%`,
+                bottom: 2,
+                width: 4,
+                height: 4,
+                marginLeft: -2,
+                backgroundColor: "rgba(120,120,120,0.4)",
+              }}
+            />
+          ))}
+          {CONN_DST_R.map((x, i) => (
+            <div
+              key={`cr-${i}`}
+              className="absolute"
+              style={{
+                left: `${(x / CONN_VW) * 100}%`,
+                bottom: 2,
+                width: 4,
+                height: 4,
+                marginLeft: -2,
+                backgroundColor: "rgba(120,120,120,0.4)",
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       {/* Page body */}
       <div className="flex-1 min-h-0 flex flex-col gap-4 px-8 py-6 pt-16 pb-6">
         {/* Top row — two content panels */}
@@ -210,107 +975,168 @@ const CorePage = () => {
             className="rounded-lg border border-neutral-600 overflow-visible relative transition-colors duration-500"
             style={{
               backgroundColor: !active ? "rgb(25, 5, 5)" : "rgb(48, 48, 48)",
-              width: "55%",
+              width: "60%",
               animation: terminateFlash ? "terminateShake 0.6s ease-in-out" : "none",
             }}
           >
             {/* Terminate flash overlay */}
             <div
-              className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-200"
+              className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-200 rounded-lg"
               style={{
                 backgroundColor: "rgb(220, 40, 40)",
                 opacity: terminateFlash ? 0.25 : 0,
               }}
             />
-            {/* Subtle red blocks — only when active */}
+
+            {/* Secrets Exposed card — only when NOT active */}
             <div
               className="absolute inset-0 transition-opacity duration-500"
-              style={{ opacity: !active ? 1 : 0 }}
-            >
-              <div className="absolute rounded" style={{ top: "3%", left: "3%", width: "55%", height: "14%", backgroundColor: "rgba(80, 10, 10, 0.04)" }} />
-              <div className="absolute rounded" style={{ top: "5%", left: "40%", width: "55%", height: "12%", backgroundColor: "rgba(100, 15, 10, 0.03)" }} />
-              <div className="absolute rounded" style={{ top: "14%", left: "3%", width: "35%", height: "20%", backgroundColor: "rgba(60, 8, 5, 0.05)" }} />
-              <div className="absolute rounded" style={{ top: "18%", left: "28%", width: "50%", height: "15%", backgroundColor: "rgba(90, 12, 8, 0.03)" }} />
-              <div className="absolute rounded" style={{ top: "22%", left: "60%", width: "36%", height: "16%", backgroundColor: "rgba(75, 8, 6, 0.04)" }} />
-              <div className="absolute rounded" style={{ top: "34%", left: "5%", width: "48%", height: "12%", backgroundColor: "rgba(85, 10, 8, 0.04)" }} />
-              <div className="absolute rounded" style={{ top: "38%", left: "35%", width: "60%", height: "14%", backgroundColor: "rgba(70, 8, 8, 0.03)" }} />
-              <div className="absolute rounded" style={{ top: "48%", left: "3%", width: "40%", height: "16%", backgroundColor: "rgba(65, 7, 5, 0.05)" }} />
-              <div className="absolute rounded" style={{ top: "52%", left: "32%", width: "42%", height: "12%", backgroundColor: "rgba(95, 12, 10, 0.03)" }} />
-              <div className="absolute rounded" style={{ top: "50%", left: "58%", width: "38%", height: "18%", backgroundColor: "rgba(80, 10, 6, 0.04)" }} />
-              <div className="absolute rounded" style={{ top: "66%", left: "3%", width: "60%", height: "11%", backgroundColor: "rgba(70, 8, 5, 0.04)" }} />
-              <div className="absolute rounded" style={{ top: "68%", left: "45%", width: "50%", height: "14%", backgroundColor: "rgba(90, 10, 8, 0.03)" }} />
-              <div className="absolute rounded" style={{ top: "78%", left: "3%", width: "45%", height: "13%", backgroundColor: "rgba(60, 6, 5, 0.04)" }} />
-              <div className="absolute rounded" style={{ top: "80%", left: "38%", width: "58%", height: "10%", backgroundColor: "rgba(85, 10, 8, 0.03)" }} />
-              <div className="absolute rounded" style={{ top: "88%", left: "8%", width: "50%", height: "10%", backgroundColor: "rgba(75, 8, 6, 0.04)" }} />
-            </div>
-
-            {/* Data unscrambled card — only when active */}
-            <div
-              className="absolute inset-0 z-10 flex items-center justify-center px-8 transition-opacity duration-500"
               style={{ opacity: !active ? 1 : 0, pointerEvents: !active ? "auto" : "none" }}
             >
-              <div className="flex gap-6 max-w-lg w-full items-end">
-                {/* Head icon with lock→unlock animation */}
-                <div className="shrink-0 relative" style={{ width: 120, height: 196 }}>
-                  <svg className="w-full h-full" viewBox="90 70 220 260" fill="rgba(180, 30, 30, 0.25)" preserveAspectRatio="xMidYMax meet">
-                    <path d="M166 71.764c-.943.134-3.771.513-6.286.842-18.38 2.406-33.052 11.131-45.923 27.309-15.004 18.86-20.27 34.381-20.287 59.799-.015 22.088 2.021 29.262 13.543 47.715 21.987 35.213 22.574 58.624 2.544 101.428-5.398 11.536-8.417 18.732-8.084 19.27.151.244 25.058.444 55.349.444h55.074l.376-2.714c2.028-14.618 5.851-23.858 12.785-30.901 5.013-5.091 7.899-5.535 24.407-3.752 27.238 2.943 33.735-.214 34.819-16.918.501-7.723.648-8.191 3.675-11.65 3.9-4.456 4.506-6.695 2.853-10.538l-1.275-2.963 1.501-1.181c4.053-3.188 4.901-6.694 3.184-13.168-1.141-4.304-.585-5.265 4.611-7.968 10.62-5.525 10.536-7.647-.946-23.987-11.658-16.59-12.887-19.972-11.02-30.318 2.351-13.033 1.757-21.777-2.622-38.587-9.223-35.401-34.106-53.193-85.421-61.073-5.717-.878-28.929-1.647-32.857-1.089" />
-                  </svg>
-                  {/* Lock — fades out */}
-                  <svg
-                    className="absolute left-1/2 -translate-x-1/2"
-                    style={{ width: 52, height: 52, bottom: "24%", animation: "lockFadeOut 2s ease-in-out infinite" }}
-                    viewBox="0 0 32 32"
-                    fill="none"
-                    stroke="rgb(200, 50, 50)"
-                    strokeWidth="1.2"
-                  >
-                    <path d="M17.5,21.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048c-0.654-0.162-1.14-0.748-1.14-1.452c0-0.828,0.672-1.5,1.5-1.5C16.828,20,17.5,20.672,17.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36c2.955,0,5.36,2.404,5.36,5.36v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M11.359,12.645h9.28V6c0-2.559-2.081-4.64-4.64-4.64S11.36,3.441,11.36,6L11.359,12.645z M6.355,13.355v17.289h19.289V13.355H6.355z" fill="rgb(200, 50, 50)" />
-                  </svg>
-                  {/* Unlock — fades in */}
-                  <svg
-                    className="absolute left-1/2 -translate-x-1/2"
-                    style={{ width: 52, height: 52, bottom: "24%", animation: "unlockFadeIn 2s ease-in-out infinite" }}
-                    viewBox="0 0 32 32"
-                    fill="none"
-                    stroke="rgb(200, 50, 50)"
-                    strokeWidth="1.2"
-                  >
-                    <path d="M14.5,21.5c0-0.828,0.672-1.5,1.5-1.5c0.828,0,1.5,0.672,1.5,1.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048C14.986,22.79,14.5,22.204,14.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36S21.36,3.044,21.36,6h-0.72c0-2.559-2.081-4.64-4.64-4.64S11.36,3.442,11.36,6v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M25.645,13.355H6.355v17.289h19.289V13.355H25.645z" fill="rgb(200, 50, 50)" />
-                  </svg>
-                </div>
-                {/* Right content */}
-                <div className="flex-1 flex flex-col gap-2">
-                  {/* Top row */}
-                  <div className="flex items-center">
-                    <div className="flex-1 px-4 py-2" style={{ backgroundColor: "rgba(180, 30, 30, 0.25)" }}>
-                      <span className="text-[10px] tracking-[0.2em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
-                        Data Unscrambled
-                      </span>
-                    </div>
-                    <div className="w-fit flex items-center gap-1.5 px-4">
-                      <BlackwallLogo size={12} fill="rgb(220, 60, 60)" />
-                      <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
-                        Blackwall
-                      </span>
-                    </div>
+              <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: 1 }}>
+                <div className="absolute rounded" style={{ top: "3%", left: "3%", width: "55%", height: "14%", backgroundColor: "rgba(80, 10, 10, 0.04)" }} />
+                <div className="absolute rounded" style={{ top: "5%", left: "40%", width: "55%", height: "12%", backgroundColor: "rgba(100, 15, 10, 0.03)" }} />
+                <div className="absolute rounded" style={{ top: "14%", left: "3%", width: "35%", height: "20%", backgroundColor: "rgba(60, 8, 5, 0.05)" }} />
+                <div className="absolute rounded" style={{ top: "18%", left: "28%", width: "50%", height: "15%", backgroundColor: "rgba(90, 12, 8, 0.03)" }} />
+                <div className="absolute rounded" style={{ top: "22%", left: "60%", width: "36%", height: "16%", backgroundColor: "rgba(75, 8, 6, 0.04)" }} />
+                <div className="absolute rounded" style={{ top: "34%", left: "5%", width: "48%", height: "12%", backgroundColor: "rgba(85, 10, 8, 0.04)" }} />
+                <div className="absolute rounded" style={{ top: "38%", left: "35%", width: "60%", height: "14%", backgroundColor: "rgba(70, 8, 8, 0.03)" }} />
+                <div className="absolute rounded" style={{ top: "48%", left: "3%", width: "40%", height: "16%", backgroundColor: "rgba(65, 7, 5, 0.05)" }} />
+                <div className="absolute rounded" style={{ top: "52%", left: "32%", width: "42%", height: "12%", backgroundColor: "rgba(95, 12, 10, 0.03)" }} />
+                <div className="absolute rounded" style={{ top: "50%", left: "58%", width: "38%", height: "18%", backgroundColor: "rgba(80, 10, 6, 0.04)" }} />
+                <div className="absolute rounded" style={{ top: "66%", left: "3%", width: "60%", height: "11%", backgroundColor: "rgba(70, 8, 5, 0.04)" }} />
+                <div className="absolute rounded" style={{ top: "68%", left: "45%", width: "50%", height: "14%", backgroundColor: "rgba(90, 10, 8, 0.03)" }} />
+                <div className="absolute rounded" style={{ top: "78%", left: "3%", width: "45%", height: "13%", backgroundColor: "rgba(60, 6, 5, 0.04)" }} />
+                <div className="absolute rounded" style={{ top: "80%", left: "38%", width: "58%", height: "10%", backgroundColor: "rgba(85, 10, 8, 0.03)" }} />
+                <div className="absolute rounded" style={{ top: "88%", left: "8%", width: "50%", height: "10%", backgroundColor: "rgba(75, 8, 6, 0.04)" }} />
+              </div>
+              <div className="absolute inset-0 z-10 flex items-center justify-center px-8">
+                <div className="flex gap-6 max-w-lg w-full items-end">
+                  <div className="shrink-0 relative" style={{ width: 120, height: 196 }}>
+                    <svg className="w-full h-full" viewBox="90 70 220 260" fill="rgba(180, 30, 30, 0.25)" preserveAspectRatio="xMidYMax meet">
+                      <path d="M166 71.764c-.943.134-3.771.513-6.286.842-18.38 2.406-33.052 11.131-45.923 27.309-15.004 18.86-20.27 34.381-20.287 59.799-.015 22.088 2.021 29.262 13.543 47.715 21.987 35.213 22.574 58.624 2.544 101.428-5.398 11.536-8.417 18.732-8.084 19.27.151.244 25.058.444 55.349.444h55.074l.376-2.714c2.028-14.618 5.851-23.858 12.785-30.901 5.013-5.091 7.899-5.535 24.407-3.752 27.238 2.943 33.735-.214 34.819-16.918.501-7.723.648-8.191 3.675-11.65 3.9-4.456 4.506-6.695 2.853-10.538l-1.275-2.963 1.501-1.181c4.053-3.188 4.901-6.694 3.184-13.168-1.141-4.304-.585-5.265 4.611-7.968 10.62-5.525 10.536-7.647-.946-23.987-11.658-16.59-12.887-19.972-11.02-30.318 2.351-13.033 1.757-21.777-2.622-38.587-9.223-35.401-34.106-53.193-85.421-61.073-5.717-.878-28.929-1.647-32.857-1.089" />
+                    </svg>
+                    <svg
+                      className="absolute left-1/2 -translate-x-1/2"
+                      style={{ width: 52, height: 52, bottom: "24%", animation: "lockFadeOut 2s ease-in-out infinite" }}
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      stroke="rgb(200, 50, 50)"
+                      strokeWidth="1.2"
+                    >
+                      <path d="M17.5,21.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048c-0.654-0.162-1.14-0.748-1.14-1.452c0-0.828,0.672-1.5,1.5-1.5C16.828,20,17.5,20.672,17.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36c2.955,0,5.36,2.404,5.36,5.36v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M11.359,12.645h9.28V6c0-2.559-2.081-4.64-4.64-4.64S11.36,3.441,11.36,6L11.359,12.645z M6.355,13.355v17.289h19.289V13.355H6.355z" fill="rgb(200, 50, 50)" />
+                    </svg>
+                    <svg
+                      className="absolute left-1/2 -translate-x-1/2"
+                      style={{ width: 52, height: 52, bottom: "24%", animation: "unlockFadeIn 2s ease-in-out infinite" }}
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      stroke="rgb(200, 50, 50)"
+                      strokeWidth="1.2"
+                    >
+                      <path d="M14.5,21.5c0-0.828,0.672-1.5,1.5-1.5c0.828,0,1.5,0.672,1.5,1.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048C14.986,22.79,14.5,22.204,14.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36S21.36,3.044,21.36,6h-0.72c0-2.559-2.081-4.64-4.64-4.64S11.36,3.442,11.36,6v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M25.645,13.355H6.355v17.289h19.289V13.355H25.645z" fill="rgb(200, 50, 50)" />
+                    </svg>
                   </div>
-                  {/* Main text — with border */}
-                  <div
-                    className="flex flex-col gap-1 px-4 py-4 border"
-                    style={{ borderColor: "rgba(220, 60, 60, 0.2)" }}
-                  >
-                    <h2 className="text-3xl font-unique tracking-wide" style={{ color: "rgb(200, 50, 50)" }}>
-                      Secrets Exposed
-                    </h2>
-                    <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgba(200, 50, 50, 0.5)" }}>
-                      Warning: Critical data exposure detected
-                    </span>
+                  <div className="flex-1 flex flex-col gap-2">
+                    <div className="flex items-center">
+                      <div className="flex-1 px-4 py-2" style={{ backgroundColor: "rgba(180, 30, 30, 0.25)" }}>
+                        <span className="text-[10px] tracking-[0.2em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
+                          Data Unscrambled
+                        </span>
+                      </div>
+                      <div className="w-fit flex items-center gap-1.5 px-4">
+                        <BlackwallLogo size={12} fill="rgb(220, 60, 60)" />
+                        <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
+                          Blackwall
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      className="flex flex-col gap-1 px-4 py-4 border"
+                      style={{ borderColor: "rgba(220, 60, 60, 0.2)" }}
+                    >
+                      <h2 className="text-3xl font-unique tracking-wide" style={{ color: "rgb(200, 50, 50)" }}>
+                        Secrets Exposed
+                      </h2>
+                      <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgba(200, 50, 50, 0.5)" }}>
+                        Warning: Critical data exposure detected
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            {/* Scramble document — only when active */}
+            <div
+              className="absolute inset-0 z-10 overflow-hidden rounded-lg transition-opacity duration-500"
+              style={{ opacity: active ? 1 : 0, pointerEvents: active ? "auto" : "none" }}
+            >
+              <div
+                className="w-full h-full overflow-y-auto scrollbar-hide"
+                style={{ paddingTop: "4.5rem", paddingLeft: "10rem", paddingRight: "10rem" }}
+              >
+                {CONTENT.map((block, i) =>
+                  renderBlock(block, i, resetKey, phase === "scrambling" || phase === "exposed" || phase === "settled", phase === "exposed", phase === "settled")
+                )}
+              </div>
+              {phase === "loading" && (
+                <div className="absolute inset-0 z-30 rounded-lg overflow-hidden">
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      backdropFilter: "blur(20px)",
+                      WebkitBackdropFilter: "blur(20px)",
+                      backgroundColor: "rgba(0, 0, 0, 0.15)",
+                    }}
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="bg-white/5 backdrop-blur-sm rounded-lg border border-white/10 flex flex-col items-center gap-6" style={{ paddingTop: "4.5rem", paddingBottom: "3rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
+                      <svg
+                        width={80}
+                        height={80 * (100 / 120)}
+                        viewBox="0 0 120 100"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        {[
+                          { x: 50, y: 0, w: 50, h: 12 },
+                          { x: 0, y: 12, w: 50, h: 20 },
+                          { x: 50, y: 32, w: 50, h: 28 },
+                          { x: 0, y: 60, w: 50, h: 40 },
+                        ].map((r, i) => (
+                          <rect
+                            key={i}
+                            x={r.x}
+                            y={r.y}
+                            width={r.w}
+                            height={r.h}
+                            fill="rgb(163, 163, 163)"
+                            style={{
+                              transformOrigin: `${r.x}px ${r.y + r.h / 2}px`,
+                              transform: "scaleX(0)",
+                              animation: `logoBarFill 0.5s ease-out ${i * 0.6}s forwards`,
+                            }}
+                          />
+                        ))}
+                      </svg>
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-1.5 h-1.5 rounded-full bg-neutral-400"
+                          style={{ animation: "loadBlink 1.2s ease-in-out infinite" }}
+                        />
+                        <span className="text-neutral-500 text-xs font-mono tracking-wider">
+                          document.link establishing
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="rounded-lg border border-neutral-600" style={{ backgroundColor: "rgb(48, 48, 48)", width: "45%" }} />
+          <div className="rounded-lg border border-neutral-600 flex items-center justify-center overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)", width: "40%" }}>
+            <DevilHead dissolving={devilDissolving} laughing={phase === "scrambling"} />
+          </div>
         </div>
 
         <style>{`
@@ -323,6 +1149,36 @@ const CorePage = () => {
             0%, 40% { opacity: 0; }
             50%, 90% { opacity: 1; }
             100% { opacity: 0; }
+          }
+          @keyframes logoBarFill {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+          }
+          @keyframes loadBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.15; }
+          }
+          @keyframes devilJawScream {
+            0% { transform: translateY(0); }
+            40% { transform: translateY(18px); }
+            100% { transform: translateY(24px); }
+          }
+          @keyframes devilDissolve {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; transform: translateY(-30px); }
+            100% { opacity: 0; transform: translateY(-60px); }
+          }
+          @keyframes devilLaugh {
+            0%, 60% { transform: translateY(0); }
+            64% { transform: translateY(8px); }
+            68% { transform: translateY(1px); }
+            72% { transform: translateY(11px); }
+            76% { transform: translateY(2px); }
+            80% { transform: translateY(7px); }
+            84% { transform: translateY(1px); }
+            88% { transform: translateY(4px); }
+            92% { transform: translateY(0); }
+            100% { transform: translateY(0); }
           }
           @keyframes terminateShake {
             0% { transform: translate(0, 0); }
@@ -350,9 +1206,16 @@ const CorePage = () => {
           }}
         >
           <div
-            className="w-full flex-1 rounded-lg border border-neutral-600"
+            className="w-full flex-1 rounded-lg border border-neutral-600 flex items-center justify-center"
             style={{ backgroundColor: "rgb(48, 48, 48)" }}
-          />
+          >
+            <button
+              onClick={handleReset}
+              className="px-4 py-2 text-sm font-medium bg-neutral-900 text-neutral-50 rounded hover:bg-neutral-700 transition-colors cursor-pointer"
+            >
+              Reset Document
+            </button>
+          </div>
 
           {/* Collapse trapezoid — overlaps border by 1px */}
           <div
