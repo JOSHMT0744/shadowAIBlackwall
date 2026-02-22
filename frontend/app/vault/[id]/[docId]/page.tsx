@@ -239,7 +239,10 @@ const DocViewerPage = () => {
       if (prog >= TRANS_TOTAL) {
         clearInterval(interval);
         setTimeout(() => {
-          if (alive) router.push("/core");
+          if (alive) {
+            const docParam = item?.name ? `?doc=${encodeURIComponent(item.name)}` : "";
+            router.push(`/core${docParam}`);
+          }
         }, 400);
       }
     }, 50);
@@ -248,7 +251,7 @@ const DocViewerPage = () => {
       alive = false;
       clearInterval(interval);
     };
-  }, [transitioning, router, TRANS_TOTAL]);
+  }, [transitioning, router, TRANS_TOTAL, item]);
 
   const transTopNum = Math.floor((transProgress / TRANS_TOTAL) * 47);
   const transBotNum = Math.floor((transProgress / TRANS_TOTAL) * 12);

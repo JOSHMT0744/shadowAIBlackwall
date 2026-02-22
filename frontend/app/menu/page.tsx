@@ -96,10 +96,10 @@ const NamingDialog = ({
   onClose: () => void;
   onCreate: (name: string) => void;
 }) => {
-  const [name, setName] = useState(() => generateMedCoName());
+  const [name, setName] = useState("");
 
   useEffect(() => {
-    if (open) setName(generateMedCoName());
+    if (open) setName("");
   }, [open]);
 
   if (!open) return null;
@@ -122,7 +122,7 @@ const NamingDialog = ({
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="bg-neutral-800 border border-neutral-600 text-neutral-50 px-4 py-3 text-lg font-unique tracking-wide focus:outline-none focus:border-lime-400 transition-colors"
+            className="bg-neutral-800 border border-neutral-600 text-neutral-50 px-4 py-3 text-lg tracking-wide focus:outline-none focus:border-lime-400 transition-colors"
             autoFocus
           />
           <button
@@ -350,7 +350,6 @@ const Page = () => {
           });
         }
         setPendingSlot(null);
-        router.push(`/vault/${created.id}`);
       }
     },
     [router, pendingSlot]

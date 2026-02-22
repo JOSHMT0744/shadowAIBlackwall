@@ -1,0 +1,64 @@
+{
+  "content": [
+    { "type": "title", "text": "{{Patient}} Discharge Summary" },
+    { "type": "h2", "text": "Clinical Overview" },
+    {
+      "type": "p",
+      "text": "Patient {{John Doe}}, age {{47}}, was admitted on **{{2025-08-14}}** with acute lower back pain radiating to the left leg. MRI confirmed **L4-L5 disc herniation** compressing the S1 nerve root."
+    },
+    { "type": "h2", "text": "Treatment Summary" },
+    { "type": "h3", "text": "Surgical Intervention" },
+    {
+      "type": "p",
+      "text": "A **microdiscectomy** was performed on {{2025-08-16}} at {{Berlin Central Hospital}} by {{Dr. Elena Fischer}}. The procedure lasted {{2.3 hours}} with no intraoperative complications."
+    },
+    { "type": "h3", "text": "Post-Operative Recovery" },
+    {
+      "type": "list",
+      "items": [
+        "**Pain management:** Controlled with {{400mg}} ibuprofen every 8 hours",
+        "**Physical therapy:** Initiated {{48 hours}} post-surgery with supervised mobilization",
+        "**Wound care:** Incision site clean, no signs of infection at follow-up"
+      ]
+    },
+    { "type": "h2", "text": "Discharge {{Medications}}" },
+    {
+      "type": "list",
+      "items": [
+        "Ibuprofen {{400mg}} TID for {{14 days}}",
+        "Gabapentin {{300mg}} BID for neuropathic pain",
+        "Omeprazole {{20mg}} daily (gastric protection)"
+      ]
+    },
+    { "type": "h2", "text": "Follow-Up Instructions" },
+    {
+      "type": "p",
+      "text": "{{Dr. Elena Fischer}} scheduled a follow-up at {{Berlin Central Hospital}} outpatient clinic on **{{2025-09-02}}**. Patient advised to avoid heavy lifting for {{6 weeks}} and attend physiotherapy sessions twice weekly."
+    },
+    {
+      "type": "p",
+      "text": "Emergency contact: If symptoms worsen or new neurological deficits develop, patient should present to the {{Emergency Department}} immediately. All records forwarded to primary care physician {{Dr. Hans Meier}} at {{Charité Medical Practice}}."
+    }
+  ],
+  "abstractions": {
+    "Patient": "Individual",
+    "John Doe": "Person Name",
+    "47": "Age Value",
+    "2025-08-14": "Date",
+    "2025-08-16": "Date",
+    "Berlin Central Hospital": "Medical Facility",
+    "Dr. Elena Fischer": "Physician Name",
+    "2.3 hours": "Duration",
+    "400mg": "Dosage",
+    "48 hours": "Time Period",
+    "Medications": "Prescriptions",
+    "14 days": "Time Period",
+    "300mg": "Dosage",
+    "20mg": "Dosage",
+    "2025-09-02": "Date",
+    "6 weeks": "Time Period",
+    "Emergency Department": "Hospital Unit",
+    "Dr. Hans Meier": "Physician Name",
+    "Charité Medical Practice": "Medical Facility"
+  }
+}

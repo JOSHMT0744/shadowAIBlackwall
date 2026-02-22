@@ -29,7 +29,9 @@ const STATUS_COLOR: Record<Status, { base: string; hover: string }> = {
   new:         { base: "rgb(163,230,53)",  hover: "rgb(190,242,100)" },
 };
 
-const RADIUS = 210;
+const MIN_RADIUS = 100;
+const MAX_RADIUS = 210;
+const RADIUS_PER_ITEM = 18;
 const HOVER_PUSH = 20;
 const CARD_OFFSET = 80;
 const STAGGER_MS = 50;
@@ -283,6 +285,11 @@ const VaultPage = () => {
     [id, router]
   );
 
+  const radius = useMemo(
+    () => Math.min(MAX_RADIUS, MIN_RADIUS + items.length * RADIUS_PER_ITEM),
+    [items.length]
+  );
+
   const hovered =
     hoveredIndex !== null && hoveredIndex < items.length
       ? { item: items[hoveredIndex], pos: positions[hoveredIndex] }
@@ -314,14 +321,12 @@ const VaultPage = () => {
             onClick={handleUpload}
             className="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer"
           >
-            <Upload className="h-5 w-5" />
+            <Upload className="h-6 w-6" />
           </button>
-          <span className="text-[10px] tracking-[0.2em] text-neutral-500 font-mono">
+          <span className="text-[16px] tracking-[0.2em] text-neutral-500 font-mono">
             secure.link
           </span>
-          <span className="text-[8px] tracking-[0.15em] text-neutral-600 font-mono">
-            multiple files
-          </span>
+
         </div>
 
         <div
@@ -350,9 +355,9 @@ const VaultPage = () => {
               : freshIndices.has(i);
 
             const baseR = revealed
-              ? RADIUS + (isActive ? HOVER_PUSH : 0)
-              : isOriginal ? RADIUS : RADIUS + 180;
-            const r = isGhost && ghostSliding ? RADIUS + 360 : baseR;
+              ? radius + (isActive ? HOVER_PUSH : 0)
+              : isOriginal ? radius : radius + 180;
+            const r = isGhost && ghostSliding ? radius + 360 : baseR;
 
             const displayText = isTyping
               ? item.name.slice(0, typeProgress[i])

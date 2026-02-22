@@ -252,11 +252,11 @@
           "docFile": "upload-1771728225302-example.md"
         },
         {
-          "name": "sample_19_Clinical_Trial_Plan_Report_Medium.txt",
+          "name": "patient-discharge-summary.md",
           "category": "Upload",
-          "code": 432,
+          "code": 371,
           "status": "unsecured",
-          "docFile": "upload-1771741135880-sample_19_Clinical_Trial_Plan_Report_Medium.json"
+          "docFile": "upload-1771745717826-patient-discharge-summary.md"
         }
       ],
       "pendingUploads": []

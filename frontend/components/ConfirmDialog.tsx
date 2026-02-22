@@ -28,13 +28,13 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     >
       <div className="absolute inset-0 bg-black/60" />
       <div
-        className="relative bg-neutral-900 border border-neutral-600 p-8 flex flex-col gap-6 w-[420px]"
+        className="relative bg-neutral-900 border border-neutral-600 p-8 flex flex-col gap-6 w-[420px] max-w-[calc(100vw-2rem)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="text-sm tracking-[0.2em] text-neutral-400 font-mono uppercase">
           {title}
         </h3>
-        <p className="text-neutral-300 text-sm leading-relaxed">{message}</p>
+        <p className="text-neutral-300 text-sm leading-relaxed break-words overflow-hidden">{message}</p>
         <div className="flex gap-3">
           <button
             onClick={onConfirm}

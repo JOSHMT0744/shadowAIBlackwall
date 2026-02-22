@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useGlitch } from "react-powerglitch";
 import { AnimatePresence, motion } from "framer-motion";
 import BlackwallLogo from "@/components/BlackwallLogo";
@@ -22,7 +23,7 @@ type Block =
   | { type: "p"; text: string }
   | { type: "list"; items: string[] };
 
-const CONTENT: Block[] = [
+const DEFAULT_CONTENT: Block[] = [
   {
     type: "title",
     text: "{{Cash flow}} and liquidity forecast",
@@ -61,7 +62,7 @@ const CONTENT: Block[] = [
   },
 ];
 
-const ABSTRACTIONS: Record<string, string> = {
+const DEFAULT_ABSTRACTIONS: Record<string, string> = {
   "Cash flow": "Financial Metric",
   cash: "currency",
   Berlin: "German City",
@@ -348,6 +349,7 @@ function parseText(
   keyPrefix: string,
   resetKey: number,
   scrambleActive: boolean,
+  abstractions: Record<string, string>,
   exposed?: boolean,
   settled?: boolean
 ): React.ReactNode[] {
@@ -357,7 +359,7 @@ function parseText(
   return segments.flatMap((seg, i) => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
-      const abs = ABSTRACTIONS[phrase] ?? phrase;
+      const abs = abstractions[phrase] ?? phrase;
       return [
         <ScrambleSpan
           key={`${keyPrefix}-s${i}-${resetKey}`}
@@ -380,6 +382,7 @@ function renderBlock(
   i: number,
   resetKey: number,
   scrambleActive: boolean,
+  abstractions: Record<string, string>,
   exposed?: boolean,
   settled?: boolean
 ) {
@@ -390,7 +393,7 @@ function renderBlock(
           key={i}
           className="text-[2.25rem] leading-tight font-bold text-neutral-100 mb-6"
         >
-          {parseText(block.text, `t${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(block.text, `t${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
         </h1>
       );
     case "h2":
@@ -399,7 +402,7 @@ function renderBlock(
           key={i}
           className="text-2xl font-semibold text-neutral-100 mt-10 mb-3"
         >
-          {parseText(block.text, `h2${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(block.text, `h2${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
         </h2>
       );
     case "h3":
@@ -408,7 +411,7 @@ function renderBlock(
           key={i}
           className="text-lg font-semibold text-neutral-100 mt-7 mb-2"
         >
-          {parseText(block.text, `h3${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(block.text, `h3${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
         </h3>
       );
     case "p":
@@ -417,7 +420,7 @@ function renderBlock(
           key={i}
           className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4"
         >
-          {parseText(block.text, `p${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(block.text, `p${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
         </p>
       );
     case "list":
@@ -428,7 +431,7 @@ function renderBlock(
               key={j}
               className="text-[0.95rem] leading-relaxed text-neutral-400"
             >
-              {parseText(item, `l${i}-${j}`, resetKey, scrambleActive, exposed, settled)}
+              {parseText(item, `l${i}-${j}`, resetKey, scrambleActive, abstractions, exposed, settled)}
             </li>
           ))}
         </ul>
@@ -785,6 +788,10 @@ const RoleItem = ({
 };
 
 const CorePage = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [docContent, setDocContent] = useState<Block[]>(DEFAULT_CONTENT);
+  const [docAbstractions, setDocAbstractions] = useState<Record<string, string>>(DEFAULT_ABSTRACTIONS);
   const [vaults, setVaults] = useState<VaultSummary[]>([]);
   const [selectedVault, setSelectedVault] = useState<VaultSummary | null>({
     id: "example",
@@ -862,6 +869,22 @@ const CorePage = () => {
       .then((r) => r.json())
       .then((data: VaultSummary[]) => setVaults(data));
   }, []);
+
+  useEffect(() => {
+    const docParam = searchParams.get("doc");
+    if (!docParam) return;
+    fetch(`/api/mappings/${encodeURIComponent(docParam)}`)
+      .then((r) => {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then((data) => {
+        if (data && data.content && data.abstractions) {
+          setDocContent(data.content);
+          setDocAbstractions(data.abstractions);
+        }
+      });
+  }, [searchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => setPhase("scrambling"), 5000);
@@ -1000,9 +1023,51 @@ const CorePage = () => {
     }, 2200);
   }, [glitch, devilDead]);
 
+  const downloadRedacted = useCallback(() => {
+    const replaceScrambles = (text: string): string =>
+      text.replace(/\{\{(.*?)\}\}/g, (_, phrase) => docAbstractions[phrase] ?? phrase);
+
+    const lines: string[] = [];
+    for (const block of docContent) {
+      switch (block.type) {
+        case "title":
+          lines.push(`# ${replaceScrambles(block.text)}`, "");
+          break;
+        case "h2":
+          lines.push(`## ${replaceScrambles(block.text)}`, "");
+          break;
+        case "h3":
+          lines.push(`### ${replaceScrambles(block.text)}`, "");
+          break;
+        case "p":
+          lines.push(replaceScrambles(block.text), "");
+          break;
+        case "list":
+          for (const item of block.items) {
+            lines.push(`- ${replaceScrambles(item)}`);
+          }
+          lines.push("");
+          break;
+      }
+    }
+
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const docParam = searchParams.get("doc");
+    const baseName = docParam ? docParam.replace(/\.md$/i, "") : "document";
+    a.href = url;
+    a.download = `protected_${baseName}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, [docContent, docAbstractions, searchParams]);
+
   useEffect(() => {
     if (!saving) return;
     setSavePhase(0);
+    const t0 = setTimeout(() => downloadRedacted(), 2000);
     const t1 = setTimeout(() => setSavePhase(1), 2200);
     const t2 = setTimeout(() => setSavePhase(2), 3600);
     const t3 = setTimeout(() => {
@@ -1010,11 +1075,12 @@ const CorePage = () => {
       setSavePhase(0);
     }, 5500);
     return () => {
+      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [saving]);
+  }, [saving, downloadRedacted]);
 
   // ── Emission panel hooks ──────────────────────────────────────────────────
 
@@ -1206,7 +1272,7 @@ const CorePage = () => {
                 key={vault.id}
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleSelect(vault);
+                  router.push(`/vault/${vault.id}`);
                 }}
                 className="w-full py-3.5 px-6 flex items-center justify-between gap-4 hover:bg-lime-500/50 transition-colors cursor-pointer group"
               >
@@ -1275,7 +1341,7 @@ const CorePage = () => {
                   : "rgb(163, 163, 163)",
             }}
           >
-            {active ? "Terminate" : "Start Sim"}
+            {active ? "Terminate" : "Select Source"}
           </span>
         </div>
       </div>
@@ -1464,8 +1530,8 @@ const CorePage = () => {
                 className="w-full h-full overflow-y-auto scrollbar-hide"
                 style={{ paddingTop: "4.5rem", paddingLeft: "10rem", paddingRight: "10rem" }}
               >
-                {CONTENT.map((block, i) =>
-                  renderBlock(block, i, resetKey, phase === "scrambling" || phase === "exposed" || phase === "settled", phase === "exposed", phase === "settled")
+                {docContent.map((block, i) =>
+                  renderBlock(block, i, resetKey, phase === "scrambling" || phase === "exposed" || phase === "settled", docAbstractions, phase === "exposed", phase === "settled")
                 )}
               </div>
               {phase === "loading" && (
@@ -2116,4 +2182,10 @@ const CorePage = () => {
   );
 };
 
-export default CorePage;
+const CorePageWrapper = () => (
+  <Suspense fallback={<div className="w-screen h-screen bg-neutral-800" />}>
+    <CorePage />
+  </Suspense>
+);
+
+export default CorePageWrapper;

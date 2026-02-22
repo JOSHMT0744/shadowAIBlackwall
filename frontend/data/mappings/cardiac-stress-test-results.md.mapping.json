@@ -1,0 +1,87 @@
+{
+  "content": [
+    { "type": "title", "text": "Cardiac Stress Test Results" },
+    { "type": "h2", "text": "Patient Information" },
+    {
+      "type": "p",
+      "text": "Name: {{Maria Hoffmann}}, Date of Birth: {{1983-04-12}}, Medical Record Number: {{MRN-4829103}}. Test performed at {{Heidelberg University Hospital}}, Department of Cardiology, on {{2025-11-03}}."
+    },
+    { "type": "h2", "text": "Referring Physician" },
+    {
+      "type": "p",
+      "text": "{{Dr. Tobias Keller}}, Internal Medicine, {{Mannheim Medical Group}}. Referral reason: Patient reported recurrent episodes of exertional chest tightness and dyspnoea on effort over the preceding {{6 weeks}}."
+    },
+    { "type": "h2", "text": "Test Protocol" },
+    {
+      "type": "p",
+      "text": "A **Bruce Protocol treadmill stress test** was performed. Baseline heart rate was {{72 bpm}} with a resting blood pressure of {{128/82 mmHg}}. The patient exercised for **{{9 minutes 42 seconds}}**, achieving a peak heart rate of {{164 bpm}} (95% of age-predicted maximum) and peak blood pressure of {{198/90 mmHg}}."
+    },
+    { "type": "h2", "text": "Findings" },
+    { "type": "h3", "text": "ECG Observations" },
+    {
+      "type": "list",
+      "items": [
+        "Baseline ECG showed normal sinus rhythm with no ST-segment abnormalities",
+        "At **stage 3**, {{1.5mm}} horizontal ST depression observed in leads {{V4-V6}}",
+        "ST changes persisted for **{{4 minutes 30 seconds}}** into recovery",
+        "No arrhythmias detected throughout the test"
+      ]
+    },
+    { "type": "h3", "text": "Symptoms" },
+    {
+      "type": "p",
+      "text": "The patient reported **moderate chest discomfort** at {{8 minutes}} into exercise, rated {{6/10}} on the Borg scale. Symptoms resolved within {{3 minutes}} of rest. No dizziness, syncope, or other adverse events."
+    },
+    { "type": "h2", "text": "Haemodynamic Response" },
+    {
+      "type": "p",
+      "text": "Heart rate recovery at 1 minute post-exercise was {{24 bpm}}, which falls within the normal range. Blood pressure returned to {{134/84 mmHg}} at 5 minutes post-exercise. Chronotropic index was {{0.94}}, indicating adequate chronotropic competence."
+    },
+    { "type": "h2", "text": "Interpretation" },
+    {
+      "type": "p",
+      "text": "The stress test is **clinically positive** for inducible myocardial ischaemia. The combination of significant ST depression in the lateral leads with concurrent anginal symptoms at a moderate workload suggests haemodynamically significant coronary artery disease. Duke Treadmill Score calculated at {{-5}}, placing the patient in the moderate risk category."
+    },
+    { "type": "h2", "text": "Recommendations" },
+    {
+      "type": "list",
+      "items": [
+        "Urgent referral for **coronary angiography** within {{14 days}}",
+        "Commence aspirin {{100mg}} daily and atorvastatin {{40mg}} daily pending further investigation",
+        "Prescribe sublingual glyceryl trinitrate {{400mcg}} as required for symptomatic relief",
+        "Patient advised to avoid strenuous physical activity until cardiology review",
+        "Follow-up appointment with {{Dr. Tobias Keller}} scheduled for {{2025-11-17}}"
+      ]
+    }
+  ],
+  "abstractions": {
+    "Maria Hoffmann": "Patient Name",
+    "1983-04-12": "Date of Birth",
+    "MRN-4829103": "Record Number",
+    "Heidelberg University Hospital": "Medical Facility",
+    "2025-11-03": "Test Date",
+    "Dr. Tobias Keller": "Physician Name",
+    "Mannheim Medical Group": "Medical Practice",
+    "6 weeks": "Time Period",
+    "72 bpm": "Heart Rate",
+    "128/82 mmHg": "Blood Pressure",
+    "9 minutes 42 seconds": "Duration",
+    "164 bpm": "Heart Rate",
+    "198/90 mmHg": "Blood Pressure",
+    "1.5mm": "Measurement",
+    "V4-V6": "Lead Reference",
+    "4 minutes 30 seconds": "Duration",
+    "8 minutes": "Duration",
+    "6/10": "Pain Score",
+    "3 minutes": "Duration",
+    "24 bpm": "Heart Rate",
+    "134/84 mmHg": "Blood Pressure",
+    "0.94": "Index Value",
+    "-5": "Risk Score",
+    "14 days": "Time Period",
+    "100mg": "Dosage",
+    "40mg": "Dosage",
+    "400mcg": "Dosage",
+    "2025-11-17": "Appointment Date"
+  }
+}
