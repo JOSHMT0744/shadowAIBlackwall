@@ -1,0 +1,8 @@
+GOOGLE_API_KEY=AIzaSyCpWJVBpffI5-3YtHsiYqi7tuzYETP5_ng
+# Optional for voice functionality:
+ELEVENLABS_API_KEY=sk_996cf32039c67bb808ad1a55d7e30c70107bf3848016993c
+
+# Optional for LangChain Tracing:
+LANGCHAIN_TRACING_V2=false
+LANGCHAIN_PROJECT="shadowAIBlackwall"
+LANGCHAIN_API_KEY=your_langsmith_key_here
