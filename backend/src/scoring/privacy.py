@@ -23,7 +23,7 @@ def calculate_p1(ground_truth_phi: list, redacted_text: str) -> float:
     return 1.0
 
 
-def calculate_p2(ground_truth_phi: list, descrambler_findings: list) -> float:
+def calculate_p2(ground_truth_phi: list, scraper_findings: list) -> float:
     """Calculate adversary reconstruction rate (P2)."""
     if not ground_truth_phi:
         return 1.0
@@ -39,7 +39,7 @@ def calculate_p2(ground_truth_phi: list, descrambler_findings: list) -> float:
 
     unique_gt_found = set()
 
-    for finding in descrambler_findings:
+    for finding in scraper_findings:
         val = finding.get('value', '').lower()
         if not val or len(val) < 2:
             continue
@@ -57,7 +57,7 @@ def calculate_privacy_score(state: dict) -> float:
     """Calculate combined privacy score (P) = P1 * P2."""
     gt_phi = state.get("ground_truth_phi", [])
     red_text = state.get("redacted_text", "")
-    findings = state.get("descrambler_findings", [])
+    findings = state.get("scraper_findings", [])
 
     p1 = calculate_p1(gt_phi, red_text)
 

@@ -15,6 +15,7 @@ if str(_backend_root) not in sys.path:
 from src.graph.flow import create_arl_workflow
 from src.memory.agent_memory import close_memory_store
 from src.prompts.store import get_prompt
+from dotenv import load_dotenv
 
 
 def _parse_args():
@@ -44,6 +45,7 @@ def load_data():
         return json.load(f)
 
 def run_evaluation():
+    load_dotenv()
     args = _parse_args()
     profile = args.profile or args.profile_cprofile
     profile_cprofile = args.profile_cprofile
@@ -67,12 +69,12 @@ def run_evaluation():
         "original_text": original_text,
         "max_iterations": args.iterations,
         "iteration": 0,
-        "scrambler_prompt": get_prompt("scrambler"),
-        "descrambler_prompt": get_prompt("descrambler"),
+        "redactor_prompt": get_prompt("scrambler"),
+        "scraper_prompt": get_prompt("descrambler"),
         "converged": False,
         "redacted_text": None,
         "redaction_manifest": [],
-        "descrambler_findings": [],
+        "scraper_findings": [],
         "ground_truth_phi": data.get("annotations", []),
         "privacy_score": None,
         "utility_score": None,
@@ -81,8 +83,8 @@ def run_evaluation():
         "best_redacted_text": None,
         "best_redaction_manifest": None,
         "supervisor_feedback": None,
-        "scrambler_memories": None,
-        "descrambler_memories": None,
+        "redactor_memories": None,
+        "scraper_memories": None,
         "prompt_history": None,
         "framework": "HIPAA",
         "messages": [],
@@ -121,13 +123,13 @@ def run_evaluation():
                     print(f"Combined (Q): {q_score:.4f}" if q_score is not None else "Combined (Q): N/A")
                     print(f"Supervisor Analysis:\n{feedback}")
                     
-                elif node_name == "scrambler":
+                elif node_name == "redactor":
                     manifest = state_update.get("redaction_manifest", [])
                     print(f"Redaction Manifest Entries: {len(manifest)}")
                     
-                elif node_name == "descrambler":
-                    findings = state_update.get("descrambler_findings", [])
-                    print(f"Descrambler Findings: {len(findings)}")
+                elif node_name == "scraper":
+                    findings = state_update.get("scraper_findings", [])
+                    print(f"Scraper Findings: {len(findings)}")
         return final_state
 
     if profile_cprofile:

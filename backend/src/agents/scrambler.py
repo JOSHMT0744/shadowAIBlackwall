@@ -1,4 +1,4 @@
-"""Scrambler agent implementation for document obfuscation."""
+"""Redactor agent implementation for document obfuscation."""
 import os
 from typing import List
 
@@ -30,7 +30,7 @@ class RedactionResult(BaseModel):
     manifest: List[RedactionEntryPydantic] = Field(description="List of all abstractions made to the text.")
 
 
-def scrambler_node(state: RedactionState) -> dict:
+def redactor_node(state: RedactionState) -> dict:
     """Scrambler agent node: abstract PHI with context-aware references
     while preserving semantic meaning.  Memories from prior iterations
     are injected as additional context when available."""
@@ -39,7 +39,7 @@ def scrambler_node(state: RedactionState) -> dict:
     structured_llm = llm.with_structured_output(RedactionResult)
 
     # Build full prompt: immutable goal (fixed) + improvable body (evolves)
-    improvable = state.get("scrambler_prompt") or get_prompt("scrambler", version="latest")
+    improvable = state.get("redactor_prompt") or get_prompt("scrambler", version="latest")
     if improvable.startswith(SCRAMBLER_IMMUTABLE_GOAL):
         improvable = improvable[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
     prompt_str = SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
