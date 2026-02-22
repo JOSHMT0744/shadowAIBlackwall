@@ -126,8 +126,8 @@ Where `alpha = 0.7` (privacy-weighted, since the product promise is protection).
 
 **Interpretation:**
 
-- Q > 0.85: excellent redaction (safe + useful)
-- Q 0.70-0.85: acceptable, needs minor improvement
+- Q > 0.92: excellent redaction (safe + useful)
+- Q 0.70-0.92: acceptable, needs minor improvement
 - Q < 0.70: inadequate, loop back for refinement
 
 ### RL Reward Signals
@@ -211,7 +211,7 @@ graph TD
     LoadPrompts --> ScrambleNode["Scrambler Agent: redact PHI"]
     ScrambleNode --> DescramblerNode["Descrambler Agent: attempt reconstruction"]
     DescramblerNode --> SupervisorNode["Supervisor Agent: score + evaluate"]
-    SupervisorNode --> Decision{{"Q >= 0.85 OR max iterations?"}}
+    SupervisorNode --> Decision{{"Q >= 0.92 OR max iterations?"}}
     Decision -->|"Yes"| OutputNode["Return redacted text + scores"]
     Decision -->|"No"| UpdatePrompts["Supervisor refines prompts"]
     UpdatePrompts --> ScrambleNode
@@ -219,7 +219,7 @@ graph TD
 
 **Convergence rules:**
 
-- Exit if `Q >= 0.85` (good enough)
+- Exit if `Q >= 0.92` (good enough)
 - Exit if `iteration >= max_iterations` (default 3 for hackathon)
 - On exit, return the best-scoring redaction across all iterations
 

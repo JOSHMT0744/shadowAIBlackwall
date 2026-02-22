@@ -6,45 +6,43 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from backend.src.graph.state import RedactionState
-from backend.src.prompts.store import get_prompt
-from backend.src.config import ALL_SENSITIVE_CATEGORIES
+from src.graph.state import RedactionState
+from src.prompts.store import get_prompt, SCRAMBLER_IMMUTABLE_GOAL
+from src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class RedactionEntryPydantic(BaseModel):
     """Pydantic model for a single redaction entry."""
     original: str = Field(description="The original sensitive text.")
     redacted: str = Field(
-        description="The obfuscated/surrogate text used as a replacement."
+        description="Abstract reference that preserves sentence flow "
+        "(e.g. 'the patient', 'the admission date'). Not a surrogate value.",
     )
-    category: str = Field(
-        description="The HIPAA category (e.g. NAME, DATE, SSN)."
-    )
-    reasoning: str = Field(description="Why this substitution was chosen.")
+    category: str = Field(description="The PHI category (e.g. NAME, DATE, SSN).")
+    reasoning: str = Field(description="Why this abstract reference was chosen and how it fits the sentence.")
 
 
 class RedactionResult(BaseModel):
-    """Output model for scrambler redaction results."""
     redacted_text: str = Field(
-        description="The finalized obfuscated document with realistic fake substitutions."
+        description="The document with all PHI replaced by short, context-aware abstract references "
+        "so the text remains grammatically correct and coherent.",
     )
-    manifest: List[RedactionEntryPydantic] = Field(
-        description="List of all redactions made to the text."
-    )
+    manifest: List[RedactionEntryPydantic] = Field(description="List of all abstractions made to the text.")
 
 
 def scrambler_node(state: RedactionState) -> dict:
-    """Scrambler agent node for document obfuscation."""
-    # Initialize the LLM with 2.5 Pro
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.0)
+    """Scrambler agent node: abstract PHI with context-aware references
+    while preserving semantic meaning.  Memories from prior iterations
+    are injected as additional context when available."""
 
     # Bind structured output
     structured_llm = llm.with_structured_output(RedactionResult)
 
-    # Get prompt text
-    prompt_str = state.get("scrambler_prompt")
-    if not prompt_str:
-        prompt_str = get_prompt("scrambler", version="latest")
+    # Build full prompt: immutable goal (fixed) + improvable body (evolves)
+    improvable = state.get("scrambler_prompt") or get_prompt("scrambler", version="latest")
+    if improvable.startswith(SCRAMBLER_IMMUTABLE_GOAL):
+        improvable = improvable[len(SCRAMBLER_IMMUTABLE_GOAL):].lstrip("\n")
+    prompt_str = SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
 
     framework = state.get("framework", "HIPAA")
     categories = ALL_SENSITIVE_CATEGORIES.get(
