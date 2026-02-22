@@ -1,0 +1,36 @@
+<%
+  height ||= 48
+  rows = [
+    { h: 12, side: "right" },
+    { h: 20, side: "left" },
+    { h: 28, side: "right" },
+    { h: 40, side: "left" }
+  ]
+  total_h = 100
+  w = 100
+  half = w / 2
+  aspect = w.to_f / total_h
+  y = 0
+  rects = rows.map do |row|
+    rect = { x: row[:side] == "right" ? half : 0, y: y, w: half, h: row[:h] }
+    y += row[:h]
+    rect
+  end
+%>
+<svg
+  height="<%= height %>"
+  width="<%= height * aspect %>"
+  viewBox="0 0 <%= w %> <%= total_h %>"
+  xmlns="http://www.w3.org/2000/svg"
+  class="<%= local_assigns[:class] %>"
+>
+  <% rects.each do |r| %>
+    <rect
+      x="<%= r[:x] %>"
+      y="<%= r[:y] %>"
+      width="<%= r[:w] %>"
+      height="<%= r[:h] %>"
+      fill="currentColor"
+    />
+  <% end %>
+</svg>

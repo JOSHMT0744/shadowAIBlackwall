@@ -219,6 +219,14 @@ const VaultPage = () => {
     fileInputRef.current?.click();
   }, []);
 
+  const handleBack = useCallback(() => {
+    router.back();
+  }, [router]);
+
+  const handleForward = useCallback(() => {
+    router.forward();
+  }, [router]);
+
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
@@ -299,6 +307,22 @@ const VaultPage = () => {
   return (
     <>
       <div className="w-full h-full relative overflow-hidden select-none">
+        <div className="absolute top-6 right-8 flex items-center gap-3 z-40">
+          <button
+            onClick={handleBack}
+            className="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer p-1"
+            title="Previous page"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            onClick={handleForward}
+            className="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer p-1"
+            title="Next page"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5">
           <input
             ref={fileInputRef}
