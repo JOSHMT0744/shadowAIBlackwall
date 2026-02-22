@@ -66,6 +66,7 @@ const VaultPage = () => {
 
   const [ghostIdx, setGhostIdx] = useState<number | null>(null);
   const [ghostSliding, setGhostSliding] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch(`/api/vaults/${id}`)
@@ -215,26 +216,59 @@ const VaultPage = () => {
   }, [ghostIdx, loading, initialCount, id]);
 
   const handleUpload = useCallback(() => {
-    fetch(`/api/vaults/${id}/items`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.item) {
-          setItems((prev) => {
-            const idx = prev.length;
-            setTimeout(() => {
-              setFreshIndices((s) => new Set(s).add(idx));
-              setRevealedCount((c) => c + 1);
-            }, 450);
-            return [...prev, data.item as DocItem];
-          });
-          setPendingCount(data.remainingUploads);
-        }
-      });
-  }, [id]);
+    fileInputRef.current?.click();
+  }, []);
+
+  const handleFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
+      const fileList = Array.from(files);
+      e.target.value = "";
+
+      const uploadOne = (file: File): Promise<void> =>
+        new Promise((resolve, reject) => {
+          const formData = new FormData();
+          formData.append("file", file);
+
+          fetch(`/api/vaults/${id}/items`, {
+            method: "POST",
+            body: formData,
+          })
+            .then((r) => r.json())
+            .then((data) => {
+              if (data.item) {
+                setItems((prev) => {
+                  const idx = prev.length;
+                  setTimeout(() => {
+                    setFreshIndices((s) => new Set(s).add(idx));
+                    setRevealedCount((c) => c + 1);
+                  }, 450);
+                  return [...prev, data.item as DocItem];
+                });
+                setPendingCount(data.remainingUploads ?? 0);
+                resolve();
+              } else if (data.error) {
+                console.error("Upload failed:", data.error);
+                reject(new Error(data.error));
+              } else {
+                resolve();
+              }
+            })
+            .catch((err) => {
+              console.error("Upload failed:", err);
+              reject(err);
+            });
+        });
+
+      fileList.reduce(
+        (promise, file) =>
+          promise.then(() => uploadOne(file)),
+        Promise.resolve()
+      );
+    },
+    [id]
+  );
 
   const handleDeleteVault = useCallback(async () => {
     setConfirmOpen(false);
@@ -266,7 +300,17 @@ const VaultPage = () => {
     <>
       <div className="w-full h-full relative overflow-hidden select-none">
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5">
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept=".txt,.md,.json"
+            className="hidden"
+            aria-hidden
+            onChange={handleFileChange}
+          />
           <button
+            type="button"
             onClick={handleUpload}
             className="text-neutral-500 hover:text-neutral-50 transition-colors duration-150 cursor-pointer"
           >
@@ -274,6 +318,9 @@ const VaultPage = () => {
           </button>
           <span className="text-[10px] tracking-[0.2em] text-neutral-500 font-mono">
             secure.link
+          </span>
+          <span className="text-[8px] tracking-[0.15em] text-neutral-600 font-mono">
+            multiple files
           </span>
         </div>
 

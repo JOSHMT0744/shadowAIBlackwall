@@ -212,34 +212,82 @@
           "category": "Cardiology",
           "code": 247,
           "status": "unsecured"
-        }
-      ],
-      "pendingUploads": [
+        },
         {
           "name": "PRENATAL ULTRASOUND REPORT",
           "category": "Obstetrics",
           "code": 681,
-          "status": "new"
+          "status": "unsecured"
         },
         {
           "name": "SPINAL CORD ASSESSMENT",
           "category": "Neurology",
           "code": 559,
-          "status": "new"
+          "status": "unsecured"
         },
         {
           "name": "LIVER FUNCTION PANEL",
           "category": "Hepatology",
           "code": 334,
-          "status": "new"
+          "status": "unsecured"
         },
         {
           "name": "AUDIOLOGY SCREENING REPORT",
           "category": "Audiology",
           "code": 772,
-          "status": "new"
+          "status": "unsecured"
+        },
+        {
+          "name": "Sample-filled-in-MR.pdf",
+          "category": "Dermatology",
+          "code": 302,
+          "status": "unsecured",
+          "docFile": "upload-1771725981476-Sample-filled-in-MR.pdf"
+        },
+        {
+          "name": "traceability_analysis (1).md",
+          "category": "Hepatology",
+          "code": 201,
+          "status": "unsecured",
+          "docFile": "upload-1771726089841-traceability_analysis__1_.json"
         }
-      ]
+      ],
+      "pendingUploads": []
+    },
+    "omnicyte-labs": {
+      "name": "OmniCyte Labs",
+      "code": 13,
+      "items": [
+        {
+          "name": "traceability_analysis (1).md",
+          "category": "Upload",
+          "code": 596,
+          "status": "unsecured",
+          "docFile": "upload-1771726525896-traceability_analysis__1_.json"
+        },
+        {
+          "name": "traceability_analysis (1).md",
+          "category": "Upload",
+          "code": 128,
+          "status": "unsecured",
+          "docFile": "upload-1771726668304-traceability_analysis__1_.md"
+        },
+        {
+          "name": "traceability_analysis.md",
+          "category": "Upload",
+          "code": 219,
+          "status": "unsecured",
+          "docFile": "upload-1771726668350-traceability_analysis.md"
+        },
+        {
+          "name": "traceability_beyond_git_markdown.md",
+          "category": "Upload",
+          "code": 957,
+          "status": "unsecured",
+          "docFile": "upload-1771726668401-traceability_beyond_git_markdown.md"
+        }
+      ],
+      "pendingUploads": []
     }
   }
 }

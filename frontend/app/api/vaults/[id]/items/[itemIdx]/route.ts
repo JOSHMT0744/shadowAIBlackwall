@@ -33,6 +33,9 @@ export async function GET(_req: Request, { params }: Params) {
     const docPath = path.join(process.cwd(), "public", "docs", item.docFile);
     try {
       const raw = fs.readFileSync(docPath, "utf-8");
+      if (item.docFile.endsWith(".md")) {
+        return NextResponse.json({ item, markdown: raw });
+      }
       return NextResponse.json({ item, content: JSON.parse(raw) });
     } catch {
       return NextResponse.json({ item, content: DEFAULT_DOC });
