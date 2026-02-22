@@ -240,8 +240,11 @@ const DocViewerPage = () => {
         clearInterval(interval);
         setTimeout(() => {
           if (alive) {
-            const docParam = item?.name ? `?doc=${encodeURIComponent(item.name)}` : "";
-            router.push(`/core${docParam}`);
+            const qs = new URLSearchParams();
+            if (item?.name) qs.set("doc", item.name);
+            qs.set("vault", id);
+            qs.set("docIdx", docId);
+            router.push(`/core?${qs.toString()}`);
           }
         }, 400);
       }

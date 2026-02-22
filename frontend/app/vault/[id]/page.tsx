@@ -5,6 +5,7 @@ import { Upload } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { startRedaction } from "@/lib/redactionCache";
 
 type Status = "secured" | "unsecured" | "compromised" | "new";
 
@@ -238,7 +239,7 @@ const VaultPage = () => {
             body: formData,
           })
             .then((r) => r.json())
-            .then((data) => {
+            .then(async (data) => {
               if (data.item) {
                 setItems((prev) => {
                   const idx = prev.length;
@@ -249,16 +250,26 @@ const VaultPage = () => {
                   return [...prev, data.item as DocItem];
                 });
                 setPendingCount(data.remainingUploads ?? 0);
+
+                try {
+                  const rawText = await file.text();
+                  const cacheKey = `${id}/${data.item.name}`;
+                  console.log(`[VAULT] Triggering background redaction for "${cacheKey}" (${rawText.length} chars)`);
+                  startRedaction(cacheKey, rawText);
+                } catch (err) {
+                  console.warn("[VAULT] Could not read file text for pre-redaction:", err);
+                }
+
                 resolve();
               } else if (data.error) {
-                console.error("Upload failed:", data.error);
+                console.error("[VAULT] Upload failed:", data.error);
                 reject(new Error(data.error));
               } else {
                 resolve();
               }
             })
             .catch((err) => {
-              console.error("Upload failed:", err);
+              console.error("[VAULT] Upload failed:", err);
               reject(err);
             });
         });

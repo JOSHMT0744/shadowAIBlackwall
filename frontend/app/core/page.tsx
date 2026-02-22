@@ -1,11 +1,16 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useGlitch } from "react-powerglitch";
 import { AnimatePresence, motion } from "framer-motion";
 import BlackwallLogo from "@/components/BlackwallLogo";
+import DevilHead from "@/components/DevilHead";
+import EmissionPanel from "@/components/EmissionPanel";
+import ConnectionCheck from "@/components/ConnectionCheck";
+import { renderBlock, Block, blocksToPlainText, markBlocksWithManifest, manifestToAbstractions, markdownToBlocks } from "@/lib/scrambleParser";
+import { getRedaction, startRedaction } from "@/lib/redactionCache";
 
 interface VaultSummary {
   id: string;
@@ -14,14 +19,7 @@ interface VaultSummary {
   itemCount: number;
 }
 
-// ── Scramble content & types ────────────────────────────────────────────────
-
-type Block =
-  | { type: "title"; text: string }
-  | { type: "h2"; text: string }
-  | { type: "h3"; text: string }
-  | { type: "p"; text: string }
-  | { type: "list"; items: string[] };
+// ── Default content (fallback when backend is unavailable) ──────────────────
 
 const DEFAULT_CONTENT: Block[] = [
   {
@@ -70,374 +68,7 @@ const DEFAULT_ABSTRACTIONS: Record<string, string> = {
   "12 FTEs": "employee count",
 };
 
-// ── Scramble engine ─────────────────────────────────────────────────────────
-
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-const TICK_MS = 40;
-const SCRAMBLE_LEAD_TICKS = 15;
-const BLACKOUT_EVERY = 2;
-const BLACKED_WAIT_TICKS = Math.ceil(2000 / TICK_MS);
-const REVEAL_EVERY = 2;
-const ADJUST_EVERY = 3;
-
-function randomChar(): string {
-  return CHARS[Math.floor(Math.random() * CHARS.length)];
-}
-
-type Slot = {
-  char: string;
-  blacked: boolean;
-  revealed: boolean;
-  maxWidth: "1ch" | "0";
-};
-
-function ScrambleSpan({
-  original,
-  abstraction,
-  active,
-  exposed,
-  settled,
-}: {
-  original: string;
-  abstraction: string;
-  active: boolean;
-  exposed?: boolean;
-  settled?: boolean;
-}) {
-  const [glitching, setGlitching] = useState(false);
-
-  useEffect(() => {
-    if (!exposed) return;
-    let timeout: ReturnType<typeof setTimeout>;
-    const schedule = () => {
-      const delay = 200 + Math.random() * 600;
-      timeout = setTimeout(() => {
-        setGlitching(true);
-        setTimeout(() => setGlitching(false), 100);
-        schedule();
-      }, delay);
-    };
-    schedule();
-    return () => clearTimeout(timeout);
-  }, [exposed]);
-
-  const [slots, setSlots] = useState<Slot[]>(() =>
-    original.split("").map((ch) => ({
-      char: ch,
-      blacked: false,
-      revealed: false,
-      maxWidth: "1ch" as const,
-    }))
-  );
-
-  useEffect(() => {
-    if (!active) {
-      setSlots(
-        original.split("").map((ch) => ({
-          char: ch,
-          blacked: false,
-          revealed: false,
-          maxWidth: "1ch" as const,
-        }))
-      );
-      return;
-    }
-
-    const oLen = original.length;
-    const aLen = abstraction.length;
-    const minLen = Math.min(oLen, aLen);
-
-    let phase: "scramble" | "blacked" | "reveal" | "adjust" | "done" =
-      "scramble";
-    let tick = 0;
-    let blackedCount = 0;
-    let revealedCount = 0;
-    let adjustedCount = 0;
-
-    setSlots(
-      original.split("").map((ch) => ({
-        char: ch === " " ? " " : randomChar(),
-        blacked: false,
-        revealed: false,
-        maxWidth: "1ch" as const,
-      }))
-    );
-
-    const interval = setInterval(() => {
-      tick++;
-
-      if (phase === "scramble") {
-        setSlots((prev) =>
-          prev.map((s, i) => ({
-            ...s,
-            char: original[i] === " " ? " " : randomChar(),
-          }))
-        );
-
-        if (
-          tick > SCRAMBLE_LEAD_TICKS &&
-          tick % BLACKOUT_EVERY === 0 &&
-          blackedCount < oLen
-        ) {
-          const idx = blackedCount++;
-          setSlots((prev) => {
-            const n = [...prev];
-            n[idx] = { ...n[idx], blacked: true };
-            return n;
-          });
-        }
-
-        if (blackedCount >= oLen) {
-          phase = "blacked";
-          tick = 0;
-
-          setSlots((prev) => {
-            const n: Slot[] = [];
-            for (let i = 0; i < oLen; i++) {
-              n.push({
-                char: i < aLen ? abstraction[i] : prev[i].char,
-                blacked: true,
-                maxWidth: "1ch",
-              });
-            }
-            return n;
-          });
-        }
-        return;
-      }
-
-      if (phase === "blacked") {
-        if (tick >= BLACKED_WAIT_TICKS) {
-          phase = "reveal";
-          tick = 0;
-          revealedCount = 0;
-        }
-        return;
-      }
-
-      if (phase === "reveal") {
-        if (tick % REVEAL_EVERY === 0 && revealedCount < minLen) {
-          const idx = revealedCount++;
-          setSlots((prev) => {
-            const n = [...prev];
-            n[idx] = { ...n[idx], blacked: false, revealed: true };
-            return n;
-          });
-        }
-
-        if (revealedCount >= minLen) {
-          if (oLen === aLen) {
-            phase = "done";
-            clearInterval(interval);
-          } else {
-            phase = "adjust";
-            tick = 0;
-            adjustedCount = 0;
-          }
-        }
-        return;
-      }
-
-      if (phase === "adjust") {
-        if (aLen < oLen) {
-          if (tick % ADJUST_EVERY === 0 && adjustedCount < oLen - aLen) {
-            const idx = aLen + adjustedCount++;
-            setSlots((prev) => {
-              const n = [...prev];
-              n[idx] = { ...n[idx], maxWidth: "0" };
-              return n;
-            });
-          }
-          if (adjustedCount >= oLen - aLen) {
-            phase = "done";
-            clearInterval(interval);
-          }
-        } else {
-          if (tick % ADJUST_EVERY === 0 && adjustedCount < aLen - oLen) {
-            const charIdx = oLen + adjustedCount++;
-            setSlots((prev) => [
-              ...prev,
-              {
-                char: abstraction[charIdx],
-                blacked: false,
-                revealed: true,
-                maxWidth: "1ch",
-              },
-            ]);
-          }
-          if (adjustedCount >= aLen - oLen) {
-            phase = "done";
-            clearInterval(interval);
-          }
-        }
-        return;
-      }
-    }, TICK_MS);
-
-    return () => clearInterval(interval);
-  }, [original, abstraction, active]);
-
-  return (
-    <span className="font-mono select-none inline-flex">
-      {slots.map((s, i) => (
-        <span
-          key={i}
-          style={{
-            display: "inline-block",
-            maxWidth: s.maxWidth,
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-            backgroundColor: s.blacked ? "rgb(229,229,229)" : "transparent",
-            color: s.blacked ? "rgb(229,229,229)" : settled ? "rgb(255, 255, 255)" : s.revealed ? "rgb(163, 230, 53)" : "inherit",
-            transition:
-              "max-width 250ms ease, background-color 80ms ease, color 80ms ease",
-          }}
-        >
-          {glitching && s.char !== " " ? randomChar() : s.char === " " ? "\u00A0" : s.char}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-// ── Text parsers ────────────────────────────────────────────────────────────
-
-function parseBoldSegment(
-  text: string,
-  keyPrefix: string
-): React.ReactNode[] {
-  return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? (
-      <strong
-        key={`${keyPrefix}-b${i}`}
-        className="font-semibold text-neutral-50"
-      >
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      part
-    )
-  );
-}
-
-function mergeAdjacentScrambles(segments: string[]): string[] {
-  const merged: string[] = [];
-  let i = 0;
-  while (i < segments.length) {
-    if (segments[i].startsWith("{{") && segments[i].endsWith("}}")) {
-      let combined = segments[i].slice(2, -2);
-      while (
-        i + 2 < segments.length &&
-        /^\s+$/.test(segments[i + 1]) &&
-        segments[i + 2].startsWith("{{") &&
-        segments[i + 2].endsWith("}}")
-      ) {
-        combined += segments[i + 1] + segments[i + 2].slice(2, -2);
-        i += 2;
-      }
-      merged.push(`{{${combined}}}`);
-    } else {
-      merged.push(segments[i]);
-    }
-    i++;
-  }
-  return merged;
-}
-
-function parseText(
-  text: string,
-  keyPrefix: string,
-  resetKey: number,
-  scrambleActive: boolean,
-  abstractions: Record<string, string>,
-  exposed?: boolean,
-  settled?: boolean
-): React.ReactNode[] {
-  const rawSegments = text.split(/({{.*?}})/g);
-  const segments = mergeAdjacentScrambles(rawSegments);
-
-  return segments.flatMap((seg, i) => {
-    if (seg.startsWith("{{") && seg.endsWith("}}")) {
-      const phrase = seg.slice(2, -2);
-      const abs = abstractions[phrase] ?? phrase;
-      return [
-        <ScrambleSpan
-          key={`${keyPrefix}-s${i}-${resetKey}`}
-          original={phrase}
-          abstraction={abs}
-          active={scrambleActive}
-          exposed={exposed}
-          settled={settled}
-        />,
-      ];
-    }
-    return parseBoldSegment(seg, `${keyPrefix}-${i}`);
-  });
-}
-
-// ── Block renderer ──────────────────────────────────────────────────────────
-
-function renderBlock(
-  block: Block,
-  i: number,
-  resetKey: number,
-  scrambleActive: boolean,
-  abstractions: Record<string, string>,
-  exposed?: boolean,
-  settled?: boolean
-) {
-  switch (block.type) {
-    case "title":
-      return (
-        <h1
-          key={i}
-          className="text-[2.25rem] leading-tight font-bold text-neutral-100 mb-6"
-        >
-          {parseText(block.text, `t${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
-        </h1>
-      );
-    case "h2":
-      return (
-        <h2
-          key={i}
-          className="text-2xl font-semibold text-neutral-100 mt-10 mb-3"
-        >
-          {parseText(block.text, `h2${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
-        </h2>
-      );
-    case "h3":
-      return (
-        <h3
-          key={i}
-          className="text-lg font-semibold text-neutral-100 mt-7 mb-2"
-        >
-          {parseText(block.text, `h3${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
-        </h3>
-      );
-    case "p":
-      return (
-        <p
-          key={i}
-          className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4"
-        >
-          {parseText(block.text, `p${i}`, resetKey, scrambleActive, abstractions, exposed, settled)}
-        </p>
-      );
-    case "list":
-      return (
-        <ul key={i} className="list-disc pl-6 mb-4 space-y-2">
-          {block.items.map((item, j) => (
-            <li
-              key={j}
-              className="text-[0.95rem] leading-relaxed text-neutral-400"
-            >
-              {parseText(item, `l${i}-${j}`, resetKey, scrambleActive, abstractions, exposed, settled)}
-            </li>
-          ))}
-        </ul>
-      );
-  }
-}
+// ── Layout constants ────────────────────────────────────────────────────────
 
 type PagePhase = "loading" | "scrambling" | "exposed" | "settled";
 
@@ -484,308 +115,7 @@ function buildConnPath(srcIdx: number, dx: number) {
   return `M${sx} ${sy} L${sx} ${y1} C${sx} ${y1 + bend}, ${dx} ${y2 - bend}, ${dx} ${y2} L${dx} ${dy}`;
 }
 
-// ── Devil Head ──────────────────────────────────────────────────────────────
-
-const DEVIL_CHARS = ["$", "!", "=", ";", "~", "-", ":", ","];
-
-const DEVIL_SHADES = [
-  "rgba(100, 70, 130, 0.75)",
-  "rgba(120, 85, 150, 0.65)",
-  "rgba(90, 60, 115, 0.85)",
-  "rgba(140, 100, 170, 0.55)",
-  "rgba(110, 75, 140, 0.70)",
-  "rgba(80, 55, 105, 0.80)",
-  "rgba(130, 90, 160, 0.60)",
-  "rgba(95, 65, 120, 0.72)",
-];
-
-const DEVIL_RAW = [
-  ".1............................1.",
-  "11...........................11.",
-  "111.........................111.",
-  "1111.......................1111.",
-  ".11111...................11111..",
-  "..111111...............111111..",
-  "...1111111..........1111111...",
-  "....11111111111111111111111...",
-  ".....1111111111111111111111...",
-  "....111111111111111111111111..",
-  "...1111111111111111111111111..",
-  "..111111111111111111111111111.",
-  ".1111111111111111111111111111.",
-  ".11111111111111111111111111111",
-  "111111111111111111111111111111",
-  "111111111111111111111111111111",
-  "11111..111111111111..111111111",
-  "11111..111111111111..111111111",
-  "111111111111111111111111111111",
-  ".1111111111111111111111111111.",
-  "..11111111111111111111111111..",
-  "..1111111111111111111111111...",
-  "...1111111111..11..11111111..",
-  "...1111111111111111111111111..",
-  "....11111111111111111111111...",
-  ".....111111111111111111.......",
-  "......1111111111111111........",
-  "........11111111111...........",
-  ".........1111111111............",
-];
-const DEVIL_MAX_W = Math.max(...DEVIL_RAW.map((r) => r.length));
-const DEVIL_GRID_NORM = DEVIL_RAW.map((r) => r.padEnd(DEVIL_MAX_W, "."));
-const DEVIL_NUM_ROWS = DEVIL_GRID_NORM.length;
-
-function devilRng(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-const _colRng = devilRng(6661);
-const DEVIL_COL_WIDTHS = Array.from({ length: DEVIL_MAX_W }, () =>
-  Math.floor(_colRng() * 10) + 10
-);
-const DEVIL_ROW_H = 14;
-
-type DevilCell =
-  | { t: 0 }
-  | { t: 1; shade: string }
-  | { t: 2; ch: string; op: number };
-
-// Curved jaw break — per column, bowl-shaped parabola
-const JAW_CURVE = Array.from({ length: DEVIL_MAX_W }, (_, c) => {
-  const center = DEVIL_MAX_W / 2;
-  const norm = (c - center) / center;
-  return Math.floor(23 + 3 * (1 - norm * norm));
-});
-
-const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
-  const rng = devilRng(4207);
-  const out: { cell: DevilCell; jaw: boolean }[][] = [];
-
-  for (let r = 0; r < DEVIL_NUM_ROWS; r++) {
-    const row: { cell: DevilCell; jaw: boolean }[] = [];
-    for (let c = 0; c < DEVIL_MAX_W; c++) {
-      const isJaw = r >= JAW_CURVE[c];
-      const filled = DEVIL_GRID_NORM[r][c] === "1";
-
-      if (!filled) {
-        let adj = false;
-        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < DEVIL_NUM_ROWS && nc >= 0 && nc < DEVIL_MAX_W && DEVIL_GRID_NORM[nr][nc] === "1") {
-            adj = true;
-            break;
-          }
-        }
-        if (adj && rng() < 0.08) {
-          const t = c / DEVIL_MAX_W;
-          if (t < 0.45 + rng() * 0.15) {
-            row.push({ cell: { t: 1, shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)] }, jaw: isJaw });
-          } else {
-            row.push({ cell: { t: 2, ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)], op: 0.2 + rng() * 0.15 }, jaw: isJaw });
-          }
-        } else {
-          row.push({ cell: { t: 0 }, jaw: isJaw });
-        }
-        continue;
-      }
-
-      let edge = false;
-      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-        const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nr >= DEVIL_NUM_ROWS || nc < 0 || nc >= DEVIL_MAX_W || DEVIL_GRID_NORM[nr][nc] === ".") {
-          edge = true;
-          break;
-        }
-      }
-      if (edge && rng() < 0.12) {
-        row.push({ cell: { t: 0 }, jaw: isJaw });
-      } else {
-        const t = c / DEVIL_MAX_W;
-        if (t < 0.42 + rng() * 0.18) {
-          row.push({ cell: { t: 1, shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)] }, jaw: isJaw });
-        } else {
-          row.push({ cell: { t: 2, ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)], op: 0.3 + rng() * 0.25 }, jaw: isJaw });
-        }
-      }
-    }
-    out.push(row);
-  }
-  return out;
-})();
-
-const gridCols = DEVIL_COL_WIDTHS.map((w) => `${w}px`).join(" ");
-
-const DevilHead = ({ dissolving, laughing }: { dissolving: boolean; laughing: boolean }) => (
-  <div
-    className="select-none pointer-events-none"
-    style={{
-      display: "grid",
-      gridTemplateColumns: gridCols,
-      gridTemplateRows: `repeat(${DEVIL_NUM_ROWS}, ${DEVIL_ROW_H}px)`,
-    }}
-  >
-    {DEVIL_CELLS.flatMap((row, r) =>
-      row.map(({ cell, jaw }, c) => {
-        const k = `${r}-${c}`;
-
-        if (dissolving) {
-          const dissolveDelay = r * 35 + Math.abs(c - DEVIL_MAX_W / 2) * 4;
-          const jawOpen = jaw ? "devilJawScream 0.6s ease-out forwards" : undefined;
-          const dissolveAnim = `devilDissolve 0.4s ease-in ${dissolveDelay}ms forwards`;
-          const anim = jawOpen ? `${jawOpen}, ${dissolveAnim}` : dissolveAnim;
-          const s: React.CSSProperties = { animation: anim };
-          if (cell.t === 0) return <div key={k} style={s} />;
-          if (cell.t === 1) return <div key={k} style={{ backgroundColor: cell.shade, ...s }} />;
-          return (
-            <div key={k} className="font-mono flex items-center justify-center" style={{ color: `rgba(168, 140, 196, ${cell.op})`, fontSize: 10, ...s }}>
-              {cell.ch}
-            </div>
-          );
-        }
-
-        const jawAnim = jaw && laughing ? "devilLaugh 1.2s ease-in-out infinite" : undefined;
-        if (cell.t === 0) return <div key={k} style={jawAnim ? { animation: jawAnim } : undefined} />;
-        if (cell.t === 1) {
-          return <div key={k} style={{ backgroundColor: cell.shade, animation: jawAnim }} />;
-        }
-        return (
-          <div
-            key={k}
-            className="font-mono flex items-center justify-center"
-            style={{ color: `rgba(168, 140, 196, ${cell.op})`, fontSize: 10, animation: jawAnim }}
-          >
-            {cell.ch}
-          </div>
-        );
-      })
-    )}
-  </div>
-);
-
-// ── Emission gene panel constants ────────────────────────────────────────────
-
-const EM_MUTATE_COLOR = "rgb(163,230,53)";
-const EM_SETTLED_COLOR = "rgb(250,250,250)";
-const EM_ANIM_MS = 320;
-const EM_FADE_MS = 400;
-const EM_COL_STAGGER = 25;
-const EM_MUTATE_STAGGER = 50;
-const EM_NUM_COLS = 20;
-
-const ROLE_NAMES = ["SUPERVISOR", "REDACTOR", "DAEMON"];
-
-const EM_SECTION_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"];
-const EM_SECTION_NAMES = ["HELIX_A", "HELIX_B", "HELIX_C", "HELIX_D", "HELIX_E"];
-const EM_SECTION_CODES = [14, 27, 33, 8, 41];
-const EM_SECTION_LABELS = ["Sequenced", "Encoded", "Spliced", "Bonded", "Paired"];
-const EM_SECTION_PROMPTS = [
-  "Analyze the upstream regulatory region for transcription factor binding motifs and predict expression under oxidative stress conditions...",
-  "Cross-reference the variant call set against ClinVar entries with pathogenic significance and flag novel missense mutations in exon 4...",
-  "Generate a codon-optimized sequence for mammalian expression, ensuring GC content between 45-65% while preserving native splice signals...",
-  "Simulate protein folding dynamics for the mutant isoform at 310K and compare RMSD trajectories against the wild-type crystal structure...",
-  "Map the epigenetic landscape across the CpG island cluster and identify differentially methylated regions between treated and control cohorts...",
-];
-
-const EM_SECTIONS: number[][] = [
-  [0, 1, 2, 3],
-  [4, 5, 6, 7],
-  [8, 9, 10, 11],
-  [12, 13, 14, 15],
-  [16, 17, 18, 19],
-];
-
-const emColToSection = new Map<number, number>();
-EM_SECTIONS.forEach((indices, si) => {
-  indices.forEach((ci) => emColToSection.set(ci, si));
-});
-
-function emSeededRng(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-function emGenerateCols(seed: number): { w: number; side: "top" | "bottom" }[] {
-  const rng = emSeededRng(seed);
-  return Array.from({ length: EM_NUM_COLS }, () => ({
-    w: Math.floor(rng() * 37) + 8,
-    side: rng() > 0.5 ? ("top" as const) : ("bottom" as const),
-  }));
-}
-
-const ROLE_COLS = ROLE_NAMES.map((_, i) => emGenerateCols((i + 1) * 7919));
-
-type EmSwitchPhase = "idle" | "out-start" | "out-run" | "in-start" | "in-run";
-type EmMutatePhase = "idle" | "out-start" | "out-run" | "in-start" | "in-run";
-
-const EM_BRACKET_LEN = 6;
-const EM_BRACKET_INSET = 3;
-
-const EmCornerBrackets = ({ width, height }: { width: number; height: number }) => {
-  const l = EM_BRACKET_LEN;
-  const o = EM_BRACKET_INSET;
-  const color = "rgb(212,212,212)";
-  return (
-    <svg
-      className="absolute inset-0 pointer-events-none"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      shapeRendering="crispEdges"
-    >
-      <line x1={o} y1={o} x2={o + l} y2={o} stroke={color} strokeWidth="1" />
-      <line x1={o} y1={o} x2={o} y2={o + l} stroke={color} strokeWidth="1" />
-      <line x1={width - o - l} y1={o} x2={width - o} y2={o} stroke={color} strokeWidth="1" />
-      <line x1={width - o} y1={o} x2={width - o} y2={o + l} stroke={color} strokeWidth="1" />
-      <line x1={o} y1={height - o} x2={o + l} y2={height - o} stroke={color} strokeWidth="1" />
-      <line x1={o} y1={height - o - l} x2={o} y2={height - o} stroke={color} strokeWidth="1" />
-      <line x1={width - o - l} y1={height - o} x2={width - o} y2={height - o} stroke={color} strokeWidth="1" />
-      <line x1={width - o} y1={height - o - l} x2={width - o} y2={height - o} stroke={color} strokeWidth="1" />
-    </svg>
-  );
-};
-
-const RoleItem = ({
-  name,
-  selected,
-  onClick,
-}: {
-  name: string;
-  selected: boolean;
-  onClick: () => void;
-}) => {
-  const ref = useRef<HTMLButtonElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const { width, height } = el.getBoundingClientRect();
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <button
-      ref={ref}
-      onClick={onClick}
-      className={`relative w-full px-4 py-5 text-center font-mono text-base tracking-[0.2em] uppercase transition-colors cursor-pointer ${
-        selected ? "text-neutral-50" : "text-neutral-500 hover:text-neutral-300"
-      }`}
-    >
-      {selected && size.w > 0 && <EmCornerBrackets width={size.w} height={size.h} />}
-      {name}
-    </button>
-  );
-};
+// ── Core Page ───────────────────────────────────────────────────────────────
 
 const CorePage = () => {
   const router = useRouter();
@@ -807,7 +137,6 @@ const CorePage = () => {
   const [collapseHover, setCollapseHover] = useState(false);
   const [connHover, setConnHover] = useState(false);
   const [connOpen, setConnOpen] = useState(false);
-  const [connCollapseHover, setConnCollapseHover] = useState(false);
   const [terminateFlash, setTerminateFlash] = useState(false);
   const [devilDissolving, setDevilDissolving] = useState(false);
   const [devilDead, setDevilDead] = useState(false);
@@ -824,15 +153,7 @@ const CorePage = () => {
   const [saving, setSaving] = useState(false);
   const [savePhase, setSavePhase] = useState(0);
 
-  const [emSelected, setEmSelected] = useState(0);
-  const [emDisplayIdx, setEmDisplayIdx] = useState(0);
-  const [emSwitchPhase, setEmSwitchPhase] = useState<EmSwitchPhase>("idle");
-  const [emHovered, setEmHovered] = useState<number | null>(null);
-  const [emMutated, setEmMutated] = useState<Set<number>>(new Set());
-  const [emFading, setEmFading] = useState<Set<number>>(new Set());
-  const [emMutateTarget, setEmMutateTarget] = useState<number | null>(null);
-  const [emMutatePhase, setEmMutatePhase] = useState<EmMutatePhase>("idle");
-  const emTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // ── Connection breathing animation ──────────────────────────────────────
 
   useEffect(() => {
     if (!selectedVault) {
@@ -870,41 +191,183 @@ const CorePage = () => {
       .then((data: VaultSummary[]) => setVaults(data));
   }, []);
 
-  useEffect(() => {
-    const docParam = searchParams.get("doc");
-    if (!docParam) return;
-    fetch(`/api/mappings/${encodeURIComponent(docParam)}`)
-      .then((r) => {
-        if (!r.ok) return null;
-        return r.json();
-      })
-      .then((data) => {
-        if (data && data.content && data.abstractions) {
-          setDocContent(data.content);
-          setDocAbstractions(data.abstractions);
-        }
-      });
-  }, [searchParams]);
+  // ── Backend-driven loading: fetch redaction when loading phase begins ───
 
   useEffect(() => {
-    const timer = setTimeout(() => setPhase("scrambling"), 5000);
-    return () => clearTimeout(timer);
-  }, [resetKey]);
+    if (phase !== "loading") return;
+    let cancelled = false;
+
+    const docParam = searchParams.get("doc");
+    const vaultParam = searchParams.get("vault") ?? selectedVault?.id ?? null;
+    const docIdxParam = searchParams.get("docIdx");
+
+    console.log("[CORE] Loading phase started. docParam:", docParam, "vaultParam:", vaultParam, "docIdxParam:", docIdxParam);
+
+    (async () => {
+      let usedBackend = false;
+      let contentBlocks: Block[] | null = null;
+      let resolvedDocIdx = docIdxParam;
+
+      // 1) Fetch the actual document content from the vault API
+      if (vaultParam && docParam) {
+        // If docIdx not in URL, look it up by name
+        if (!resolvedDocIdx) {
+          try {
+            console.log(`[CORE] No docIdx, looking up "${docParam}" in vault "${vaultParam}"`);
+            const vaultRes = await fetch(`/api/vaults/${vaultParam}`);
+            if (vaultRes.ok) {
+              const vaultData = await vaultRes.json();
+              const items: { name: string }[] = vaultData.items ?? [];
+              const idx = items.findIndex((item) => item.name === docParam);
+              if (idx >= 0) {
+                resolvedDocIdx = String(idx);
+                console.log(`[CORE] Found "${docParam}" at index ${idx}`);
+              } else {
+                console.warn(`[CORE] "${docParam}" not found in vault "${vaultParam}"`);
+              }
+            }
+          } catch (e) {
+            console.warn("[CORE] Vault lookup failed:", e);
+          }
+        }
+
+        if (resolvedDocIdx) {
+          try {
+            console.log(`[CORE] Fetching doc from /api/vaults/${vaultParam}/items/${resolvedDocIdx}`);
+            const docRes = await fetch(`/api/vaults/${vaultParam}/items/${resolvedDocIdx}`);
+            if (docRes.ok) {
+              const docData = await docRes.json();
+              if (docData.markdown) {
+                console.log("[CORE] Got markdown content, converting to blocks...");
+                contentBlocks = markdownToBlocks(docData.markdown);
+              } else if (docData.content && Array.isArray(docData.content)) {
+                console.log("[CORE] Got block content directly");
+                contentBlocks = docData.content as Block[];
+              }
+              console.log("[CORE] Fetched", contentBlocks?.length ?? 0, "content blocks");
+            } else {
+              console.warn("[CORE] Doc fetch failed, status:", docRes.status);
+            }
+          } catch (e) {
+            console.warn("[CORE] Failed to fetch doc content:", e);
+          }
+        }
+      }
+
+      // Cache key must match what vault upload uses: `${vaultId}/${fileName}`
+      const cacheKey = vaultParam && docParam ? `${vaultParam}/${docParam}` : null;
+      console.log("[CORE] cacheKey:", cacheKey);
+
+      if (!contentBlocks || contentBlocks.length === 0) {
+        console.log("[CORE] No doc content from API, using DEFAULT_CONTENT");
+        contentBlocks = DEFAULT_CONTENT;
+      }
+
+      // 2) Check if we have a pre-cached result from the vault upload
+      if (cacheKey) {
+        const cached = getRedaction(cacheKey);
+        if (cached) {
+          console.log("[CORE] Found cached redaction promise, awaiting...");
+          try {
+            const result = await cached;
+            if (!cancelled && result && result.redaction_manifest?.length > 0) {
+              console.log("[CORE] Cache hit! Manifest has", result.redaction_manifest.length, "entries");
+              const plainBlocks = contentBlocks.map(b => {
+                if (b.type === "list") return { ...b, items: b.items.map(item => item.replace(/\{\{(.*?)\}\}/g, "$1")) };
+                return { ...b, text: b.text.replace(/\{\{(.*?)\}\}/g, "$1") };
+              }) as Block[];
+              const markedBlocks = markBlocksWithManifest(plainBlocks, result.redaction_manifest);
+              const absMap = manifestToAbstractions(result.redaction_manifest);
+              console.log("[CORE] Built abstractions:", Object.keys(absMap).length, "entries");
+              setDocContent(markedBlocks);
+              setDocAbstractions(absMap);
+              usedBackend = true;
+            }
+          } catch (e) {
+            console.warn("[CORE] Cache await failed:", e);
+          }
+        }
+      }
+
+      // 3) If no cache, try calling the backend directly with the fetched content
+      if (!usedBackend && !cancelled) {
+        console.log("[CORE] No cache hit, trying direct backend call...");
+        const rawText = blocksToPlainText(contentBlocks);
+        console.log("[CORE] Sending", rawText.length, "chars to backend");
+
+        const directKey = `direct-${resetKey}`;
+        startRedaction(directKey, rawText);
+        const directPromise = getRedaction(directKey);
+
+        if (directPromise) {
+          try {
+            const result = await directPromise;
+            if (!cancelled && result && result.redaction_manifest?.length > 0) {
+              console.log("[CORE] Direct backend call succeeded! Manifest:", result.redaction_manifest.length, "entries");
+              const plainBlocks = contentBlocks.map(b => {
+                if (b.type === "list") return { ...b, items: b.items.map(item => item.replace(/\{\{(.*?)\}\}/g, "$1")) };
+                return { ...b, text: b.text.replace(/\{\{(.*?)\}\}/g, "$1") };
+              }) as Block[];
+              const markedBlocks = markBlocksWithManifest(plainBlocks, result.redaction_manifest);
+              const absMap = manifestToAbstractions(result.redaction_manifest);
+              console.log("[CORE] Built abstractions:", Object.keys(absMap).length, "entries");
+              setDocContent(markedBlocks);
+              setDocAbstractions(absMap);
+              usedBackend = true;
+            }
+          } catch (e) {
+            console.warn("[CORE] Direct backend call failed:", e);
+          }
+        }
+      }
+
+      // 4) Fallback: show fetched content with default abstractions
+      if (!usedBackend && !cancelled) {
+        console.log("[CORE] Falling back to defaults");
+        setDocContent(contentBlocks);
+        setDocAbstractions(contentBlocks === DEFAULT_CONTENT ? DEFAULT_ABSTRACTIONS : {});
+      }
+
+      if (!cancelled) {
+        const delay = usedBackend ? 1500 : 3000;
+        console.log(`[CORE] Transitioning to scrambling in ${delay}ms (backend=${usedBackend})`);
+        setTimeout(() => {
+          if (!cancelled) {
+            console.log("[CORE] Phase -> scrambling");
+            setPhase("scrambling");
+          }
+        }, delay);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [phase, resetKey, searchParams, selectedVault]);
+
+  // ── Phase timers (scrambling -> exposed -> settled) ─────────────────────
 
   useEffect(() => {
     if (phase !== "scrambling") return;
-    const timer = setTimeout(() => setPhase("exposed"), 7000);
+    console.log("[CORE] Phase: scrambling, will transition to exposed in 7s");
+    const timer = setTimeout(() => {
+      console.log("[CORE] Phase -> exposed");
+      setPhase("exposed");
+    }, 7000);
     return () => clearTimeout(timer);
   }, [phase]);
 
   useEffect(() => {
     if (phase !== "exposed") return;
-    const timer = setTimeout(() => setPhase("settled"), 5000);
+    console.log("[CORE] Phase: exposed, will transition to settled in 5s");
+    const timer = setTimeout(() => {
+      console.log("[CORE] Phase -> settled");
+      setPhase("settled");
+    }, 5000);
     return () => clearTimeout(timer);
   }, [phase]);
 
   useEffect(() => {
     if (phase !== "settled") return;
+    console.log("[CORE] Phase: settled, dissolving devil");
     setDevilDissolving(true);
     const t = setTimeout(() => {
       setDevilDissolving(false);
@@ -923,6 +386,8 @@ const CorePage = () => {
     }, 3000);
     return () => clearInterval(interval);
   }, [phase]);
+
+  // ── Loading animation slides ────────────────────────────────────────────
 
   useEffect(() => {
     if (phase !== "loading") {
@@ -958,7 +423,10 @@ const CorePage = () => {
     }
   }, [phase, loadSlide, loadFilled]);
 
+  // ── Handlers ────────────────────────────────────────────────────────────
+
   const handleReset = useCallback(() => {
+    console.log("[CORE] Reset triggered");
     setSelectedVault({ id: "example", name: "NEXACORP", code: 4071, itemCount: 23 });
     setPhase("loading");
     setLoadSlide(0);
@@ -989,6 +457,7 @@ const CorePage = () => {
   }, [selectedVault]);
 
   const handleSelect = useCallback((vault: VaultSummary) => {
+    console.log("[CORE] Vault selected:", vault.name);
     setSelectedVault(vault);
     setIsOpen(false);
     setIsHovering(false);
@@ -1003,6 +472,7 @@ const CorePage = () => {
   }, []);
 
   const handleTerminate = useCallback(() => {
+    console.log("[CORE] Terminate triggered");
     const wasSecure = devilDead;
     if (wasSecure) {
       setPostSecureTerminate(true);
@@ -1082,148 +552,7 @@ const CorePage = () => {
     };
   }, [saving, downloadRedacted]);
 
-  // ── Emission panel hooks ──────────────────────────────────────────────────
-
-  const emClearTimers = useCallback(() => {
-    emTimers.current.forEach(clearTimeout);
-    emTimers.current = [];
-  }, []);
-
-  useEffect(() => emClearTimers, [emClearTimers]);
-
-  const emSvgH = 100;
-  const emHalf = emSvgH / 2;
-  const emCols = ROLE_COLS[emDisplayIdx];
-  const emRects = useMemo(() => {
-    let x = 0;
-    return emCols.map((col, i) => {
-      const rect = {
-        i,
-        x,
-        y: col.side === "bottom" ? emHalf : 0,
-        w: col.w,
-        h: emHalf,
-        section: emColToSection.get(i) ?? 0,
-      };
-      x += col.w;
-      return rect;
-    });
-  }, [emCols, emHalf]);
-
-  const emTotalW =
-    emRects.length > 0
-      ? emRects[emRects.length - 1].x + emRects[emRects.length - 1].w
-      : 1;
-
-  useEffect(() => {
-    if (emSwitchPhase === "out-start") {
-      const raf = requestAnimationFrame(() => setEmSwitchPhase("out-run"));
-      return () => cancelAnimationFrame(raf);
-    }
-    if (emSwitchPhase === "out-run") {
-      const maxDelay = (EM_NUM_COLS - 1) * EM_COL_STAGGER;
-      const t = setTimeout(() => {
-        setEmDisplayIdx(emSelected);
-        setEmMutated(new Set());
-        setEmFading(new Set());
-        setEmMutateTarget(null);
-        setEmMutatePhase("idle");
-        setEmSwitchPhase("in-start");
-      }, EM_ANIM_MS + maxDelay + 50);
-      emTimers.current.push(t);
-    }
-    if (emSwitchPhase === "in-start") {
-      const raf = requestAnimationFrame(() => setEmSwitchPhase("in-run"));
-      return () => cancelAnimationFrame(raf);
-    }
-    if (emSwitchPhase === "in-run") {
-      const maxDelay = (EM_NUM_COLS - 1) * EM_COL_STAGGER;
-      const t = setTimeout(
-        () => setEmSwitchPhase("idle"),
-        EM_ANIM_MS + maxDelay + 50
-      );
-      emTimers.current.push(t);
-    }
-  }, [emSwitchPhase, emSelected]);
-
-  const emHandleSelect = useCallback(
-    (idx: number) => {
-      if (idx === emSelected && emSwitchPhase === "idle") return;
-      if (emSwitchPhase !== "idle") return;
-      if (emMutatePhase !== "idle") return;
-      setEmSelected(idx);
-      setEmSwitchPhase("out-start");
-    },
-    [emSelected, emSwitchPhase, emMutatePhase]
-  );
-
-  useEffect(() => {
-    if (emMutatePhase === "out-start") {
-      const raf = requestAnimationFrame(() => setEmMutatePhase("out-run"));
-      return () => cancelAnimationFrame(raf);
-    }
-    if (emMutatePhase === "out-run") {
-      const maxDelay =
-        (EM_SECTIONS[emMutateTarget!].length - 1) * EM_MUTATE_STAGGER;
-      const t = setTimeout(
-        () => setEmMutatePhase("in-start"),
-        EM_ANIM_MS + maxDelay + 50
-      );
-      emTimers.current.push(t);
-    }
-    if (emMutatePhase === "in-start") {
-      const raf = requestAnimationFrame(() => setEmMutatePhase("in-run"));
-      return () => cancelAnimationFrame(raf);
-    }
-    if (emMutatePhase === "in-run") {
-      const maxDelay =
-        (EM_SECTIONS[emMutateTarget!].length - 1) * EM_MUTATE_STAGGER;
-      const t = setTimeout(() => {
-        const s = emMutateTarget!;
-        setEmMutated((prev) => new Set(prev).add(s));
-        setEmFading((prev) => new Set(prev).add(s));
-        setEmMutateTarget(null);
-        setEmMutatePhase("idle");
-        requestAnimationFrame(() => {
-          setEmFading((prev) => {
-            const next = new Set(prev);
-            next.delete(s);
-            return next;
-          });
-        });
-      }, EM_ANIM_MS + maxDelay + 50);
-      emTimers.current.push(t);
-    }
-  }, [emMutatePhase, emMutateTarget]);
-
-  const emHandleMutate = useCallback(() => {
-    if (emMutatePhase !== "idle" || emSwitchPhase !== "idle") return;
-    const available = EM_SECTIONS.map((_, i) => i).filter(
-      (i) => !emMutated.has(i)
-    );
-    if (available.length === 0) return;
-    const target = available[Math.floor(Math.random() * available.length)];
-    setEmMutateTarget(target);
-    setEmMutatePhase("out-start");
-  }, [emMutatePhase, emSwitchPhase, emMutated]);
-
-  const emLocalIdx = (colIdx: number, section: number) =>
-    EM_SECTIONS[section].indexOf(colIdx);
-
-  const emGetFill = (section: number) => {
-    if (emMutated.has(section)) {
-      if (emFading.has(section)) return EM_MUTATE_COLOR;
-      return emHovered === section
-        ? EM_SECTION_COLORS[section]
-        : EM_SETTLED_COLOR;
-    }
-    return emHovered === section ? EM_SECTION_COLORS[section] : "white";
-  };
-
-  const emIsBusy = emSwitchPhase !== "idle" || emMutatePhase !== "idle";
-  const emHoveredSection = emHovered !== null ? emHovered : null;
-  const emIsMutatedSection =
-    emHoveredSection !== null && emMutated.has(emHoveredSection);
+  // ── Render ──────────────────────────────────────────────────────────────
 
   const active = selectedVault !== null;
   const trapHeight = 48;
@@ -1245,14 +574,13 @@ const CorePage = () => {
         </div>
       </div>
 
-      {/* Top trapezoid + revealed panel — flush to top */}
+      {/* Top trapezoid + revealed panel */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center"
         ref={trapRef}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {/* Rectangular panel — revealed as trapezoid slides down */}
         <div
           className="overflow-hidden transition-all duration-600 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
@@ -1346,7 +674,7 @@ const CorePage = () => {
         </div>
       </div>
 
-      {/* Connection curves — Terminate → panels */}
+      {/* Connection curves */}
       {active && (
         <div
           className="absolute pointer-events-none"
@@ -1421,7 +749,6 @@ const CorePage = () => {
 
       {/* Page body */}
       <div className="flex-1 min-h-0 flex flex-col gap-4 px-8 py-6 pt-16 pb-6">
-        {/* Top row — two content panels */}
         <div className="flex-1 min-h-0 flex gap-4">
           {/* Left column — 60% */}
           <div className="flex flex-col" style={{ width: "60%" }}>
@@ -1433,7 +760,6 @@ const CorePage = () => {
               animation: terminateFlash ? "terminateShake 0.6s ease-in-out" : "none",
             }}
           >
-            {/* Terminate flash overlay */}
             <div
               className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-200 rounded-lg"
               style={{
@@ -1546,38 +872,18 @@ const CorePage = () => {
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="bg-white/5 backdrop-blur-sm rounded-lg border border-white/10 flex flex-col items-center gap-6" style={{ paddingTop: "4.5rem", paddingBottom: "3rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
-                      <svg
-                        width={80}
-                        height={80 * (100 / 120)}
-                        viewBox="0 0 120 100"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
+                      <svg width={80} height={80 * (100 / 120)} viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
                         {[
                           { x: 50, y: 0, w: 50, h: 12 },
                           { x: 0, y: 12, w: 50, h: 20 },
                           { x: 50, y: 32, w: 50, h: 28 },
                           { x: 0, y: 60, w: 50, h: 40 },
                         ].map((r, i) => (
-                          <rect
-                            key={i}
-                            x={r.x}
-                            y={r.y}
-                            width={r.w}
-                            height={r.h}
-                            fill="rgb(163, 163, 163)"
-                            style={{
-                              transformOrigin: `${r.x}px ${r.y + r.h / 2}px`,
-                              transform: "scaleX(0)",
-                              animation: `logoBarFill 0.5s ease-out ${i * 0.6}s forwards`,
-                            }}
-                          />
+                          <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill="rgb(163, 163, 163)" style={{ transformOrigin: `${r.x}px ${r.y + r.h / 2}px`, transform: "scaleX(0)", animation: `logoBarFill 0.5s ease-out ${i * 0.6}s forwards` }} />
                         ))}
                       </svg>
                       <div className="flex items-center gap-2">
-                        <div
-                          className="w-1.5 h-1.5 rounded-full bg-neutral-400"
-                          style={{ animation: "loadBlink 1.2s ease-in-out infinite" }}
-                        />
+                        <div className="w-1.5 h-1.5 rounded-full bg-neutral-400" style={{ animation: "loadBlink 1.2s ease-in-out infinite" }} />
                         <span className="text-neutral-500 text-xs font-mono tracking-wider">
                           document.link establishing
                         </span>
@@ -1588,7 +894,7 @@ const CorePage = () => {
               )}
             </div>
           </div>
-          {/* System.View expand panel — under left 60% */}
+          {/* System.View expand panel */}
           <div
             className="shrink-0 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative mt-3"
             style={{
@@ -1599,99 +905,7 @@ const CorePage = () => {
               zIndex: analyzeOpen ? 45 : undefined,
             }}
           >
-            {/* Gene hover tooltip */}
-            <div
-              className="absolute pointer-events-none"
-              style={{
-                bottom: "100%",
-                left: "50%",
-                transform: "translateX(-50%)",
-                zIndex: 60,
-                marginBottom: 6,
-                opacity: emHovered !== null ? 1 : 0,
-                transition: "opacity 150ms ease",
-              }}
-            >
-              <div className="flex" style={{ width: 660 }}>
-                <div className="bg-white flex flex-col justify-between p-4" style={{ width: 300, height: 110 }}>
-                  <span className="text-[9px] tracking-[0.3em] text-neutral-400 font-mono uppercase">
-                    {emHoveredSection !== null ? EM_SECTION_LABELS[emHoveredSection] : "\u00A0"}
-                  </span>
-                  <h3 className="text-3xl font-bold text-neutral-900 leading-none">
-                    {emHoveredSection !== null ? EM_SECTION_NAMES[emHoveredSection] : "\u00A0"}
-                  </h3>
-                </div>
-                <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style={{ width: 360, height: 110 }}>
-                  <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
-                    {emHoveredSection !== null ? `SGQA_RF_${EM_SECTION_CODES[emHoveredSection]}` : "\u00A0"}
-                  </span>
-                  <p className="text-sm leading-relaxed text-neutral-600 line-clamp-3">
-                    {emHoveredSection !== null ? EM_SECTION_PROMPTS[emHoveredSection] : "\u00A0"}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="w-full flex-1 rounded-lg border border-neutral-600 flex items-start overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)" }}>
-              <div className="shrink-0 self-stretch flex flex-col items-center py-3 gap-2" style={{ width: 28, paddingLeft: 6 }}>
-                <span className="text-[7px] font-mono uppercase tracking-[0.15em] text-neutral-500 shrink-0" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>Scroll</span>
-                <div className="flex flex-col items-center gap-2 flex-1 justify-center">
-                  {[0,1,2,3,4,5,6].map((i) => (
-                    <div key={i} style={{ width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: "6px solid rgb(163,163,163)", animation: `runwayBlink 2s ease-in-out infinite ${i * 0.25}s` }} />
-                  ))}
-                </div>
-              </div>
-              <div className="flex-shrink-0 self-stretch relative" style={{ width: 150 }}>
-                <div className="absolute inset-0 overflow-y-auto scrollbar-hide flex flex-col items-center">
-                  <div className="shrink-0" style={{ minHeight: 12 }} />
-                  {ROLE_NAMES.map((name, i) => (
-                    <RoleItem key={name} name={name} selected={emSelected === i} onClick={() => emHandleSelect(i)} />
-                  ))}
-                  <div className="shrink-0" style={{ minHeight: "20%" }} />
-                </div>
-                <div className="absolute top-0 left-0 right-0 h-6 pointer-events-none z-10" style={{ background: "linear-gradient(to bottom, rgb(48,48,48), transparent)" }} />
-                <div className="absolute bottom-0 left-0 right-0 h-6 pointer-events-none z-10" style={{ background: "linear-gradient(to top, rgb(48,48,48), transparent)" }} />
-              </div>
-              <div className="shrink-0 self-stretch flex items-center justify-center pt-3 pb-3 px-3">
-                <svg height={90} width={90 * (emTotalW / emSvgH)} viewBox={`0 0 ${emTotalW} ${emSvgH}`} xmlns="http://www.w3.org/2000/svg">
-                  {emRects.map((r) => {
-                    const isMutateTarget = emMutateTarget === r.section;
-                    const staggerSwitch = r.i * EM_COL_STAGGER;
-                    const staggerMutate = emLocalIdx(r.i, r.section) * EM_MUTATE_STAGGER;
-                    if (emSwitchPhase === "out-start" || emSwitchPhase === "out-run") {
-                      const go = emSwitchPhase === "out-run";
-                      return (<rect key={`sw-out-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={emGetFill(r.section)} style={{ transform: go ? "translateY(-50px)" : "translateY(0)", opacity: go ? 0 : 1, transition: go ? `transform ${EM_ANIM_MS}ms ease ${staggerSwitch}ms, opacity ${EM_ANIM_MS}ms ease ${staggerSwitch}ms` : "none" }} />);
-                    }
-                    if (emSwitchPhase === "in-start" || emSwitchPhase === "in-run") {
-                      const go = emSwitchPhase === "in-run";
-                      return (<rect key={`sw-in-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={emGetFill(r.section)} style={{ transform: go ? "translateY(0)" : "translateY(50px)", opacity: go ? 1 : 0, transition: go ? `transform ${EM_ANIM_MS}ms ease ${staggerSwitch}ms, opacity ${EM_ANIM_MS}ms ease ${staggerSwitch}ms` : "none" }} />);
-                    }
-                    if (isMutateTarget) {
-                      if (emMutatePhase === "flash-start" || emMutatePhase === "flash-run") {
-                        const go = emMutatePhase === "flash-run";
-                        return (<rect key={`m-out-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={go ? EM_MUTATE_COLOR : emGetFill(r.section)} style={{ transition: go ? `fill ${EM_ANIM_MS}ms ease ${staggerMutate}ms` : "none" }} />);
-                      }
-                      if (emMutatePhase === "settle-start" || emMutatePhase === "settle-run") {
-                        const go = emMutatePhase === "settle-run";
-                        return (<rect key={`m-in-${r.i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill={go ? EM_SETTLED_COLOR : EM_MUTATE_COLOR} style={{ transition: go ? `fill ${EM_FADE_MS}ms ease ${staggerMutate}ms` : "none" }} />);
-                      }
-                    }
-                    return (<rect key={r.i} x={r.x} y={r.y} width={r.w} height={r.h} fill={emGetFill(r.section)} style={{ transition: `fill ${emMutated.has(r.section) ? EM_FADE_MS : 200}ms ease` }} onMouseEnter={() => setEmHovered(r.section)} onMouseLeave={() => setEmHovered(null)} cursor="pointer" />);
-                  })}
-                </svg>
-              </div>
-              <div className="flex-1 min-w-0 self-stretch grid grid-cols-2 grid-rows-2 gap-1.5 pt-3 pb-3 pr-3 pl-1">
-                <div className="bg-neutral-50 flex items-center justify-center gap-1 overflow-hidden px-1">
-                  <div className="w-1.5 h-1.5 bg-lime-400 rounded-full shrink-0" style={{ animation: "runwayBlink 2s ease-in-out infinite" }} />
-                  <span className="text-neutral-900 text-[9px] tracking-[0.08em] font-mono uppercase truncate">Daemon.Working</span>
-                </div>
-                <button onClick={emHandleMutate} disabled={emIsBusy || emMutated.size >= EM_SECTIONS.length} className="flex items-center justify-center bg-neutral-900 border border-neutral-600 text-neutral-400 text-[10px] tracking-[0.1em] font-mono uppercase hover:text-lime-400 hover:border-lime-400 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">Mutate</button>
-                <div className="bg-neutral-50 flex items-center justify-center gap-1 overflow-hidden px-1">
-                  <div className="w-1.5 h-1.5 bg-lime-400 rounded-full shrink-0" style={{ animation: "runwayBlink 2s ease-in-out infinite 0.5s" }} />
-                  <span className="text-neutral-900 text-[9px] tracking-[0.08em] font-mono uppercase truncate">Supervisor.Working</span>
-                </div>
-                <button onClick={handleReset} className="flex items-center justify-center bg-neutral-900 border border-neutral-600 text-neutral-400 text-[10px] tracking-[0.1em] font-mono uppercase hover:text-lime-400 hover:border-lime-400 transition-colors cursor-pointer">Reset</button>
-              </div>
-            </div>
+            <EmissionPanel onReset={handleReset} />
             <div onClick={() => setAnalyzeOpen(false)} onMouseEnter={() => setCollapseHover(true)} onMouseLeave={() => setCollapseHover(false)} className="relative flex items-center justify-center select-none cursor-pointer shrink-0" style={{ width: 240, height: 24, marginTop: -1 }}>
               <div className="absolute inset-0 transition-all duration-300" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: collapseHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)" }} />
               <div className="absolute transition-all duration-300" style={{ top: 0, left: 1, right: 1, bottom: 1, clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: collapseHover ? "rgb(255, 255, 255)" : "rgb(48, 48, 48)" }} />
@@ -1705,71 +919,33 @@ const CorePage = () => {
             <div className="flex-1 flex items-center justify-center min-h-0">
               <AnimatePresence mode="wait">
                 {!devilDead ? (
-                  <motion.div
-                    key="devil"
-                    initial={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
+                  <motion.div key="devil" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                     <DevilHead dissolving={devilDissolving} laughing={phase === "scrambling" && carouselIdx === 1} />
                   </motion.div>
                 ) : terminateKilled ? (
-                  <motion.div
-                    key="slayed"
-                    className="flex flex-col items-center gap-3"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  >
-                    <span
-                      className="text-neutral-100 tracking-[0.25em] uppercase"
-                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
-                    >
+                  <motion.div key="slayed" className="flex flex-col items-center gap-3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
+                    <span className="text-neutral-100 tracking-[0.25em] uppercase" style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}>
                       Daemon Slayed
                     </span>
                   </motion.div>
                 ) : postSecureTerminate ? (
-                  <motion.div
-                    key="datawipe"
-                    className="flex flex-col items-center gap-3"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  >
-                    <span
-                      className="text-neutral-100 tracking-[0.25em] uppercase"
-                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
-                    >
+                  <motion.div key="datawipe" className="flex flex-col items-center gap-3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
+                    <span className="text-neutral-100 tracking-[0.25em] uppercase" style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}>
                       Data.Wipe
                     </span>
                   </motion.div>
                 ) : (
-                  <motion.div
-                    key="secure"
-                    className="flex flex-col items-center gap-5"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  >
-                    <span
-                      className="text-neutral-100 tracking-[0.25em] uppercase"
-                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
-                    >
+                  <motion.div key="secure" className="flex flex-col items-center gap-5" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }}>
+                    <span className="text-neutral-100 tracking-[0.25em] uppercase" style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}>
                       Secure
                     </span>
                     <div className="flex shadow-2xl cursor-pointer" onClick={() => setSaving(true)}>
                       <div className="bg-white flex flex-col justify-between p-4" style={{ width: 140, height: 90 }}>
-                        <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
-                          INSTA_00_STG01-1
-                        </span>
-                        <span className="text-2xl font-medium text-neutral-900 leading-tight">
-                          Save
-                        </span>
+                        <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">INSTA_00_STG01-1</span>
+                        <span className="text-2xl font-medium text-neutral-900 leading-tight">Save</span>
                       </div>
                       <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style={{ width: 100, height: 90 }}>
-                        <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
-                          SGQA_RF_00
-                        </span>
+                        <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">SGQA_RF_00</span>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src="/download--01.svg" alt="" className="w-12 h-12 self-center" style={{ marginTop: 10 }} />
                       </div>
@@ -1782,44 +958,18 @@ const CorePage = () => {
               <div className="shrink-0 border-t border-neutral-600/50 h-10 relative overflow-hidden">
                 <AnimatePresence mode="wait">
                   {phase === "loading" && loadSlide === 0 && (
-                    <motion.div
-                      key="load-await"
-                      className="absolute inset-0 flex items-center px-5 gap-2.5"
-                      initial={{ y: 8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -8, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
+                    <motion.div key="load-await" className="absolute inset-0 flex items-center px-5 gap-2.5" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }}>
                       <div className="flex space-x-1 items-center">
                         {[0, 1, 2].map((i) => (
-                          <motion.div
-                            key={i}
-                            className="bg-neutral-400 rounded-full h-1.5 w-1.5"
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
-                          />
+                          <motion.div key={i} className="bg-neutral-400 rounded-full h-1.5 w-1.5" animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }} />
                         ))}
                       </div>
-                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
-                        Awaiting Scrambled Doc
-                      </span>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">Awaiting Scrambled Doc</span>
                     </motion.div>
                   )}
-
                   {phase === "loading" && loadSlide === 1 && (
-                    <motion.div
-                      key="load-upload"
-                      className="absolute inset-0 flex items-center px-5 gap-2"
-                      initial={{ y: 8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -8, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
-                      <motion.div
-                        className="bg-neutral-400 rounded-full h-1.5 w-1.5 shrink-0"
-                        animate={{ opacity: [0.35, 0.7, 0.35] }}
-                        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                      />
+                    <motion.div key="load-upload" className="absolute inset-0 flex items-center px-5 gap-2" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }}>
+                      <motion.div className="bg-neutral-400 rounded-full h-1.5 w-1.5 shrink-0" animate={{ opacity: [0.35, 0.7, 0.35] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }} />
                       <span className="text-[10px] font-mono text-neutral-300 shrink-0">Biopsy.md</span>
                       <span className="text-[10px] font-mono text-neutral-500 tracking-tight shrink-0">
                         [{Array.from({ length: UPLOAD_SEGMENTS }, (_, i) => (i < loadFilled ? "⣿" : "⣀")).join("")}]
@@ -1829,171 +979,48 @@ const CorePage = () => {
                       </span>
                     </motion.div>
                   )}
-
                   {phase === "scrambling" && carouselIdx === 0 && (
-                    <motion.div
-                      key="scr-await"
-                      className="absolute inset-0 flex items-center px-5 gap-2.5"
-                      initial={{ y: 8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -8, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
+                    <motion.div key="scr-await" className="absolute inset-0 flex items-center px-5 gap-2.5" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }}>
                       <div className="flex space-x-1 items-center">
                         {[0, 1, 2].map((i) => (
-                          <motion.div
-                            key={i}
-                            className="bg-neutral-400 rounded-full h-1.5 w-1.5"
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
-                          />
+                          <motion.div key={i} className="bg-neutral-400 rounded-full h-1.5 w-1.5" animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }} />
                         ))}
                       </div>
-                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">
-                        Awaiting Scrambled Doc
-                      </span>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">Awaiting Scrambled Doc</span>
                     </motion.div>
                   )}
-
                   {phase === "scrambling" && carouselIdx === 1 && (
-                    <motion.div
-                      key="scr-taunt"
-                      className="absolute inset-0 flex items-center px-5 gap-2.5"
-                      initial={{ y: 8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -8, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
+                    <motion.div key="scr-taunt" className="absolute inset-0 flex items-center px-5 gap-2.5" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }}>
                       <div className="flex space-x-1 items-center">
                         {[0, 1, 2].map((i) => (
-                          <motion.div
-                            key={i}
-                            className="bg-neutral-400 rounded-full h-1.5 w-1.5"
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
-                          />
+                          <motion.div key={i} className="bg-neutral-400 rounded-full h-1.5 w-1.5" animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }} />
                         ))}
                       </div>
-                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-400">
-                        You&apos;re Toast
-                      </span>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-400">You&apos;re Toast</span>
                     </motion.div>
                   )}
-
                   {phase === "exposed" && (
-                    <motion.div
-                      key="unscrambling"
-                      className="absolute inset-0 flex items-center px-5 gap-2.5"
-                      initial={{ y: 8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -8, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
+                    <motion.div key="unscrambling" className="absolute inset-0 flex items-center px-5 gap-2.5" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }}>
                       <div className="flex space-x-1 items-center">
                         {[0, 1, 2].map((i) => (
-                          <motion.div
-                            key={i}
-                            className="rounded-full h-1.5 w-1.5"
-                            style={{ backgroundColor: "rgb(163, 230, 53)" }}
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
-                          />
+                          <motion.div key={i} className="rounded-full h-1.5 w-1.5" style={{ backgroundColor: "rgb(163, 230, 53)" }} animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }} />
                         ))}
                       </div>
-                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(163, 230, 53)" }}>
-                        Unscrambling
-                      </span>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(163, 230, 53)" }}>Unscrambling</span>
                     </motion.div>
                   )}
-
                   {phase === "settled" && (
-                    <motion.div
-                      key="failed"
-                      className="absolute inset-0 flex items-center px-5 gap-2.5"
-                      initial={{ y: 8, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -8, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
+                    <motion.div key="failed" className="absolute inset-0 flex items-center px-5 gap-2.5" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }}>
                       <div className="w-1.5 h-1.5 rounded-full bg-neutral-300" />
-                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-300">
-                        Couldn&apos;t Unscramble
-                      </span>
+                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-300">Couldn&apos;t Unscramble</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             )}
           </div>
-          {/* Connection.Check expand panel — under right 40% */}
-          <div
-            className="shrink-0 flex flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative mt-3"
-            style={{
-              height: connOpen ? 150 : 0,
-              opacity: connOpen ? 1 : 0,
-              transform: connOpen ? "translateY(0)" : "translateY(40px)",
-              overflow: "hidden",
-              zIndex: connOpen ? 45 : undefined,
-            }}
-          >
-            <div className="w-full flex-1 rounded-lg border border-neutral-600 flex flex-col overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)" }}>
-              <style>{`
-                @keyframes helixScrollH {
-                  0% { transform: translateX(0); }
-                  100% { transform: translateX(-25%); }
-                }
-              `}</style>
-              {/* Horizontal helix */}
-              <div className="flex-1 w-full relative overflow-hidden">
-                <div
-                  style={{ animation: "helixScrollH 10s linear infinite" }}
-                  className="flex flex-row items-center h-full"
-                >
-                  {[...Array(4)].map((_, dup) => {
-                    const bases = ["T", "C", "G", "A", "G", "A", "T", "C", "G", "T", "A", "C"];
-                    const comps: Record<string, string> = { T: "A", A: "T", C: "G", G: "C" };
-                    const steps = 12;
-                    return bases.map((b, i) => {
-                      const t = (i % steps) / steps;
-                      const raw = Math.sin(t * Math.PI);
-                      const spread = Math.pow(raw, 0.6);
-                      const gap = Math.round(spread * 12);
-                      const c = comps[b];
-                      if (gap === 0) {
-                        return (
-                          <div key={`${dup}-${i}`} className="flex flex-col items-center justify-center font-unique text-[10px] text-neutral-500 shrink-0" style={{ width: 20 }}>
-                            <span>{b}</span>
-                            <span>{c}</span>
-                          </div>
-                        );
-                      }
-                      return (
-                        <div key={`${dup}-${i}`} className="flex flex-col items-center justify-center font-unique text-[10px] text-neutral-500 shrink-0" style={{ width: 20 }}>
-                          <span>{b}</span>
-                          {Array.from({ length: gap }).map((_, di) => (
-                            <span key={di} className="text-[6px] text-neutral-600 leading-[0.6]">·</span>
-                          ))}
-                          <span>{c}</span>
-                        </div>
-                      );
-                    });
-                  })}
-                </div>
-                <div className="absolute top-0 bottom-0 left-0 w-10 pointer-events-none z-10" style={{ background: "linear-gradient(to right, rgb(48,48,48) 20%, transparent)" }} />
-                <div className="absolute top-0 bottom-0 right-0 w-10 pointer-events-none z-10" style={{ background: "linear-gradient(to left, rgb(48,48,48) 20%, transparent)" }} />
-              </div>
-              {/* Status bar */}
-              <div className="shrink-0 px-4 py-2 flex items-center gap-2 border-t border-neutral-600">
-                <div className="w-1.5 h-1.5 rounded-full bg-lime-400" style={{ animation: "runwayBlink 2s ease-in-out infinite" }} />
-                <span className="text-[10px] tracking-[0.15em] font-mono uppercase text-neutral-500">Websocket.Connected</span>
-              </div>
-            </div>
-            <div onClick={() => setConnOpen(false)} onMouseEnter={() => setConnCollapseHover(true)} onMouseLeave={() => setConnCollapseHover(false)} className="relative flex items-center justify-center select-none cursor-pointer shrink-0" style={{ width: 200, height: 24, marginTop: -1 }}>
-              <div className="absolute inset-0 transition-all duration-300" style={{ clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: connCollapseHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)" }} />
-              <div className="absolute transition-all duration-300" style={{ top: 0, left: 1, right: 1, bottom: 1, clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)", background: connCollapseHover ? "rgb(255, 255, 255)" : "rgb(48, 48, 48)" }} />
-              <span className="relative z-10 text-[9px] tracking-[0.2em] font-mono uppercase transition-colors duration-300" style={{ color: connCollapseHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}>Collapse</span>
-            </div>
-          </div>
+          {/* Connection.Check expand panel */}
+          <ConnectionCheck open={connOpen} onCollapse={() => setConnOpen(false)} />
           </div>
         </div>
 
@@ -2058,7 +1085,7 @@ const CorePage = () => {
         `}</style>
       </div>
 
-      {/* System.View trapezoid — absolute at page bottom, under left 60% */}
+      {/* System.View trapezoid */}
       {!analyzeOpen && (
         <div
           className="absolute bottom-0 z-40 flex flex-col items-center"
@@ -2081,7 +1108,7 @@ const CorePage = () => {
         </div>
       )}
 
-      {/* Connection.Check trapezoid — absolute at page bottom, under right 40% */}
+      {/* Connection.Check trapezoid */}
       {!connOpen && (
         <div
           className="absolute bottom-0 z-40 flex flex-col items-center"
@@ -2130,7 +1157,6 @@ const CorePage = () => {
               <span style={{ animation: "saveDot 1.4s ease-in-out infinite 0.25s" }}>.</span>
               <span style={{ animation: "saveDot 1.4s ease-in-out infinite 0.5s" }}>.</span>
             </div>
-
             <div className="flex items-center gap-10">
               <svg viewBox="0 0 40 80" width="48" height="96">
                 <circle cx="20" cy="12" r="8" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
@@ -2138,17 +1164,11 @@ const CorePage = () => {
                 <rect x="12" y="52" width="6" height="20" rx="2" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
                 <rect x="22" y="52" width="6" height="20" rx="2" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
               </svg>
-
               <div className="relative" style={{ width: 160, height: 6 }}>
                 {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div
-                    key={i}
-                    className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-lime-400"
-                    style={{ left: 0, animation: `saveParticle 1.6s linear infinite ${i * 0.26}s` }}
-                  />
+                  <div key={i} className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-lime-400" style={{ left: 0, animation: `saveParticle 1.6s linear infinite ${i * 0.26}s` }} />
                 ))}
               </div>
-
               <svg viewBox="0 0 40 80" width="48" height="96">
                 <circle cx="20" cy="12" r="8" fill="rgb(163,230,53)" />
                 <rect x="10" y="24" width="20" height="24" rx="2" fill="rgb(163,230,53)" />
@@ -2156,21 +1176,14 @@ const CorePage = () => {
                 <rect x="22" y="52" width="6" height="20" rx="2" fill="rgb(163,230,53)" />
               </svg>
             </div>
-
             <div className="text-center space-y-2 h-12">
               {savePhase >= 1 && (
-                <p
-                  className="text-lime-400 text-[11px] font-mono tracking-[0.2em] uppercase"
-                  style={{ animation: "saveFadeIn 400ms ease-out" }}
-                >
+                <p className="text-lime-400 text-[11px] font-mono tracking-[0.2em] uppercase" style={{ animation: "saveFadeIn 400ms ease-out" }}>
                   Secure File Saved
                 </p>
               )}
               {savePhase >= 2 && (
-                <p
-                  className="text-neutral-500 text-[11px] font-mono tracking-[0.15em]"
-                  style={{ animation: "saveFadeIn 400ms ease-out" }}
-                >
+                <p className="text-neutral-500 text-[11px] font-mono tracking-[0.15em]" style={{ animation: "saveFadeIn 400ms ease-out" }}>
                   Maximised context minimised risk
                 </p>
               )}
