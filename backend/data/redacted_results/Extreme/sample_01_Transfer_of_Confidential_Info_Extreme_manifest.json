@@ -1,0 +1,110 @@
+[
+  {
+    "original": "GH-REC-XFER-9012",
+    "redacted": "the document reference number",
+    "category": "IDENTIFIER",
+    "reasoning": "This is a unique identifier for the document. The abstraction uses the document's own label 'DOC REF' to create a contextually fitting reference."
+  },
+  {
+    "original": "Mr. Robert Rodriguez",
+    "redacted": "the subject",
+    "category": "NAME",
+    "reasoning": "The document introduces this individual as 'the subject' in the first paragraph. Using this term maintains consistency and provides a clear, abstract reference."
+  },
+  {
+    "original": "GH-ID-SYS.ref-MRN-19470198-FIN",
+    "redacted": "the Record ID Sequence",
+    "category": "IDENTIFIER",
+    "reasoning": "The original text explicitly labels this string as 'Record ID Sequence'. Using this label as the abstraction is the most direct and context-aware replacement."
+  },
+  {
+    "original": "23/08/2007",
+    "redacted": "the date of birth",
+    "category": "DATE",
+    "reasoning": "This date is explicitly identified as the 'Date of Birth (DOB)'. The abstraction 'the date of birth' is a direct and accurate description."
+  },
+  {
+    "original": "6 Mill Lane",
+    "redacted": "the primary residence",
+    "category": "ADDRESS",
+    "reasoning": "The document describes this location as the 'Primary residence'. The abstraction 'the primary residence' fits seamlessly into the sentence structure."
+  },
+  {
+    "original": "Birmingham",
+    "redacted": "the municipal jurisdiction",
+    "category": "ADDRESS",
+    "reasoning": "The text states this location falls within 'the municipal jurisdiction of...'. Using this phrase as the abstraction is derived directly from the surrounding context."
+  },
+  {
+    "original": "60 242",
+    "redacted": "the Postal Service Code",
+    "category": "ADDRESS",
+    "reasoning": "The document labels this number as the 'Postal Service Code', making this the most fitting and contextually appropriate abstraction."
+  },
+  {
+    "original": "HP-44787915",
+    "redacted": "the account identifier",
+    "category": "IDENTIFIER",
+    "reasoning": "The text introduces this value as an 'account identifier'. The abstraction uses this exact description for a natural replacement."
+  },
+  {
+    "original": "26/06/2025",
+    "redacted": "the initial assessment date",
+    "category": "DATE",
+    "reasoning": "This date is associated with the 'initial assessment' mentioned in the same sentence. The abstraction 'the initial assessment date' is therefore precise and contextual."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the facility",
+    "category": "INSTITUTION",
+    "reasoning": "'the facility' is a standard, context-aware abstraction for a hospital or medical center, used consistently for all mentions to maintain coherence."
+  },
+  {
+    "original": "20/12/2025",
+    "redacted": "the admission date",
+    "category": "DATE",
+    "reasoning": "This date is explicitly linked to the patient's 'admission' in the text. 'the admission date' is the most accurate description for both instances."
+  },
+  {
+    "original": "24/12/2025",
+    "redacted": "the discharge date",
+    "category": "DATE",
+    "reasoning": "This date corresponds to the 'formal discharge' mentioned in the same sentence. The abstraction 'the discharge date' is a direct and clear replacement."
+  },
+  {
+    "original": "Robert Rodriguez",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "In this context, referring to the individual as 'the patient' is a standard and appropriate abstraction that fits the clinical nature of the document."
+  },
+  {
+    "original": "555-376-5714",
+    "redacted": "the patient's listed contact number",
+    "category": "PHONE_NUMBER",
+    "reasoning": "The first instance of this number is described as 'the patient's listed contact number'. Using this description for both instances provides context and maintains consistency."
+  },
+  {
+    "original": "<robert.rodriguez@example.com>",
+    "redacted": "the address on file",
+    "category": "EMAIL",
+    "reasoning": "The document refers to this as 'the address on file', making it a perfect contextual replacement that preserves the sentence's meaning."
+  },
+  {
+    "original": "555-769-7359",
+    "redacted": "the fax line",
+    "category": "FAX_NUMBER",
+    "reasoning": "The text describes this as 'the fax line listed for the referring doctor's office'. 'the fax line' is a concise and accurate abstraction."
+  },
+  {
+    "original": "Dr William Rodriguez",
+    "redacted": "the referring physician",
+    "category": "NAME",
+    "reasoning": "This individual is identified as 'the original referring physician'. Using 'the referring physician' as the abstraction is contextually accurate and consistent."
+  },
+  {
+    "original": "Dr Robert Williams",
+    "redacted": "another physician",
+    "category": "NAME",
+    "reasoning": "This name is mentioned as someone to whom the report should not be forwarded. 'another physician' correctly abstracts the identity while preserving the instruction's intent."
+  }
+]

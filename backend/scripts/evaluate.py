@@ -7,14 +7,12 @@ import sys
 import time
 from pathlib import Path
 
-# Allow running as script: python scripts/evaluate.py (backend root on path)
-_backend_root = Path(__file__).resolve().parent.parent
-if str(_backend_root) not in sys.path:
-    sys.path.insert(0, str(_backend_root))
+# Ensure project root is in path
+sys.path.append(str(Path(__file__).parent.parent.parent))
 
-from src.graph.flow import create_arl_workflow
-from src.memory.agent_memory import close_memory_store
-from src.prompts.store import get_prompt
+from backend.src.graph.flow import create_arl_workflow
+from backend.src.memory.agent_memory import close_memory_store
+from backend.src.prompts.store import get_prompt
 
 
 def _parse_args():
@@ -28,6 +26,12 @@ def _parse_args():
         "--profile-cprofile",
         action="store_true",
         help="Run the workflow under cProfile and print top 40 by cumulative time (implies --profile for timing summary).",
+    )
+    p.add_argument(
+        "--iterations",
+        type=int,
+        default=10,
+        help="Maximum number of ARL iterations per document.",
     )
     return p.parse_args()
 
@@ -59,7 +63,7 @@ def run_evaluation():
     # Configure initial state based on RedactionState structure
     initial_state = {
         "original_text": original_text,
-        "max_iterations": 3,
+        "max_iterations": args.iterations,
         "iteration": 0,
         "scrambler_prompt": get_prompt("scrambler"),
         "descrambler_prompt": get_prompt("descrambler"),

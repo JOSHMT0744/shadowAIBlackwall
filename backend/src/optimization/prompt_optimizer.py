@@ -16,7 +16,7 @@ import os
 
 import dspy
 
-from src.prompts.store import SCRAMBLER_IMMUTABLE_GOAL
+from backend.src.prompts.store import SCRAMBLER_IMMUTABLE_GOAL
 
 # Input length caps to keep DSPy context small and reduce LM output length (avoid truncation).
 _MAX_FINDINGS_CHARS = 500
