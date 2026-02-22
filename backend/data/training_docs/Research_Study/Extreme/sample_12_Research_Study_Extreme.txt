@@ -1,0 +1,51 @@
+A Longitudinal Analysis of Post-Surgical Mobility Metrics in Orthopedic Patients: A Case Cohort Study
+
+**Publication ID:** JHS-2024-08B
+**Affiliation:** The Orthopedic Research Division, General Hospital Research Collective.
+
+**1.0 Abstract**
+
+This paper presents findings from a longitudinal study examining recovery trajectories in post-operative orthopedic patients. We analyze mobility data, patient-reported outcomes, and clinical notes over an extended period. The study methodology is detailed through an illustrative case cohort, focusing on the data integration from initial referral to long-term follow-up, providing a framework for future research.
+
+**2.0 Methodology & Participant Selection**
+
+Participant recruitment for this IRB-approved study (Protocol #7B-GH-Ortho) was initiated in Q4 2024. Candidates were selected from a pool of patients scheduled for procedures at affiliated centers. A key selection case is outlined below to illustrate the data collection protocol.
+
+>> **Case Study Exemplar: JM-481**
+>>
+>> The subject, a female patient born on 14/05/1983, was identified following a referral from a primary care physician. This specific referral, crucial for establishing the baseline, was submitted by Dr Mary Johnson. The file was processed under the health system's internal tracking identifier HP-57302078. The foundational clinical assessment which confirmed study eligibility, despite being a routine check, took place on 04/10/2024. This date marks the beginning of our pre-operative data monitoring.
+
+**3.0 Data Collection Protocol**
+
+Baseline data was extracted from the subject's Electronic Health Record. The subject's unique medical record number (CaseID_ALPHA_MRN-48125163_B) was used to link disparate data sources. The procedure admission date (05/01/2025) was set well in advance, allowing for extensive pre-operative data gathering. The study's primary observation window is projected to end on the patient's final review date, currently scheduled for 19/01/2026.
+
+**3.2 Communication & Follow-up**
+
+All study-related communications were logged.
+For instance, the initial welcome call was placed to the participant's primary contact number:
+555-902-7607.
+Further digital correspondence was archived (see Appendix A). The participant's engagement was tracked via these logs.
+
+**4.0 Cohort Demographics**
+
+Our cohort represents a diverse geographic sample. The exemplar participant,
+Jennifer
+Martinez,
+resides within the target metropolitan area. The address on file,
+79 Church Road,
+is located in a suburban sector of
+Leeds
+(postal zone
+82 109). This provides a valuable data point for our environmental factors analysis. The subject Jennifer Martinez was admitted to the main city-center facility, General Hospital, for the procedure. The intake at this specific General Hospital branch on 05/01/2025 initiated the primary phase of data collection.
+
+**5.0 Discussion and Clinical Context**
+
+The collaborative nature of this study was essential. Regular updates and summary reports were provided to the primary referring doctor, Dr Mary Johnson, throughout the study's initial phase to ensure continuity of care. This was particularly important given the subject's intake was at a different location (General Hospital) than the initial consultation clinic. A secondary manual confirmation of the subject's contact details was performed prior to the first follow-up appointment; the phone number 555-902-7607 was verified as active.
+
+---
+**Appendix A: Data Sources & Footnotes**
+
+- EHR Data extracted from the Mainframe system at the central campus.
+- Referral notes dated October 4, 2024 (see archive ref: 04/10/2024.log for full text).
+- [1] Digital Communication Archive: All email exchanges, including initial consent forms sent to the address jennifer.martinez@example.com, were included in the dataset for sentiment analysis.
+- [2] Admission/Discharge/Transfer (ADT) feed from General Hospital.

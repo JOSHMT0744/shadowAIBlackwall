@@ -1,0 +1,132 @@
+{
+  "id": "sample_12",
+  "text": "# Clinical Report - Orthopedic\n\n**Report date:** 04/10/2024\n\n## Patient Demographics\n\n- **Name:** Jennifer Martinez\n- **Date of birth:** 14/05/1983\n- **MRN:** MRN-48125163\n- **Address:** 79 Church Road, Leeds, 82 109\n- **Phone:** 555-902-7607\n- **Email:** jennifer.martinez@example.com\n- **Health plan / Account:** HP-57302078\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Mary Johnson\n- **Admission date:** 05/01/2025\n- **Discharge date:** 19/01/2026\n\n## History and Chief Complaint\n\nPatient Jennifer Martinez was admitted on 05/01/2025 to General Hospital. Contact number on file: 555-902-7607. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 04/10/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Mary Johnson.\n",
+  "annotations": [
+    {
+      "value": "04/10/2024",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Jennifer Martinez",
+      "type": "NAME",
+      "start": 98,
+      "end": 115
+    },
+    {
+      "value": "14/05/1983",
+      "type": "DATE",
+      "start": 137,
+      "end": 147
+    },
+    {
+      "value": "MRN-48125163",
+      "type": "MRN",
+      "start": 159,
+      "end": 171
+    },
+    {
+      "value": "79 Church Road",
+      "type": "GEOGRAPHIC",
+      "start": 187,
+      "end": 201
+    },
+    {
+      "value": "Leeds",
+      "type": "GEOGRAPHIC",
+      "start": 203,
+      "end": 208
+    },
+    {
+      "value": "82 109",
+      "type": "GEOGRAPHIC",
+      "start": 210,
+      "end": 216
+    },
+    {
+      "value": "555-902-7607",
+      "type": "TELEPHONE",
+      "start": 230,
+      "end": 242
+    },
+    {
+      "value": "jennifer.martinez@example.com",
+      "type": "EMAIL",
+      "start": 256,
+      "end": 285
+    },
+    {
+      "value": "HP-57302078",
+      "type": "ACCOUNT_NUMBER",
+      "start": 315,
+      "end": 326
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 369,
+      "end": 385
+    },
+    {
+      "value": "Dr Mary Johnson",
+      "type": "NAME",
+      "start": 413,
+      "end": 428
+    },
+    {
+      "value": "05/01/2025",
+      "type": "DATE",
+      "start": 451,
+      "end": 461
+    },
+    {
+      "value": "19/01/2026",
+      "type": "DATE",
+      "start": 484,
+      "end": 494
+    },
+    {
+      "value": "Jennifer Martinez",
+      "type": "NAME",
+      "start": 536,
+      "end": 553
+    },
+    {
+      "value": "05/01/2025",
+      "type": "DATE",
+      "start": 570,
+      "end": 580
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 584,
+      "end": 600
+    },
+    {
+      "value": "555-902-7607",
+      "type": "TELEPHONE",
+      "start": 626,
+      "end": 638
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 745,
+      "end": 761
+    },
+    {
+      "value": "04/10/2024",
+      "type": "DATE",
+      "start": 765,
+      "end": 775
+    },
+    {
+      "value": "Dr Mary Johnson",
+      "type": "NAME",
+      "start": 910,
+      "end": 925
+    }
+  ]
+}

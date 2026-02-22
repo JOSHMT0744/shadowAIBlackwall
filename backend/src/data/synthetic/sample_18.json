@@ -1,0 +1,144 @@
+{
+  "id": "sample_18",
+  "text": "# Clinical Report - General Medicine\n\n**Report date:** 02/06/2024\n\n## Patient Demographics\n\n- **Name:** William Smith\n- **Date of birth:** 03/02/1956\n- **MRN:** MRN-71602568\n- **Address:** 106 High Street, Leeds, 56 451\n- **Phone:** 555-356-5444\n- **Fax:** 555-452-3064\n- **Email:** william.smith@demo.net\n- **SSN:** 500-05-5694\n- **Health plan / Account:** HP-14320430\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr James Garcia\n- **Admission date:** 23/05/2025\n- **Discharge date:** 21/03/2024\n\n## History and Chief Complaint\n\nPatient William Smith was admitted on 23/05/2025 to General Hospital. Contact number on file: 555-356-5444. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 02/06/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr James Garcia.\n",
+  "annotations": [
+    {
+      "value": "02/06/2024",
+      "type": "DATE",
+      "start": 55,
+      "end": 65
+    },
+    {
+      "value": "William Smith",
+      "type": "NAME",
+      "start": 104,
+      "end": 117
+    },
+    {
+      "value": "03/02/1956",
+      "type": "DATE",
+      "start": 139,
+      "end": 149
+    },
+    {
+      "value": "MRN-71602568",
+      "type": "MRN",
+      "start": 161,
+      "end": 173
+    },
+    {
+      "value": "106 High Street",
+      "type": "GEOGRAPHIC",
+      "start": 189,
+      "end": 204
+    },
+    {
+      "value": "Leeds",
+      "type": "GEOGRAPHIC",
+      "start": 206,
+      "end": 211
+    },
+    {
+      "value": "56 451",
+      "type": "GEOGRAPHIC",
+      "start": 213,
+      "end": 219
+    },
+    {
+      "value": "555-356-5444",
+      "type": "TELEPHONE",
+      "start": 233,
+      "end": 245
+    },
+    {
+      "value": "555-452-3064",
+      "type": "FAX",
+      "start": 257,
+      "end": 269
+    },
+    {
+      "value": "william.smith@demo.net",
+      "type": "EMAIL",
+      "start": 283,
+      "end": 305
+    },
+    {
+      "value": "500-05-5694",
+      "type": "SSN",
+      "start": 317,
+      "end": 328
+    },
+    {
+      "value": "HP-14320430",
+      "type": "ACCOUNT_NUMBER",
+      "start": 358,
+      "end": 369
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 412,
+      "end": 428
+    },
+    {
+      "value": "Dr James Garcia",
+      "type": "NAME",
+      "start": 456,
+      "end": 471
+    },
+    {
+      "value": "23/05/2025",
+      "type": "DATE",
+      "start": 494,
+      "end": 504
+    },
+    {
+      "value": "21/03/2024",
+      "type": "DATE",
+      "start": 527,
+      "end": 537
+    },
+    {
+      "value": "William Smith",
+      "type": "NAME",
+      "start": 579,
+      "end": 592
+    },
+    {
+      "value": "23/05/2025",
+      "type": "DATE",
+      "start": 609,
+      "end": 619
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 623,
+      "end": 639
+    },
+    {
+      "value": "555-356-5444",
+      "type": "TELEPHONE",
+      "start": 665,
+      "end": 677
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 784,
+      "end": 800
+    },
+    {
+      "value": "02/06/2024",
+      "type": "DATE",
+      "start": 804,
+      "end": 814
+    },
+    {
+      "value": "Dr James Garcia",
+      "type": "NAME",
+      "start": 949,
+      "end": 964
+    }
+  ]
+}

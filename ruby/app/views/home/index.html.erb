@@ -1,0 +1,15 @@
+<div class="h-screen w-screen bg-cyber-dark flex flex-col items-center justify-center overflow-hidden relative" data-controller="intro">
+  <!-- Black Tile Wave Wipe Grid -->
+  <div data-intro-target="tileGrid" class="absolute inset-0 z-50 pointer-events-none grid grid-cols-10 grid-rows-10">
+    <!-- Tiles will be injected here via Stimulus -->
+  </div>
+
+  <div class="z-10 text-center cursor-pointer select-none group" data-action="click->intro#lock">
+    <h1 data-intro-target="text" class="text-6xl md:text-8xl font-mono tracking-tighter text-gray-500 group-hover:text-cyber-blue transition-colors duration-300">
+      XXXXXXXXX
+    </h1>
+    <p class="mt-4 text-xs font-mono text-gray-700 tracking-[0.5em] uppercase opacity-50 group-hover:opacity-100 transition-opacity">
+      Establish Connection
+    </p>
+  </div>
+</div>

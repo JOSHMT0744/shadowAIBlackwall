@@ -1,0 +1,30 @@
+**Clinical Trial Plan/Report**
+
+**Protocol ID:** PROTOCOL-XYZ-123
+**Report Date:** 11/06/2024
+**Status:** ACTIVE
+
+**1.0 Subject Information**
+
+*   **Subject Name:** Mary Smith
+*   **Date of Birth:** 19/03/1984
+*   **Medical Record Number (MRN):** MRN-07625936
+*   **Full Address:** 80 Oak Lane, Manchester, 21 869
+*   **Primary Phone:** 555-053-4761
+*   **Email:** mary.smith@test.org
+*   **Fax:** 555-867-5698
+
+**2.0 Trial Administration Details**
+
+*   **Principal Investigator:** Dr Robert Miller
+*   **Clinical Site:** General Hospital
+
+**3.0 Trial Enrollment and Schedule**
+
+*   **Screening Date:** 11/06/2024
+*   **Enrollment Date:** 25/06/2024
+*   **Anticipated Study End Date:** 21/01/2025
+
+**4.0 Enrollment Summary**
+
+This report confirms the enrollment of subject Mary Smith into the PROTOCOL-XYZ-123 study. Enrollment was finalized on 25/06/2024 at the General Hospital site. All baseline assessments were conducted at General Hospital. The subject's provided contact number is 555-053-4761. The study is being overseen by Dr Robert Miller.

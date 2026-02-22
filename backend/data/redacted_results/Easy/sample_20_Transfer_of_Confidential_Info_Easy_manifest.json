@@ -1,0 +1,98 @@
+[
+  {
+    "original": "27/01/2026",
+    "redacted": "the date of transfer",
+    "category": "DATE",
+    "reasoning": "This abstraction replaces the specific date of the information transfer with a contextual reference to the event, maintaining the document's purpose without disclosing the exact date."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the sending facility",
+    "category": "INSTITUTION",
+    "reasoning": "This abstraction describes the role of the institution in this specific transaction (transferring records) without revealing its name."
+  },
+  {
+    "original": "Dr Linda Davis",
+    "redacted": "the receiving physician",
+    "category": "NAME",
+    "reasoning": "This abstraction identifies the individual's professional role as the recipient of the information, which is the key context, rather than their personal name."
+  },
+  {
+    "original": "John Smith",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is a standard, context-aware abstraction for an individual who is the subject of medical records."
+  },
+  {
+    "original": "MRN-22745758",
+    "redacted": "the patient's medical record number",
+    "category": "MRN",
+    "reasoning": "This abstraction describes the type of unique identifier being referenced without disclosing the number itself."
+  },
+  {
+    "original": "24/09/2006",
+    "redacted": "the patient's date of birth",
+    "category": "DATE",
+    "reasoning": "This abstraction replaces the specific date of birth with a description of the data field, which is sufficient for the context of a summary."
+  },
+  {
+    "original": "532-97-3150",
+    "redacted": "the patient's social security number",
+    "category": "SSN",
+    "reasoning": "This abstraction describes the type of unique government identifier without revealing the sensitive number."
+  },
+  {
+    "original": "HP-14081950",
+    "redacted": "the patient's health plan account number",
+    "category": "ACCOUNT_NUMBER",
+    "reasoning": "This abstraction describes the purpose of the unique identifier in relation to the patient's health plan, avoiding disclosure of the account number."
+  },
+  {
+    "original": "26 Church Road, Birmingham, 96 189",
+    "redacted": "the patient's address",
+    "category": "ADDRESS",
+    "reasoning": "This abstraction replaces the full street address, city, and zip code with a general reference to the patient's place of residence."
+  },
+  {
+    "original": "john.smith@example.com",
+    "redacted": "the patient's email address",
+    "category": "EMAIL",
+    "reasoning": "This abstraction describes the type of contact information provided without revealing the actual email address."
+  },
+  {
+    "original": "555-244-0631",
+    "redacted": "a contact number",
+    "category": "PHONE_NUMBER",
+    "reasoning": "This abstraction replaces the specific phone number with a generic reference to its function as a contact method."
+  },
+  {
+    "original": "555-685-7659",
+    "redacted": "a fax number",
+    "category": "FAX_NUMBER",
+    "reasoning": "This abstraction replaces the specific fax number with a generic reference to its function as a contact method."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the treating facility",
+    "category": "INSTITUTION",
+    "reasoning": "This abstraction describes the role of the institution in the patient's clinical history (providing treatment) without revealing its name."
+  },
+  {
+    "original": "06/04/2024",
+    "redacted": "the admission date",
+    "category": "DATE",
+    "reasoning": "This abstraction replaces the specific date of admission with a contextual reference to the clinical event."
+  },
+  {
+    "original": "13/01/2026",
+    "redacted": "the discharge date",
+    "category": "DATE",
+    "reasoning": "This abstraction replaces the specific date of discharge with a contextual reference to the clinical event."
+  },
+  {
+    "original": "27/01/2026",
+    "redacted": "the date of the final assessment",
+    "category": "DATE",
+    "reasoning": "This abstraction replaces a specific date within the clinical summary with a description of the event that occurred on that day."
+  }
+]

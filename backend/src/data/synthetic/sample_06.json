@@ -1,0 +1,138 @@
+{
+  "id": "sample_06",
+  "text": "# Clinical Report - Discharge Summary\n\n**Report date:** 11/04/2024\n\n## Patient Demographics\n\n- **Name:** Elizabeth Rodriguez\n- **Date of birth:** 09/10/1983\n- **MRN:** MRN-09632827\n- **Address:** 40 High Street, Leeds, 57 177\n- **Phone:** 555-110-2709\n- **Fax:** 555-421-0406\n- **Email:** elizabeth.rodriguez@test.org\n- **SSN:** 935-79-7717\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr William Williams\n- **Admission date:** 25/02/2025\n- **Discharge date:** 21/09/2025\n\n## History and Chief Complaint\n\nPatient Elizabeth Rodriguez was admitted on 25/02/2025 to General Hospital. Contact number on file: 555-110-2709. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 11/04/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr William Williams.\n",
+  "annotations": [
+    {
+      "value": "11/04/2024",
+      "type": "DATE",
+      "start": 56,
+      "end": 66
+    },
+    {
+      "value": "Elizabeth Rodriguez",
+      "type": "NAME",
+      "start": 105,
+      "end": 124
+    },
+    {
+      "value": "09/10/1983",
+      "type": "DATE",
+      "start": 146,
+      "end": 156
+    },
+    {
+      "value": "MRN-09632827",
+      "type": "MRN",
+      "start": 168,
+      "end": 180
+    },
+    {
+      "value": "40 High Street",
+      "type": "GEOGRAPHIC",
+      "start": 196,
+      "end": 210
+    },
+    {
+      "value": "Leeds",
+      "type": "GEOGRAPHIC",
+      "start": 212,
+      "end": 217
+    },
+    {
+      "value": "57 177",
+      "type": "GEOGRAPHIC",
+      "start": 219,
+      "end": 225
+    },
+    {
+      "value": "555-110-2709",
+      "type": "TELEPHONE",
+      "start": 239,
+      "end": 251
+    },
+    {
+      "value": "555-421-0406",
+      "type": "FAX",
+      "start": 263,
+      "end": 275
+    },
+    {
+      "value": "elizabeth.rodriguez@test.org",
+      "type": "EMAIL",
+      "start": 289,
+      "end": 317
+    },
+    {
+      "value": "935-79-7717",
+      "type": "SSN",
+      "start": 329,
+      "end": 340
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 383,
+      "end": 399
+    },
+    {
+      "value": "Dr William Williams",
+      "type": "NAME",
+      "start": 427,
+      "end": 446
+    },
+    {
+      "value": "25/02/2025",
+      "type": "DATE",
+      "start": 469,
+      "end": 479
+    },
+    {
+      "value": "21/09/2025",
+      "type": "DATE",
+      "start": 502,
+      "end": 512
+    },
+    {
+      "value": "Elizabeth Rodriguez",
+      "type": "NAME",
+      "start": 554,
+      "end": 573
+    },
+    {
+      "value": "25/02/2025",
+      "type": "DATE",
+      "start": 590,
+      "end": 600
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 604,
+      "end": 620
+    },
+    {
+      "value": "555-110-2709",
+      "type": "TELEPHONE",
+      "start": 646,
+      "end": 658
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 765,
+      "end": 781
+    },
+    {
+      "value": "11/04/2024",
+      "type": "DATE",
+      "start": 785,
+      "end": 795
+    },
+    {
+      "value": "Dr William Williams",
+      "type": "NAME",
+      "start": 930,
+      "end": 949
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+CONFIDENTIAL: FOR INTERNAL USE ONLY
+Protocol ID: GH-NEURO-04B-PILOT
+Version: 3.1a
+Effective Date: 28/06/2025
+
+*** CLINICAL TRIAL & INVESTIGATIONAL PLAN ***
+
+Title: A Phase IV, Multi-Center, Observational Study on the Long-Term Neurological Outcomes Following Standard Ischemic Stroke Care (Project "RECOVERY")
+
+1.0 Introduction and Rationale
+
+This document outlines the protocol for Project "RECOVERY", an observational study sponsored by NeuroGen Innovations. The primary objective is to collect real-world data from patients previously treated at facilities such as General
+Hospital. The study will retrospectively analyze patient journeys to inform future therapeutic development. We acknowledge the preliminary data analysis support provided by Dr Robert Garcia and his team.
+
+2.0 Study Objectives
+Primary: To assess long-term patient-reported outcomes 1-5 years post-discharge.
+Secondary: To identify demographic and clinical predictors of said outcomes. A key target demographic is patients managed under plans like HP-55032107.
+
+3.0 Subject Selection and Withdrawal
+
+3.1 Inclusion Criteria
+- Aged 30-75 at time of initial event.
+- Confirmed diagnosis of ischemic stroke.
+- Prior treatment at a participating center (e.g., General Hospital).
+
+3.2 Exclusion Criteria
+- Participation in a conflicting interventional trial.
+- Inability to provide informed consent.
+
+3.3 Example Candidate Profile for Site Training
+To aid in site training for chart abstraction, we will use a de-identified sample profile based on an anonymized record from the General Hospital data pool.
+Consider a subject, born 28/04/1990, whose record (ref: MRN-75761649) indicates a stable history. This profile, representing a patient like Linda
+Rodriguez, is ideal for our initial cohort. Historical data points, such as an admission on 14/11/2025, will be used to test our data capture forms. The discharge date of 22/02/2025 in the source file appears anomalous and is flagged for review during validation; this is precisely the kind of data inconsistency this study aims to clarify.
+
+4.0 Study Procedures & Data Management
+
+4.1 Data Abstraction
+Data will be abstracted from existing medical records. No new patient contact will be made without explicit consent. For historical data queries, the coordinating center at General Hospital will be the primary point of contact.
+A crucial step is verifying patient demographics for longitudinal tracking. For example, a partial address string like "58 Station Road...
+Bristol" needs to be geocoded without the full identifier (e.g., "59 917") being stored in the analytical dataset.
+
+4.2 Communication Protocol
+- All official study communication must be conducted via the secure portal.
+- For site setup queries, contact the lead CRA. An internal kickoff email was sent by linda.rodriguez@test.org on this matter.
+- The site's primary contact number on file from a prior study was 555-
+978-3056, this MUST be re-verified.
+- Legacy Systems Note: The old site fax number (555-667-6398) is decommissioned and any documents sent there are not considered received.
+
+5.0 Appendices
+
+Appendix A: Sample Data Flagging Log
+
+| Log Date     | Originator       | Record ID          | Issue Description                                                                    |
+|--------------|------------------|--------------------|--------------------------------------------------------------------------------------|
+| 28/06/2025   | System Audit     | MRN-75761649       | Discharge date (22/02/2025) precedes admission (14/11/2025). Manual review required. |
+| 28/06/2025   | Dr Robert Garcia | All G.H. Records   | Query regarding batch import of patient names. Test case: "Linda Rodriguez".         |
+|--------------|------------------|--------------------|--------------------------------------------------------------------------------------|
+
+DOCUMENT END. Checked by L.R. on 28/06/2025.
+This plan supersedes all previous versions. Do not distribute outside of authorized personnel.

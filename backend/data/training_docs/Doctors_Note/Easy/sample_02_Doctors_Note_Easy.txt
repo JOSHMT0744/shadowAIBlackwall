@@ -1,0 +1,31 @@
+Dr William Jones
+General Hospital
+Practice Fax: 555-867-1107
+
+**PATIENT MEDICAL NOTE**
+
+**Patient Information**
+Name: Patricia Brown
+Date of Birth: 01/11/1933
+MRN: MRN-83736607
+SSN: 736-01-1754
+Address: 40 Station Road, Cardiff, 67 241
+Phone: 555-419-2654
+Email: patricia.brown@demo.net
+Health Plan Account: HP-20823499
+
+**Date of Service:** 31/03/2024
+
+**Subject:** Routine follow-up visit.
+
+This note is regarding patient Patricia Brown.
+
+Patient was seen at General Hospital on 31/03/2024 for a routine follow-up assessment. We reviewed her medical history, including her discharge from General Hospital on 13/06/2024 and her upcoming scheduled admission on 02/01/2025.
+
+Patient is stable and presents no acute complaints today.
+
+**Plan:**
+Continue current management. We will contact the patient at her phone number, 555-419-2654, to schedule her next review.
+
+Signed,
+Dr William Jones

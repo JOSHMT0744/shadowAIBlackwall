@@ -1,0 +1,42 @@
+**Clinical Trial Enrollment Plan - Protocol CTP-451-B**
+
+**Document Version:** 1.2
+**Status:** FINAL
+**Date:** 02/06/2024
+
+**1.0 Subject Identification**
+
+This document pertains to the planned enrollment of a single subject into the CTP-451-B "Cardio-Resilience" study.
+
+- **Subject Name:** William Smith
+- **Date of Birth:** 03/02/1956
+- **Assigned Study ID:** CTP-451-B-008
+- **Contact Number:** 555-356-5444 (Primary)
+- **Email for Correspondence:** william.smith@demo.net
+
+**2.0 Background and Referral**
+
+The subject was referred for consideration by his primary physician, Dr James Garcia, following a routine check-up. The patient, William Smith, has a clinical history on file at General Hospital which makes him a suitable candidate for this trial.
+
+A preliminary records review was completed on 21/03/2024, confirming the subject meets all initial inclusion criteria. The subject's medical record number for cross-referencing is MRN-71602568.
+
+**3.0 Enrollment and Study Schedule**
+
+- **Projected Enrollment Date:** 23/05/2025
+- **Location:** Clinical Trials Unit, General Hospital
+
+The subject is scheduled for his initial screening and consent visit on the morning of 23/05/2025 at the General Hospital research wing. Following successful consent and screening, he will be formally enrolled.
+
+**4.0 Administrative Information**
+
+For administrative and reimbursement purposes, the following information is recorded:
+
+- **Home Address:** 106 High Street, Leeds. Postcode: 56 451.
+- **Social Security Number (for Stipend Payments):** 500-05-5694
+- **Health Plan ID:** HP-14320430
+
+All signed documents and consent forms should be transmitted to the coordinating center via secure fax at 555-452-3064.
+
+**5.0 Communication Plan**
+
+Dr James Garcia will be kept informed of the subject's progress throughout the trial. A notification of this enrollment plan was sent to his office on 02/06/2024. All urgent on-site matters at General Hospital related to this participant should be directed to the study coordinator. If there are any issues with scheduling, the site team has been authorized to contact the participant directly at 555-356-5444.

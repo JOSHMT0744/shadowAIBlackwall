@@ -1,0 +1,19 @@
+CONFIDENTIAL - CLINICAL TRIAL PROTOCOL GH-OSTEO-4B
+
+Study Title: A Phase III, Randomized, Double-Blind, Placebo-Controlled Study to Evaluate the Efficacy and Safety of Bisphosphonate XR in Postmenopausal Women with Osteopenia.
+
+Principal Investigator: Dr Mary Garcia, General Hospital
+
+Version Date: 15/01/2026
+
+1.0 Subject Enrollment and Demographics
+
+Enrollment for this study is ongoing. The following record pertains to a key subject enrolled in the initial cohort. Patinet identification is critical for longitudinal data integrity. Subject: Patricia Miller, MRN-93521817. DOB: 10/10/1967. The patient was initially screened for eligibility following a referral from Dr Mary Garcia after a routine admission to General Hospital on 18/06/2025 for an unrelated complaint. The subject's health plan HP-94087437 was verified for coverage of standard care procedures outside of the study protocol. The patient's file shows a discharge date of 10/04/2025 which is a clear clerical eror given the admission date and must be corrected in the source record system.
+
+2.0 Inclusion Criteria and Contact Verification
+
+To be included, subjects must be post-menopausal females between 55-75 years of age. Subject Patricia Miller meets this criteria. A key logistical requirement is a stable residence for the duration of the 24-month study; the subject's provided address is 198 High Street, Durham, 64 951. All study-related communication, including visit reminders and potential adverse event follow-ups, will be directed to the subject’s registered mobile number 555-280-6321. For non-urgent matters and transmission of digital consent forms, the email address patricia.miller@demo.net is on file.
+
+3.0 Study Protocol and Procedures
+
+Following the initial intake on 18/06/2025, the subject was randomized to the active treatment arm. A baseline DEXA scan was performed at General Hospital. All subsequent visits are scheduled at 6-month intervals. The most recent follow-up visit and data collection point for this report occured on 15/01/2026. Data shows stable bone mineral density with no significant adverse events reported by the subject, whose file MRN-93521817 is cross-referenced in the central database. For any queries regarding this specific participant's case file please direct communication to the site coordinator, copying the primary investigator, all relevant records from the General Hospital admission should be appended. The subject's emergency contact can be reached at 555-280-6321.

@@ -1,0 +1,28 @@
+CONFIDENTIAL INFORMATION TRANSFER
+
+DATE: the transfer date
+TO: the recipient physician
+FROM: the sending facility
+FAX: the recipient's fax number
+
+SUBJECT: Transfer of Records for Patient: the patient, the patient's medical record number
+
+PATIENT DETAILS
+
+*   Full Name: the patient
+*   Date of Birth: the patient's date of birth
+*   Medical Record Number (MRN): the patient's medical record number
+*   Address: the patient's address
+*   Primary Phone: the patient's primary phone number
+*   Email Address: the patient's email address
+
+CASE INFORMATION
+
+*   Referring Physician: the referring physician
+*   Treating Facility: the treating facility
+*   Admission Date: the admission date
+*   Discharge Date: the discharge date
+
+MESSAGE
+
+Attached are the records for the patient regarding his stay at the treating facility starting the admission date. A discharge summary was completed on the completion date. The patient can be reached at the patient's primary phone number. Please direct any inquiries to our records department.

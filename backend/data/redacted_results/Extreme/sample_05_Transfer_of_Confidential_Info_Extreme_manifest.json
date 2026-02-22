@@ -1,0 +1,236 @@
+[
+  {
+    "original": "07/07/2025",
+    "redacted": "the transmission date",
+    "category": "DATE",
+    "reasoning": "This date is in the transmission manifest header and is abstracted as 'the transmission date' to describe its function in the document."
+  },
+  {
+    "original": "Gen. Hosp.",
+    "redacted": "the sending facility",
+    "category": "INSTITUTION_NAME",
+    "reasoning": "This is the name of the sending hospital. It is abstracted as 'the sending facility' to describe its role in the data transfer."
+  },
+  {
+    "original": "Dr Michael Williams",
+    "redacted": "the authorizing physician",
+    "category": "NAME",
+    "reasoning": "This is the name of the authorizing doctor. The abstraction 'the authorizing physician' is used to reflect this specific role in the context of the transmission manifest."
+  },
+  {
+    "original": "Durham Specialist Group",
+    "redacted": "the receiving group",
+    "category": "INSTITUTION_NAME",
+    "reasoning": "This is the name of the receiving medical group. It is abstracted as 'the receiving group' to describe its role in the data transfer."
+  },
+  {
+    "original": "555-432-9811",
+    "redacted": "the confirmation fax number",
+    "category": "FAX_NUMBER",
+    "reasoning": "This is a fax number used for confirmation. The abstraction 'the confirmation fax number' clearly states its purpose."
+  },
+  {
+    "original": "MRN-34935658",
+    "redacted": "the patient's medical record number",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "This is a unique medical record number for the patient. It is abstracted as 'the patient's medical record number' to describe its content."
+  },
+  {
+    "original": "06/07/2025",
+    "redacted": "the request date",
+    "category": "DATE",
+    "reasoning": "This date refers to when the electronic request was filed. It is abstracted as 'the request date' to reflect this context."
+  },
+  {
+    "original": "Patricia Miller",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the name of the patient who is the subject of the document. The abstraction 'the patient' is a standard and contextually appropriate replacement."
+  },
+  {
+    "original": "July 4th, 1962",
+    "redacted": "the patient's date of birth",
+    "category": "DATE",
+    "reasoning": "This is the patient's date of birth. The abstraction 'the patient's date of birth' is a direct and clear description."
+  },
+  {
+    "original": "HP-10423879",
+    "redacted": "our system ID",
+    "category": "ACCOUNT_NUMBER",
+    "reasoning": "This is a unique system identifier for the consent forms. It is abstracted as 'our system ID' to fit the sentence structure 'archived under our system ID'."
+  },
+  {
+    "original": "26/12/2024",
+    "redacted": "the care commencement date",
+    "category": "DATE",
+    "reasoning": "This date marks the beginning of the period of care. The abstraction 'the care commencement date' accurately describes its significance."
+  },
+  {
+    "original": "C_R_774",
+    "redacted": "the operator ID",
+    "category": "UNIQUE_IDENTIFIER",
+    "reasoning": "This is a unique identifier for the operator who performed the verification. It is abstracted as 'the operator ID'."
+  },
+  {
+    "original": "06/07/2025 11:30 EST",
+    "redacted": "the verification timestamp",
+    "category": "DATE",
+    "reasoning": "This is the specific date and time of the identity verification. The abstraction 'the verification timestamp' describes its function."
+  },
+  {
+    "original": "5384",
+    "redacted": "the last four digits of the Social Security Number",
+    "category": "SOCIAL_SECURITY_NUMBER",
+    "reasoning": "This is a partial Social Security Number. The abstraction 'the last four digits of the Social Security Number' is a precise description."
+  },
+  {
+    "original": "527-37-5384",
+    "redacted": "the full Social Security Number",
+    "category": "SOCIAL_SECURITY_NUMBER",
+    "reasoning": "This is a full Social Security Number. The abstraction 'the full Social Security Number' clearly identifies it."
+  },
+  {
+    "original": "555-995-3445",
+    "redacted": "the primary contact number",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "This is the patient's primary phone number. The abstraction 'the primary contact number' is used to describe its role in the verification log."
+  },
+  {
+    "original": "555-995-3440",
+    "redacted": "a secondary contact number",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "This is another phone number for the patient. The abstraction 'a secondary contact number' distinguishes it from the primary one."
+  },
+  {
+    "original": "77 Oak Lane",
+    "redacted": "the last known address",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This is a street address. In the context of the verification log, it is abstracted as 'the last known address'."
+  },
+  {
+    "original": "PO Box 921",
+    "redacted": "a prior address",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This is a P.O. Box address flagged as outdated. The abstraction 'a prior address' reflects this status."
+  },
+  {
+    "original": "Miller, Patricia",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the patient's name in 'Last, First' format. It is consistently abstracted as 'the patient'."
+  },
+  {
+    "original": "GH-ADM-26122024",
+    "redacted": "the admission reference number",
+    "category": "UNIQUE_IDENTIFIER",
+    "reasoning": "This is a unique identifier for the patient's admission. The abstraction 'the admission reference number' describes its purpose."
+  },
+  {
+    "original": "07/07/2025",
+    "redacted": "the planned discharge date",
+    "category": "DATE",
+    "reasoning": "This date, appearing alongside the admission reference, indicates the planned discharge. The abstraction 'the planned discharge date' is contextually appropriate."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the facility",
+    "category": "INSTITUTION_NAME",
+    "reasoning": "This is the name of the hospital where care was provided. It is abstracted as 'the facility' for general reference."
+  },
+  {
+    "original": "Dr Michael Williams",
+    "redacted": "the referring physician",
+    "category": "NAME",
+    "reasoning": "In this context, the doctor is the source of the referral. The abstraction 'the referring physician' accurately reflects this role."
+  },
+  {
+    "original": "26/12/2024",
+    "redacted": "the initial consult date",
+    "category": "DATE",
+    "reasoning": "This date is specified as when the initial consultation occurred. The abstraction 'the initial consult date' is a direct description."
+  },
+  {
+    "original": "General Hospital cardiology wing",
+    "redacted": "the facility's cardiology wing",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This is a specific location within the hospital. The abstraction 'the facility's cardiology wing' removes the hospital name while retaining the departmental context."
+  },
+  {
+    "original": "06/07/2025",
+    "redacted": "the final review date",
+    "category": "DATE",
+    "reasoning": "This date refers to when the final review was performed. The abstraction 'the final review date' is context-specific."
+  },
+  {
+    "original": "07/04/2025",
+    "redacted": "a procedural report date",
+    "category": "DATE",
+    "reasoning": "This date is associated with a different procedural report. The abstraction 'a procedural report date' clarifies its distinct nature."
+  },
+  {
+    "original": "Dr. Williams",
+    "redacted": "the primary consulting physician",
+    "category": "NAME",
+    "reasoning": "This is a partial name of the doctor, identified here as the primary consultant. The abstraction 'the primary consulting physician' reflects this stated role."
+  },
+  {
+    "original": "HP-10423879",
+    "redacted": "the account number",
+    "category": "ACCOUNT_NUMBER",
+    "reasoning": "This identifier is explicitly labeled as 'Account' in the billing ledger. The abstraction 'the account number' is a direct replacement."
+  },
+  {
+    "original": "MRN-34935658",
+    "redacted": "the subject medical record number",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "This MRN is labeled as 'Subject MRN' in the billing ledger. The abstraction 'the subject medical record number' reflects this label."
+  },
+  {
+    "original": "77 Oak Lane",
+    "redacted": "the mailing address",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This street address is listed under 'Mailing Information'. The abstraction 'the mailing address' is contextually appropriate."
+  },
+  {
+    "original": "Durham",
+    "redacted": "the city",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This is a city name, a geographic subdivision smaller than a state. It is abstracted as 'the city'."
+  },
+  {
+    "original": "07 186",
+    "redacted": "the postal code",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This is a postal code associated with the mailing address. It is abstracted as 'the postal code'."
+  },
+  {
+    "original": "patricia.miller@example.com",
+    "redacted": "the patient's email address",
+    "category": "EMAIL_ADDRESS",
+    "reasoning": "This is the patient's email address. The abstraction 'the patient's email address' is a direct description."
+  },
+  {
+    "original": "555-995-3445",
+    "redacted": "the primary voice contact number",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "This phone number is labeled as 'Voice (Primary)'. The abstraction 'the primary voice contact number' reflects this specific label."
+  },
+  {
+    "original": "9834-PM-20250707",
+    "redacted": "the document ID",
+    "category": "UNIQUE_IDENTIFIER",
+    "reasoning": "This is a unique identifier for the document itself. The abstraction 'the document ID' is a direct description."
+  },
+  {
+    "original": "GH-DUR-CARD",
+    "redacted": "the facility code",
+    "category": "UNIQUE_IDENTIFIER",
+    "reasoning": "This is a code associated with the facility. The abstraction 'the facility code' describes its function."
+  },
+  {
+    "original": "Dr Michael Williams",
+    "redacted": "the supervising physician",
+    "category": "NAME",
+    "reasoning": "In the document footer, the doctor is mentioned as supervising the care. The abstraction 'the supervising physician' reflects this final contextual role."
+  }
+]

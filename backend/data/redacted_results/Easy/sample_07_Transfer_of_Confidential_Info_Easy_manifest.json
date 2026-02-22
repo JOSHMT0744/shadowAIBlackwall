@@ -1,0 +1,80 @@
+[
+  {
+    "original": "General Hospital",
+    "redacted": "the facility",
+    "category": "INSTITUTIONAL_AFFILIATION",
+    "reasoning": "Refers to the medical institution where the patient was treated and from which the records originate. 'the facility' is a standard abstraction for a hospital or clinic name."
+  },
+  {
+    "original": "04/06/2025",
+    "redacted": "the transfer date",
+    "category": "DATE",
+    "reasoning": "This date appears as both the document's creation date and the date of the most recent assessment, making 'the transfer date' a suitable context-aware abstraction for both instances."
+  },
+  {
+    "original": "William Miller",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the name of the individual whose records are being transferred. 'the patient' is the most direct and contextually appropriate abstraction."
+  },
+  {
+    "original": "MRN-76443523",
+    "redacted": "the patient's medical record number",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "This is a unique identifier for the patient's medical records. The abstraction explicitly describes its function within the document."
+  },
+  {
+    "original": "20/08/1983",
+    "redacted": "the patient's date of birth",
+    "category": "DATE",
+    "reasoning": "This is the patient's specific date of birth. The abstraction 'the patient's date of birth' clearly states its purpose."
+  },
+  {
+    "original": "HP-14840751",
+    "redacted": "the patient's health plan account number",
+    "category": "ACCOUNT_NUMBER",
+    "reasoning": "This is a unique identifier for the patient's health insurance account. The abstraction describes its role accurately."
+  },
+  {
+    "original": "136 Park Avenue, Durham, 59 980",
+    "redacted": "the patient's address",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "This is the patient's full street address. 'the patient's address' is a direct and clear abstraction for this information."
+  },
+  {
+    "original": "555-071-6444",
+    "redacted": "the patient's primary phone number",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "This is the patient's primary contact telephone number. The abstraction specifies its function as the primary contact method."
+  },
+  {
+    "original": "555-380-0756",
+    "redacted": "the patient's fax number",
+    "category": "FAX_NUMBER",
+    "reasoning": "This is the patient's contact fax number. The abstraction 'the patient's fax number' is a direct description."
+  },
+  {
+    "original": "william.miller@example.com",
+    "redacted": "the patient's email address",
+    "category": "EMAIL_ADDRESS",
+    "reasoning": "This is the patient's personal email address. The abstraction clearly identifies it as such."
+  },
+  {
+    "original": "Dr Michael Rodriguez",
+    "redacted": "the referring physician",
+    "category": "NAME",
+    "reasoning": "This name is explicitly identified by the role 'Referring Physician'. The abstraction 'the referring physician' maintains this context."
+  },
+  {
+    "original": "12/03/2025",
+    "redacted": "the admission date",
+    "category": "DATE",
+    "reasoning": "This date is explicitly labeled as the 'Admission Date'. The abstraction 'the admission date' preserves this specific context."
+  },
+  {
+    "original": "20/10/2025",
+    "redacted": "the discharge date",
+    "category": "DATE",
+    "reasoning": "This date is explicitly labeled as the 'Discharge Date'. The abstraction 'the discharge date' preserves this specific context."
+  }
+]

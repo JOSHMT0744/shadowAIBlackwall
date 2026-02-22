@@ -1,0 +1,29 @@
+CONFIDENTIAL INFORMATION TRANSFER MEMORANDUM
+
+TO: Receiving Medical Records Department
+FROM: the facility Records Administration
+DATE: the transfer date
+SUBJECT: Transfer of Confidential Records for the patient, the patient's medical record number
+
+This document contains confidential patient information. Please handle it in accordance with all privacy regulations.
+
+PATIENT IDENTIFICATION
+- Full Name: the patient
+- Date of Birth: the patient's date of birth
+- Medical Record Number (MRN): the patient's medical record number
+- Health Plan Account: the patient's health plan account number
+
+CONTACT INFORMATION
+- Address: the patient's address
+- Primary Phone: the patient's primary phone number
+- Fax Number: the patient's fax number
+- Email Address: the patient's email address
+
+ENCOUNTER DETAILS
+- Treating Facility: the facility
+- Referring Physician: the referring physician
+- Admission Date: the admission date
+- Discharge Date: the discharge date
+
+SUMMARY NOTE
+This is a summary of care for the patient. He was admitted to the facility on the admission date. His contact phone number on file is the patient's primary phone number. The most recent assessment was conducted at the facility on the transfer date. A copy of that report was sent to the referring physician.

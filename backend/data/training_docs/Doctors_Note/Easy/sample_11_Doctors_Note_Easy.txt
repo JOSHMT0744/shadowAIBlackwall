@@ -1,0 +1,31 @@
+**Doctor's Note**
+
+**From the Office of:** Dr Robert Garcia
+**Facility:** General Hospital
+**Fax:** 555-667-6398
+
+**Date:** 28/06/2025
+
+**PATIENT INFORMATION**
+**Name:** Linda Rodriguez
+**Date of Birth:** 28/04/1990
+**MRN:** MRN-75761649
+**Address:** 58 Station Road, Bristol, 59 917
+**Phone:** 555-978-3056
+**Email:** linda.rodriguez@test.org
+**Health Plan:** HP-55032107
+
+**RE:** Follow-up visit on 28/06/2025
+
+This note is regarding patient Linda Rodriguez.
+
+The patient was seen today for a routine follow-up at General Hospital. This visit is in reference to her admission on 14/11/2025 and subsequent discharge on 22/02/2025 from General Hospital. The patient's contact number is 555-978-3056.
+
+**ASSESSMENT:**
+The patient is stable and no acute issues were found during the examination. This assessment is a follow-up to the admission of 14/11/2025.
+
+**PLAN:**
+Continue current management plan. Schedule a review as needed.
+
+**Signed,**
+Dr Robert Garcia

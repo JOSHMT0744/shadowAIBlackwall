@@ -1,0 +1,42 @@
+INTERNAL DRAFT - FOR REVIEW ONLY - DO NOT DISTRIBUTE
+=========================================================
+STUDY TITLE: A Longitudinal Analysis of Post-Acute Stability Metrics in Referred Populations (Protocol #GH-7B)
+PI: Stevens, A. | Co-I: Franks, B.
+Date of this Draft: **11/04/2024**
+---------------------------------------------------------
+
+### SECTION 1: PARTICIPANT PROFILE & DATA INGESTION
+
+#### 1.1: Subject Sourcing
+
+The participant was referred from the outpatient clinic at **General Hospital** following a routine consultation with their primary physician. The initial referral, submitted by **Dr William Williams**, was logged into our system for a projected study start date of **25/02/2025**. This case was assigned the internal data file path C:\protocols\active\GH-Ref\casefile_**MRN-09632827**.zip.
+
+#### 1.2: Record Reconciliation
+
+A significant point of procedural note is the temporal conflict observed in the source documentation. A summary document provided by **General Hospital** references a specific assessment date of **11/04/2024**, which predates the formal study admission date. This preliminary record is what triggered the full review. The narrative from the source record is transcribed below:
+
+> "Subject, **Elizabeth Rodriguez**, was formally processed for admission on **25/02/2025** to the main facility (**General Hospital**). The contact number provided during this intake was **555-110-2709**."
+
+The participant's core demographic data was cross-verified against multiple sources.
+DOB was confirmed as **09/10/1983**. The unique participant identifier for this study's anonymized dataset, which is derived from a legacy system index, is STUDY-PARTICIPANT.ID-REF.**935-79-7717**. This ID should not be confused with the medical record number. The subject of this case study is **Elizabeth Rodriguez**.
+
+### SECTION 2: COMMUNICATION & GEOSPATIAL LOGS
+
+#### 2.1: Contact Details
+
+Multiple contact vectors were recorded. All digital correspondence (e.g., scheduling, consent forms) was directed to the participant's provided email address: **elizabeth.rodriguez@test.org**. For hardcopy document transfer, a facsimile number was used: **555-421-0406**. All voice communication attempts are logged against the primary number on file, **555-110-2709**.
+
+#### 2.2: Address Verification
+
+The physical address required manual verification due to a parsing error in the ingestion script. The system data was fragmented:
+
+- Field `addr_line_1`: **40 High Street**
+- Field `addr_city`: **Leeds**
+- Field `addr_postcode`:
+**57 177**
+
+The concatenated address was confirmed as the participant's correct residence.
+
+### SECTION 3: STUDY CONCLUSION & RECOMMENDATIONS
+
+Data collection for this participant concluded on **21/09/2025**. A full summary and report of findings were compiled and forwarded for review. Per protocol, a copy of the final report was also sent to the original referring physician, **Dr William Williams**, for his records. Future research may explore the pre-admission stability of similar patient profiles.

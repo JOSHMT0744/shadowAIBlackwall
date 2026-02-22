@@ -1,0 +1,28 @@
+CONFIDENTIAL INFORMATION TRANSFER
+
+TO: the recipient physician
+FROM: the sending facility, Records Department
+DATE: the transfer date
+SUBJECT: Transfer of Records for the patient
+
+This document accompanies the clinical report for the patient, dated the transfer date. Please find the relevant details summarized below.
+
+Patient Demographics:
+*   Full Name: the patient
+*   Date of Birth: the patient's date of birth
+*   Medical Record Number (MRN): the patient's medical record number
+
+Contact Information:
+*   Address: the patient's address
+*   Primary Phone: the patient's primary phone number
+*   Fax: the patient's fax number
+*   Email Address: the patient's email address
+
+Clinical and Administrative Details:
+*   Health Plan Account: the patient's health plan account number
+*   Referring Physician: the referring physician
+*   Treatment Facility: the treatment facility
+*   Admission Date: the admission date
+*   Discharge Date: the discharge date
+
+The patient was admitted to the treatment facility on the admission date. The primary contact number on file is the patient's primary phone number. Please add these records to the patient's file for continuity of care.

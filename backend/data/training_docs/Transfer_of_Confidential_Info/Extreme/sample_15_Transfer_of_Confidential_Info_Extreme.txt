@@ -1,0 +1,34 @@
+**INTERNAL MEMORANDUM - CONFIDENTIAL**
+
+**TO:** Records Dept.
+**FROM:** Compliance Office
+**DATE:** 15/01/2026
+**SUBJECT:** URGENT: Data Integrity Review for Pt. File Transfer - Case ID GH-DUR-93521817
+
+Please prepare the complete file for PATIENT: Miller, Patricia (DOB: 10/10/1967) for transfer.
+This action is requested by Dr Mary Garcia's office. We need to resolve several data conflicts before release.
+
+**FILE AUDIT NOTES:**
+------------------------------------------------
+NOTE 1: The patient, Patricia Miller, was seen at the General Hospital campus for a follow-up assessment earlier today (see attached report dated 15/01/2026). The original referring physician, Dr Mary Garcia, requires the full history.
+
+NOTE 2: There is a significant data entry conflict in the system regarding admission/discharge dates for the primary stay at General Hospital. Our system log indicates an admission on 18/06/2025, but the discharge is listed as 10/04/2025. Please investigate this discrepancy. This must be corrected before the file is sent out.
+
+NOTE 3: Contact information verification required. The patient confirmed her details during a pre-assessment call.
+The transcript fragment reads:
+"...yes, that's me, Patricia Miller...
+the address is still current, one nine eight...
+198 High Street.
+...yes, in
+Durham...
+the postal code you have is correct... 64 951...
+Best phone number is my cell, that's 555-280-6321.
+You can also reach me by email for non-urgent matters at patricia dot miller at demo dot net..."
+Please ensure the primary contact record matches: {Tel: 555-280-6321; Email: patricia.miller@demo.net}.
+
+NOTE 4: Billing and account information needs to be cross-referenced.
+The primary account on file is HP-94087437.
+This account is associated with patient medical record number MRN-93521817 from her initial admission at the General Hospital on 18/06/2025.
+Please confirm all charges are correctly mapped.
+------------------------------------------------
+END OF AUDIT NOTES. ACTION REQUIRED.

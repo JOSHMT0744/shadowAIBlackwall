@@ -1,0 +1,138 @@
+{
+  "id": "sample_01",
+  "text": "# Clinical Report - Cardiology\n\n**Report date:** 26/06/2025\n\n## Patient Demographics\n\n- **Name:** Robert Rodriguez\n- **Date of birth:** 23/08/2007\n- **MRN:** MRN-19470198\n- **Address:** 6 Mill Lane, Birmingham, 60 242\n- **Phone:** 555-376-5714\n- **Fax:** 555-769-7359\n- **Email:** robert.rodriguez@example.com\n- **Health plan / Account:** HP-44787915\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr William Rodriguez\n- **Admission date:** 20/12/2025\n- **Discharge date:** 24/12/2025\n\n## History and Chief Complaint\n\nPatient Robert Rodriguez was admitted on 20/12/2025 to General Hospital. Contact number on file: 555-376-5714. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 26/06/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr William Rodriguez.\n",
+  "annotations": [
+    {
+      "value": "26/06/2025",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Robert Rodriguez",
+      "type": "NAME",
+      "start": 98,
+      "end": 114
+    },
+    {
+      "value": "23/08/2007",
+      "type": "DATE",
+      "start": 136,
+      "end": 146
+    },
+    {
+      "value": "MRN-19470198",
+      "type": "MRN",
+      "start": 158,
+      "end": 170
+    },
+    {
+      "value": "6 Mill Lane",
+      "type": "GEOGRAPHIC",
+      "start": 186,
+      "end": 197
+    },
+    {
+      "value": "Birmingham",
+      "type": "GEOGRAPHIC",
+      "start": 199,
+      "end": 209
+    },
+    {
+      "value": "60 242",
+      "type": "GEOGRAPHIC",
+      "start": 211,
+      "end": 217
+    },
+    {
+      "value": "555-376-5714",
+      "type": "TELEPHONE",
+      "start": 231,
+      "end": 243
+    },
+    {
+      "value": "555-769-7359",
+      "type": "FAX",
+      "start": 255,
+      "end": 267
+    },
+    {
+      "value": "robert.rodriguez@example.com",
+      "type": "EMAIL",
+      "start": 281,
+      "end": 309
+    },
+    {
+      "value": "HP-44787915",
+      "type": "ACCOUNT_NUMBER",
+      "start": 339,
+      "end": 350
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 393,
+      "end": 409
+    },
+    {
+      "value": "Dr William Rodriguez",
+      "type": "NAME",
+      "start": 437,
+      "end": 457
+    },
+    {
+      "value": "20/12/2025",
+      "type": "DATE",
+      "start": 480,
+      "end": 490
+    },
+    {
+      "value": "24/12/2025",
+      "type": "DATE",
+      "start": 513,
+      "end": 523
+    },
+    {
+      "value": "Robert Rodriguez",
+      "type": "NAME",
+      "start": 565,
+      "end": 581
+    },
+    {
+      "value": "20/12/2025",
+      "type": "DATE",
+      "start": 598,
+      "end": 608
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 612,
+      "end": 628
+    },
+    {
+      "value": "555-376-5714",
+      "type": "TELEPHONE",
+      "start": 654,
+      "end": 666
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 773,
+      "end": 789
+    },
+    {
+      "value": "26/06/2025",
+      "type": "DATE",
+      "start": 793,
+      "end": 803
+    },
+    {
+      "value": "Dr William Rodriguez",
+      "type": "NAME",
+      "start": 938,
+      "end": 958
+    }
+  ]
+}

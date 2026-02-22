@@ -1,0 +1,122 @@
+[
+  {
+    "original": "FWD-GH-771B-20241206",
+    "redacted": "the transmission ID",
+    "category": "ID",
+    "reasoning": "This is a unique identifier for the communication packet. 'the transmission ID' is a direct and contextually appropriate replacement."
+  },
+  {
+    "original": "06/12/2024",
+    "redacted": "the initiation date",
+    "category": "DATE",
+    "reasoning": "This date is explicitly labeled 'DATE_INITIATED'. The abstraction 'the initiation date' directly reflects this context and is used for all instances of this date."
+  },
+  {
+    "original": "Jennifer Garcia",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the patient's name. 'the patient' is a standard, context-aware abstraction that maintains the document's clinical tone."
+  },
+  {
+    "original": "HP-91804394",
+    "redacted": "the associated insurance identifier",
+    "category": "ID",
+    "reasoning": "The text explicitly labels this as 'the associated insurance identifier', making this the most accurate abstraction."
+  },
+  {
+    "original": "Garcia, Jennifer",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the patient's name presented in 'last, first' format. 'the patient' is a consistent and standard abstraction."
+  },
+  {
+    "original": "SYS-ID-990-X / MRN-53071597",
+    "redacted": "a unique identifier",
+    "category": "ID",
+    "reasoning": "This is a compound unique identifier labeled as 'Master Record No.'. 'a unique identifier' serves as a fitting general abstraction."
+  },
+  {
+    "original": "01/02/1939",
+    "redacted": "the patient's birthdate",
+    "category": "DATE",
+    "reasoning": "This is the patient's date of birth. The abstraction 'the patient's birthdate' is a direct and precise replacement based on the 'Birthdate' label."
+  },
+  {
+    "original": "01/02/1938",
+    "redacted": "an incorrect birthdate",
+    "category": "DATE",
+    "reasoning": "The document identifies this date as a 'typo entry'. The abstraction 'an incorrect birthdate' preserves this context while removing the specific PHI."
+  },
+  {
+    "original": "2021",
+    "redacted": "a prior",
+    "category": "DATE",
+    "reasoning": "This year is associated with a past event ('a 2021 intake form'). Replacing it with 'a prior' maintains the temporal context without revealing the specific year."
+  },
+  {
+    "original": "555-977-2470",
+    "redacted": "a contact number",
+    "category": "PHONE",
+    "reasoning": "This is a telephone number. 'a contact number' is a standard and appropriate abstraction for this type of PHI."
+  },
+  {
+    "original": "jennifer.garcia@demo.net",
+    "redacted": "an email address",
+    "category": "EMAIL",
+    "reasoning": "This is an email address. 'an email address' is the standard abstraction for this category of contact information."
+  },
+  {
+    "original": "Dr Mary Rodriguez",
+    "redacted": "the referring physician",
+    "category": "NAME",
+    "reasoning": "The document identifies this individual as the 'referring physician'. This abstraction is contextually derived and accurate."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the facility",
+    "category": "LOCATION",
+    "reasoning": "This is the name of a medical institution. 'the facility' is a generic yet contextually appropriate replacement used for all mentions of the hospital."
+  },
+  {
+    "original": "20/07/2024",
+    "redacted": "the start date of the current care cycle",
+    "category": "DATE",
+    "reasoning": "The text explicitly labels this as the 'Start of current care cycle'. The abstraction directly reflects this description."
+  },
+  {
+    "original": "18/07/2024",
+    "redacted": "the preliminary contact date",
+    "category": "DATE",
+    "reasoning": "The text describes this as a 'preliminary contact logged on' this date. The abstraction is derived directly from this context."
+  },
+  {
+    "original": "08/08/2025",
+    "redacted": "the projected end-of-care date",
+    "category": "DATE",
+    "reasoning": "The field is labeled 'Projected End-of-Care'. The abstraction uses this exact phrasing for clarity and accuracy."
+  },
+  {
+    "original": "MRN-53071597",
+    "redacted": "the patient's MRN",
+    "category": "ID",
+    "reasoning": "This is explicitly a Medical Record Number. 'the patient's MRN' is a precise and context-aware replacement."
+  },
+  {
+    "original": "57 Park Avenue",
+    "redacted": "a street address",
+    "category": "LOCATION",
+    "reasoning": "This is a specific street address, which is a form of geographic data smaller than a state. 'a street address' is the correct abstraction."
+  },
+  {
+    "original": "Birmingham",
+    "redacted": "the city",
+    "category": "LOCATION",
+    "reasoning": "This is a city name, a geographic subdivision smaller than a state. 'the city' is a suitable replacement."
+  },
+  {
+    "original": "97 957",
+    "redacted": "the ZIP code",
+    "category": "LOCATION",
+    "reasoning": "This is a ZIP code. 'the ZIP code' is a direct and accurate abstraction."
+  }
+]

@@ -1,0 +1,32 @@
+**General Hospital**
+*Doctor's Note*
+
+**Date:** 06/07/2025
+
+**PATIENT INFORMATION**
+*   **Name:** Patricia Miller
+*   **Date of Birth:** 07/04/1962
+*   **MRN:** MRN-34935658
+*   **Address:** 77 Oak Lane, Durham, 07 186
+*   **Phone:** 555-995-3445
+*   **Email:** patricia.miller@example.com
+*   **SSN:** 527-37-5384
+*   **Health Plan:** HP-10423879
+
+**RE: Medical Excuse for 06/07/2025**
+
+To Whom It May Concern:
+
+This note is to confirm that Patricia Miller was seen at General Hospital today for a scheduled follow-up appointment.
+
+This visit was in relation to her hospital admission on 26/12/2024. She is stable and is scheduled for discharge on 07/07/2025. Her contact number on file is 555-995-3445. The original admission was on 26/12/2024.
+
+A copy of this report from her visit at General Hospital has been forwarded to her primary physician, Dr Michael Williams.
+
+Sincerely,
+
+Dr. Emily Carter
+Attending Physician
+General Hospital
+Fax: 555-432-9811
+CC: Dr Michael Williams

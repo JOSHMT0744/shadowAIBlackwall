@@ -1,0 +1,28 @@
+Dr Mary Rodriguez
+General Hospital
+
+PATIENT INFORMATION
+Name: Jennifer Garcia
+Date of Birth: 01/02/1939
+MRN: MRN-53071597
+Address: 57 Park Avenue, Birmingham, 97 957
+Phone: 555-977-2470
+Email: jennifer.garcia@demo.net
+Health Plan: HP-91804394
+
+DATE: 06/12/2024
+
+SUBJECT: Medical Note for Jennifer Garcia
+
+To Whom It May Concern,
+
+This letter is to document that patient Jennifer Garcia was seen at General Hospital on 06/12/2024 for a routine follow-up assessment.
+
+The patient was initially admitted to General Hospital on 20/07/2024. The planned discharge is for 08/08/2025. My assessment found the patient to be in stable condition with no acute issues.
+
+She is cleared to continue with her current management. For any questions, please feel free to contact my office. The primary contact number on file for the patient is 555-977-2470.
+
+Sincerely,
+
+Dr Mary Rodriguez
+General Hospital

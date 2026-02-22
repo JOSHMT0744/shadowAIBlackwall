@@ -1,0 +1,44 @@
+INTERNAL COMMUNICATION: FORWARDING PACKET
+TRANSMISSION ID: the transmission ID
+DATE_INITIATED: the initiation date
+STATUS: PENDING_RECEIPT
+-----------------------------------------------------------
+
+SUBJECT: Urgent: Record Consolidation for Pt. Profile Migration (Ref. Case Series 4B)
+
+Per internal directive GH-Admin-2024-Q4, this transmission contains the complete, albeit fragmented, information packet for the subject the patient, whose case requires migration to the new archival system. The associated insurance identifier is the associated insurance identifier (verify against master list, not the deprecated alpha-numeric system). All subsequent data entries should be cross-referenced with this primary key.
+
+*** CLIENT DATA EXTRACT - RAW ***
+*   Identity Confirmation:
+    Primary Name.......: the patient
+    Known Aliases......: None on file.
+    Master Record No...: a unique identifier
+    Birthdate..........: the patient's birthdate (Note: System flagged a typo entry of an incorrect birthdate in a prior intake form, which was corrected).
+    Contact Protocols..: Primary is voice call to a contact number; secondary is email notice to an email address for non-urgent comms.
+
+*   Case History Log (Summary View):
+    This section summarizes key chronological milestones. Full notes are attached as appendices.
+    - Initial Referral... from the referring physician, prior to formal intake.
+    - Official Intake.... Processed at the facility.
+        - Start of current care cycle: the start date of the current care cycle.
+        NB: Do not confuse with preliminary contact logged on the preliminary contact date.
+    - Projected End-of-Care..... the projected end-of-care date (This is a soft date, subject to review).
+
+*   Administrative & Correspondence Memos:
+    A review was conducted on the initiation date at the main campus (the facility) which generated this transfer request. The report was routed to the primary referring physician on file (see entry for the referring physician).
+    All attached documents cover the period post-the start date of the current care cycle. Earlier records are stored off-site.
+    -CONTACT VERIF. NOTE-
+    A system check was run to validate pt. contact details.
+    The number a contact number has been confirmed active as of last week's system ping.
+
+*   Physical File Routing Instructions:
+    The hardcopy file dossier (Ref. the patient's MRN) must be couriered to the Records Annex.
+    The destination address for the courier service is:
+    Central Archiving,
+    c/o Temporary Intake Processing
+    a street address
+    The facility is located in the city, courier route ZIP is the ZIP code. All deliveries must be signed for by authorized personnel.
+
+-----------------------------------------------------------
+END OF TRANSMISSION
+Originating Dept: Records Mgmt, the facility

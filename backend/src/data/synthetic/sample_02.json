@@ -1,0 +1,144 @@
+{
+  "id": "sample_02",
+  "text": "# Clinical Report - Discharge Summary\n\n**Report date:** 31/03/2024\n\n## Patient Demographics\n\n- **Name:** Patricia Brown\n- **Date of birth:** 01/11/1933\n- **MRN:** MRN-83736607\n- **Address:** 40 Station Road, Cardiff, 67 241\n- **Phone:** 555-419-2654\n- **Fax:** 555-867-1107\n- **Email:** patricia.brown@demo.net\n- **SSN:** 736-01-1754\n- **Health plan / Account:** HP-20823499\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr William Jones\n- **Admission date:** 02/01/2025\n- **Discharge date:** 13/06/2024\n\n## History and Chief Complaint\n\nPatient Patricia Brown was admitted on 02/01/2025 to General Hospital. Contact number on file: 555-419-2654. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 31/03/2024. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr William Jones.\n",
+  "annotations": [
+    {
+      "value": "31/03/2024",
+      "type": "DATE",
+      "start": 56,
+      "end": 66
+    },
+    {
+      "value": "Patricia Brown",
+      "type": "NAME",
+      "start": 105,
+      "end": 119
+    },
+    {
+      "value": "01/11/1933",
+      "type": "DATE",
+      "start": 141,
+      "end": 151
+    },
+    {
+      "value": "MRN-83736607",
+      "type": "MRN",
+      "start": 163,
+      "end": 175
+    },
+    {
+      "value": "40 Station Road",
+      "type": "GEOGRAPHIC",
+      "start": 191,
+      "end": 206
+    },
+    {
+      "value": "Cardiff",
+      "type": "GEOGRAPHIC",
+      "start": 208,
+      "end": 215
+    },
+    {
+      "value": "67 241",
+      "type": "GEOGRAPHIC",
+      "start": 217,
+      "end": 223
+    },
+    {
+      "value": "555-419-2654",
+      "type": "TELEPHONE",
+      "start": 237,
+      "end": 249
+    },
+    {
+      "value": "555-867-1107",
+      "type": "FAX",
+      "start": 261,
+      "end": 273
+    },
+    {
+      "value": "patricia.brown@demo.net",
+      "type": "EMAIL",
+      "start": 287,
+      "end": 310
+    },
+    {
+      "value": "736-01-1754",
+      "type": "SSN",
+      "start": 322,
+      "end": 333
+    },
+    {
+      "value": "HP-20823499",
+      "type": "ACCOUNT_NUMBER",
+      "start": 363,
+      "end": 374
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 417,
+      "end": 433
+    },
+    {
+      "value": "Dr William Jones",
+      "type": "NAME",
+      "start": 461,
+      "end": 477
+    },
+    {
+      "value": "02/01/2025",
+      "type": "DATE",
+      "start": 500,
+      "end": 510
+    },
+    {
+      "value": "13/06/2024",
+      "type": "DATE",
+      "start": 533,
+      "end": 543
+    },
+    {
+      "value": "Patricia Brown",
+      "type": "NAME",
+      "start": 585,
+      "end": 599
+    },
+    {
+      "value": "02/01/2025",
+      "type": "DATE",
+      "start": 616,
+      "end": 626
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 630,
+      "end": 646
+    },
+    {
+      "value": "555-419-2654",
+      "type": "TELEPHONE",
+      "start": 672,
+      "end": 684
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 791,
+      "end": 807
+    },
+    {
+      "value": "31/03/2024",
+      "type": "DATE",
+      "start": 811,
+      "end": 821
+    },
+    {
+      "value": "Dr William Jones",
+      "type": "NAME",
+      "start": 956,
+      "end": 972
+    }
+  ]
+}

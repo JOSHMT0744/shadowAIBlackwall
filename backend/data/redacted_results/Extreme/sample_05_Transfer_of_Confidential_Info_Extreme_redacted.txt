@@ -1,0 +1,67 @@
+CONFIDENTIAL INFO TRANSFER PROTOCOL 7-B
+INTERNAL USE ONLY // DO NOT DISTRIBUTE
+=====================================================
+
+**SECTION 1: TRANSMISSION MANIFEST**
+
+XMIT_DATE: the transmission date // ROUTE: SECURE_FAX_GW
+FROM: Records Dept, the sending facility (Auth: the authorizing physician)
+TO: the receiving group - ATTN: Intake Coordinator
+FAX_CONFIRM_TARGET: the confirmation fax number
+SUBJECT_REF: the patient's medical record number
+
+**SECTION 2: AUTHORIZATION NOTE**
+
+Pursuant to the electronic request filed on the request date, authorization is granted for the one-time transfer of the specified records for the patient (Date of Birth: the patient's date of birth). Consent forms are digitally signed and archived under our system ID. All data herein pertains to the period of care commencing on or after the care commencement date.
+
+**SECTION 3: SUBJECT DATA PACKET (ENCRYPTED PAYLOAD)**
+
+    --- BEGIN DATA STREAM ---
+
+    <SUBSECTION 3.A: IDENTITY VERIFICATION LOG>
+    
+    Operator ID: the operator ID
+    Timestamp: the verification timestamp
+    Verification Methods Employed:
+    
+    1. KBA Question Set (Federal Taxpayer ID): Match confirmed for Social Security Number ending in the last four digits of the Social Security Number. Full identifier provided on encrypted attachment: the full Social Security Number.
+    2. Telephonic Auth (Primary Line): Successful match for the primary contact number. NOTE: Call attempt to a secondary contact number failed.
+    3. Address on File Check: Last known valid is the last known address. System flagged a prior address (a prior address) as outdated.
+
+    </SUBSECTION 3.A>
+
+    <SUBSECTION 3.B: CLINICAL SUMMARY TRANSFER>
+
+    Narrative Summary for: the patient
+    Admit Ref: the admission reference number // Discharge Planned: the planned discharge date
+    
+    The patient was admitted to the facility following a standard referral from the practice of the referring physician. The initial consult on the initial consult date was for routine follow-up. Subsequent assessments, including the final review at the facility's cardiology wing performed on the morning of the final review date, showed the patient to be in stable condition. This summary should not be confused with the procedural report dated a procedural report date, which pertains to a different matter entirely. Primary consulting physician remains the primary consulting physician.
+
+    </SUBSECTION 3.B>
+    
+    <SUBSECTION 3.C: CONTACT & BILLING LEDGER>
+    
+    Account.......................the account number
+    Subject MRN.................the subject medical record number
+    
+    Mailing Information:
+    
+    C/O: the patient
+    Addr Line 1: the mailing address
+    City/State: the city
+    Postal: the postal code
+    
+    Contact Prefs:
+    * E-Comms (NON-PHI ONLY): the patient's email address
+    * Voice (Primary): the primary voice contact number
+
+    </SUBSECTION 3.C>
+    
+    --- END DATA STREAM ---
+
+**SECTION 4: METADATA AND FOOTER**
+
+DOC_ID: the document ID // FACILITY_CODE: the facility code
+This document contains a summary of care provided at the facility under the supervision of the supervising physician.
+
+== END OF TRANSMISSION ==

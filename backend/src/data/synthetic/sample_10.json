@@ -1,0 +1,138 @@
+{
+  "id": "sample_10",
+  "text": "# Clinical Report - Orthopedic\n\n**Report date:** 21/08/2025\n\n## Patient Demographics\n\n- **Name:** Linda Garcia\n- **Date of birth:** 18/11/1964\n- **MRN:** MRN-36786780\n- **Address:** 21 Victoria St, Leeds, 62 205\n- **Phone:** 555-121-0736\n- **Fax:** 555-925-1170\n- **Email:** linda.garcia@test.org\n- **Health plan / Account:** HP-42655093\n\n## Clinical Information\n\n- **Facility:** General Hospital\n- **Referring physician:** Dr Linda Jones\n- **Admission date:** 05/01/2025\n- **Discharge date:** 07/08/2024\n\n## History and Chief Complaint\n\nPatient Linda Garcia was admitted on 05/01/2025 to General Hospital. Contact number on file: 555-121-0736. Chief complaint: routine follow-up and assessment.\n\n## Examination and Findings\n\nAssessment performed at General Hospital on 21/08/2025. No acute findings. Patient stable.\n\n## Assessment and Plan\n\nContinue current management. Next review to be scheduled. Report sent to Dr Linda Jones.\n",
+  "annotations": [
+    {
+      "value": "21/08/2025",
+      "type": "DATE",
+      "start": 49,
+      "end": 59
+    },
+    {
+      "value": "Linda Garcia",
+      "type": "NAME",
+      "start": 98,
+      "end": 110
+    },
+    {
+      "value": "18/11/1964",
+      "type": "DATE",
+      "start": 132,
+      "end": 142
+    },
+    {
+      "value": "MRN-36786780",
+      "type": "MRN",
+      "start": 154,
+      "end": 166
+    },
+    {
+      "value": "21 Victoria St",
+      "type": "GEOGRAPHIC",
+      "start": 182,
+      "end": 196
+    },
+    {
+      "value": "Leeds",
+      "type": "GEOGRAPHIC",
+      "start": 198,
+      "end": 203
+    },
+    {
+      "value": "62 205",
+      "type": "GEOGRAPHIC",
+      "start": 205,
+      "end": 211
+    },
+    {
+      "value": "555-121-0736",
+      "type": "TELEPHONE",
+      "start": 225,
+      "end": 237
+    },
+    {
+      "value": "555-925-1170",
+      "type": "FAX",
+      "start": 249,
+      "end": 261
+    },
+    {
+      "value": "linda.garcia@test.org",
+      "type": "EMAIL",
+      "start": 275,
+      "end": 296
+    },
+    {
+      "value": "HP-42655093",
+      "type": "ACCOUNT_NUMBER",
+      "start": 326,
+      "end": 337
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 380,
+      "end": 396
+    },
+    {
+      "value": "Dr Linda Jones",
+      "type": "NAME",
+      "start": 424,
+      "end": 438
+    },
+    {
+      "value": "05/01/2025",
+      "type": "DATE",
+      "start": 461,
+      "end": 471
+    },
+    {
+      "value": "07/08/2024",
+      "type": "DATE",
+      "start": 494,
+      "end": 504
+    },
+    {
+      "value": "Linda Garcia",
+      "type": "NAME",
+      "start": 546,
+      "end": 558
+    },
+    {
+      "value": "05/01/2025",
+      "type": "DATE",
+      "start": 575,
+      "end": 585
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 589,
+      "end": 605
+    },
+    {
+      "value": "555-121-0736",
+      "type": "TELEPHONE",
+      "start": 631,
+      "end": 643
+    },
+    {
+      "value": "General Hospital",
+      "type": "NAME",
+      "start": 750,
+      "end": 766
+    },
+    {
+      "value": "21/08/2025",
+      "type": "DATE",
+      "start": 770,
+      "end": 780
+    },
+    {
+      "value": "Dr Linda Jones",
+      "type": "NAME",
+      "start": 915,
+      "end": 929
+    }
+  ]
+}

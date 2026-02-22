@@ -1,0 +1,12 @@
+CONFIDENTIAL: INTER-DEPARTMENTAL TRANSFER MEMORANDUM
+
+TO: Records Dept, Attn: Dr Robert Jones
+FROM: Clinical Admin, General Hospital
+DATE: 15/10/2024
+RE: Transfer of paitent file Mary Williams for continuity of care
+
+This memo concerns the clinical file for Mary Williams, DOB 14/05/1971 whose complete record is under MRN-31404833 and her health plan account number is HP-80782991 for all billing inquiries. Please find attached the H&P and recent assesment notes.
+
+The patient's admission to General Hospital seems to be documented for 04/12/2024 which is a future date but the file note from the consult on 15/10/2024 says she was admitted on 04/12/2024 so please verify this discrepancy in the EHR, the primary physician Dr Robert Jones requested this file stat. The patient's prognosis is unremarkable with a planned discharge date of 30/06/2025 after her stay at General Hospital. The patient Mary Williams lives at 135 Station Road, Manchester, 95 366 and we have attempted to contact her for clarification on the dates via her listed telephone 555-643-3243 but have received no answer. All future corrospondence should also be copied to her email mary.williams@example.com just in case.
+
+Please ensure this inforamtion is securely logged and forwarded to the correct department for review by Dr Robert Jones. Any return faxes should be sent to our secure line at 555-376-3761 and for urgent verbal confirmation about this patient from General Hospital you can use the main ward number which is 555-643-3243 during office hours.

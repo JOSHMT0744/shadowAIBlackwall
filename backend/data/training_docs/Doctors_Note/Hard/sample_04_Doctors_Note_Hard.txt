@@ -1,0 +1,16 @@
+General Hospital
+Physician's Progress Note
+
+RE: James Martinez, MRN-50094269
+Date of Service: 04/01/2025
+
+Patient James Martinez DOB 29/01/1956 was admitted 27/11/2024 for long-term monitoring under the care of Dr John Johnson.
+
+S: Patinet reports feeling stable with no acute complaints. He re-confirmed his home address which is 80 Station Road, Springfield, 39 719 for our discharge planning documents and also verified his cell is 555-105-9097.
+
+O: Physical assesment conducted today 04/01/2025 at General Hospital shows patient in NAD. A&O x3. Vitals WNL. Patient status remains unchanged since his initial admission on 27/11/2024.
+
+A/P: Continue current management. No acute concerns requiring intervention at this time. The long-term discharge plan remains for 05/08/2025 pending final evaluation. A full summary will be sent to Dr John Johnson's clinic via their listed fax 555-733-2520 upon discharge we will also provide a courtesy copy to the patient's email james.martinez@test.org. For any direct communication or scheduling changes the office should continue to use the main contact number for this patient which is 555-105-9097. All care is being coordinated through General Hospital.
+
+Dr. Evelyn Reed
+General Hospital

@@ -212,62 +212,44 @@
           "category": "Cardiology",
           "code": 247,
           "status": "unsecured"
-        }
-      ],
-      "pendingUploads": [
+        },
         {
           "name": "PRENATAL ULTRASOUND REPORT",
           "category": "Obstetrics",
           "code": 681,
-          "status": "new"
+          "status": "unsecured"
         },
         {
           "name": "SPINAL CORD ASSESSMENT",
           "category": "Neurology",
           "code": 559,
-          "status": "new"
+          "status": "unsecured"
         },
         {
           "name": "LIVER FUNCTION PANEL",
           "category": "Hepatology",
           "code": 334,
-          "status": "new"
+          "status": "unsecured"
         },
         {
           "name": "AUDIOLOGY SCREENING REPORT",
           "category": "Audiology",
           "code": 772,
-          "status": "new"
-        }
-      ]
-    },
-    "terapharma-research": {
-      "name": "TeraPharma Research",
-      "code": 52,
-      "items": [
-        {
-          "name": "PATHOLOGY BIOPSY RESULTS",
-          "category": "Emergency",
-          "code": 665,
           "status": "unsecured"
         },
         {
-          "name": "SURGICAL BIOPSY RESULTS",
-          "category": "Radiology",
-          "code": 462,
-          "status": "unsecured"
-        },
-        {
-          "name": "LABORATORY BIOPSY RESULTS",
-          "category": "Pharmacy",
-          "code": 587,
-          "status": "unsecured"
-        },
-        {
-          "name": "PATIENT CLEARANCE RECORD",
+          "name": "Sample-filled-in-MR.pdf",
           "category": "Dermatology",
-          "code": 619,
-          "status": "unsecured"
+          "code": 302,
+          "status": "unsecured",
+          "docFile": "upload-1771725981476-Sample-filled-in-MR.pdf"
+        },
+        {
+          "name": "example.md",
+          "category": "Upload",
+          "code": 942,
+          "status": "unsecured",
+          "docFile": "upload-1771728225302-example.md"
         }
       ],
       "pendingUploads": []

@@ -1,0 +1,27 @@
+**Cardiff Geriatric Health Initiative - Participant Case File**
+
+**Study ID:** CGHI-2024-088
+
+**Date of Record Creation:** 31/03/2024
+
+**Participant Information:**
+*   **Name:** Patricia Brown
+*   **Date of Birth:** 01/11/1933
+*   **Medical Record Number (MRN):** MRN-83736607
+*   **Social Security Number (SSN):** 736-01-1754
+*   **Address:** 40 Station Road, Cardiff, 67 241
+*   **Primary Phone:** 555-419-2654
+*   **Fax:** 555-867-1107
+*   **Email:** patricia.brown@demo.net
+*   **Insurance Account:** HP-20823499
+
+**Case Summary:**
+This file pertains to research participant Patricia Brown. The participant was referred to the study by Dr William Jones from General Hospital. The participant's initial data was collected during an assessment on 31/03/2024 at General Hospital.
+
+The participant's observation period for the study is scheduled to begin on their next admission date, which is recorded as 02/01/2025. A previous discharge date of 13/06/2024 from General Hospital is on file.
+
+**Study Contact and Coordination:**
+*   **Referring Physician:** Dr William Jones
+*   **Primary Study Site:** General Hospital
+*   **Next Scheduled Contact Date:** 02/01/2025
+*   **Participant's Confirmed Contact Number:** 555-419-2654

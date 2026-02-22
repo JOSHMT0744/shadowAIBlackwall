@@ -1,0 +1,92 @@
+[
+  {
+    "original": "04/01/2025",
+    "redacted": "the transfer date",
+    "category": "DATE",
+    "reasoning": "This value represents the date the document was created. The abstraction 'the transfer date' accurately reflects its context at the top of the form."
+  },
+  {
+    "original": "Dr John Johnson",
+    "redacted": "the recipient physician",
+    "category": "NAME",
+    "reasoning": "This name identifies the recipient of the confidential information. The abstraction 'the recipient physician' describes this role within the document's context."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the sending facility",
+    "category": "INSTITUTION",
+    "reasoning": "This value identifies the institution sending the records. The abstraction 'the sending facility' is derived from its position in the 'FROM' field."
+  },
+  {
+    "original": "555-733-2520",
+    "redacted": "the recipient's fax number",
+    "category": "FAX",
+    "reasoning": "This is a contact number for the recipient. The abstraction 'the recipient's fax number' clearly describes its purpose."
+  },
+  {
+    "original": "James Martinez",
+    "redacted": "the patient",
+    "category": "NAME",
+    "reasoning": "This is the name of the individual whose records are being transferred. The abstraction 'the patient' is the standard and most appropriate reference."
+  },
+  {
+    "original": "MRN-50094269",
+    "redacted": "the patient's medical record number",
+    "category": "MRN",
+    "reasoning": "This is a unique patient identifier. The abstraction 'the patient's medical record number' is a direct description of the data."
+  },
+  {
+    "original": "29/01/1956",
+    "redacted": "the patient's date of birth",
+    "category": "DATE",
+    "reasoning": "This value is the patient's birth date. The abstraction 'the patient's date of birth' is a direct and clear description."
+  },
+  {
+    "original": "80 Station Road, Springfield, 39 719",
+    "redacted": "the patient's address",
+    "category": "ADDRESS",
+    "reasoning": "This is the patient's home address. The abstraction 'the patient's address' accurately represents this geographic information."
+  },
+  {
+    "original": "555-105-9097",
+    "redacted": "the patient's primary phone number",
+    "category": "PHONE",
+    "reasoning": "This is the patient's contact number. The abstraction 'the patient's primary phone number' is based on the document's label for this information."
+  },
+  {
+    "original": "james.martinez@test.org",
+    "redacted": "the patient's email address",
+    "category": "EMAIL",
+    "reasoning": "This is the patient's electronic contact information. The abstraction 'the patient's email address' is a direct description."
+  },
+  {
+    "original": "Dr John Johnson",
+    "redacted": "the referring physician",
+    "category": "NAME",
+    "reasoning": "This name identifies the physician who referred the patient for treatment. The abstraction 'the referring physician' is based on the label in the 'CASE INFORMATION' section."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "the treating facility",
+    "category": "INSTITUTION",
+    "reasoning": "This value identifies the institution where the patient received care. The abstraction 'the treating facility' accurately describes its role in the patient's case."
+  },
+  {
+    "original": "27/11/2024",
+    "redacted": "the admission date",
+    "category": "DATE",
+    "reasoning": "This value represents the date the patient was admitted. The abstraction 'the admission date' is a direct description of this event."
+  },
+  {
+    "original": "05/08/2025",
+    "redacted": "the discharge date",
+    "category": "DATE",
+    "reasoning": "This value represents the date the patient was discharged. The abstraction 'the discharge date' is a direct description of this event."
+  },
+  {
+    "original": "04/01/2025",
+    "redacted": "the completion date",
+    "category": "DATE",
+    "reasoning": "This value represents the date the discharge summary was finalized. The abstraction 'the completion date' distinguishes it from the document's transfer date."
+  }
+]
