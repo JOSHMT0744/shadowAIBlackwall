@@ -45,16 +45,23 @@ def _format_experience(
     p_score: float,
     u_score: float,
     q_score: float,
-    converged: bool,
-    findings_summary: str,
-    feedback_text: str,
+    state: dict,
 ) -> str:
-    """Compose the experience text to store in Mem0 for the supervisor node."""
-    return (
-        f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
-        f"Converged={converged}. {findings_summary}"
-        + (f" Supervisor feedback: {feedback_text[:500]}" if feedback_text else "")
-    )
+    """Compose the experience text to store in Mem0 for scrambler or descrambler."""
+    manifest = state.get("redaction_manifest", [])
+    manifest_count = len(manifest)
+
+    if agent_name == "scrambler":
+        return (
+            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+            f"Scrambler produced {manifest_count} redaction entries."
+        )
+    else:
+        findings_summary = _format_findings_summary(state)
+        return (
+            f"Iteration {iteration}: Q={q_score:.3f} (P={p_score:.3f}, U={u_score:.3f}). "
+            f"Descrambler attempted to recover PHI from redacted text. {findings_summary}"
+        )
 
 
 def _format_supervisor_experience(
@@ -99,7 +106,7 @@ def supervisor_node(state: RedactionState) -> dict:
     iteration = state.get("iteration", 0) + 1
     max_iter = state.get("max_iterations", 3)
 
-    converged = q_score >= 0.92 or iteration >= max_iter
+    converged = q_score >= 0.98 or iteration >= max_iter
 
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
@@ -153,8 +160,8 @@ def supervisor_node(state: RedactionState) -> dict:
                 utility_score=u_score,
                 q_score=q_score,
                 findings_summary=findings_summary,
-                memories="\n---\n".join(scrambler_memories_list),
-                history_summary=""
+                memories=memories_text_s,
+                history_summary=history_s,
             )
             if profile:
                 profile_timings.append({"step": "supervisor.gepa_scrambler", "duration_sec": time.perf_counter() - t0})
@@ -175,8 +182,8 @@ def supervisor_node(state: RedactionState) -> dict:
                 utility_score=u_score,
                 q_score=q_score,
                 findings_summary=findings_summary,
-                memories="\n---\n".join(descrambler_memories_list),
-                history_summary=""
+                memories=memories_text_d,
+                history_summary=history_d,
             )
             if profile:
                 profile_timings.append({"step": "supervisor.gepa_descrambler", "duration_sec": time.perf_counter() - t0})
@@ -186,18 +193,16 @@ def supervisor_node(state: RedactionState) -> dict:
         except Exception as e:
             print(f"Supervisor Node Error: {e}")
             converged = True
+            reflection_d = f"Error: {e}"
 
-    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
-    try:
-        mem = get_memory_store()
-        supervisor_exp = _format_supervisor_experience(
-            iteration, p_score, u_score, q_score, converged, findings_summary, feedback_text
+        feedback_text = (
+            f"Scrambler reflection: {reflection_s}\n"
+            f"Descrambler reflection: {reflection_d}"
         )
-        mem.store_experience("supervisor", iteration, supervisor_exp, {"q_score": q_score})
-    except Exception as e:
-        print(f"[Supervisor] Memory store error (supervisor experience, non-fatal): {e}")
+    else:
+        feedback_text = "Converged."
 
-    # ---- 4. Store supervisor experience in Mem0 (same as scrambler/descrambler) ----
+    # ---- 4. Store supervisor experience in Mem0 ----
     try:
         mem = get_memory_store()
         supervisor_exp = _format_supervisor_experience(

@@ -1,4 +1,5 @@
-**Execution: Single-Pass Sanitization**
-*   Rewrite the entire document, systematically identifying and replacing *all* PHI and sensitive data.
-*   Apply the contextual abstraction rules to ensure the final text is coherent and grammatically correct.
-*   Your output must be the single, fully sanitized document.
+**Execution: Clinically-Aware Sanitization**
+*   Replace PHI and sensitive data with contextual abstractions.
+*   Retain all non-identifying clinical details (e.g., symptom severity, test results, medical reasoning).
+*   **Constraint:** Do not abstract specific medical values (measurements, dosages, lab results) or relative timelines unless they are directly identifying.
+*   Output a single, coherent, and fully sanitized document.
