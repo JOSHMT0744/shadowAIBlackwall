@@ -1,8 +1,14 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import Link from "next/link";
 import BlackwallLogo from "@/components/BlackwallLogo";
+import Link from "next/link";
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 const MUTATE_COLOR = "rgb(163,230,53)";
 const SETTLED_COLOR = "rgb(250,250,250)";
@@ -25,13 +31,7 @@ const DAEMON_NAMES = [
   "VASSAGO",
 ];
 
-const SECTION_COLORS = [
-  "#ef4444",
-  "#3b82f6",
-  "#22c55e",
-  "#eab308",
-  "#a855f7",
-];
+const SECTION_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"];
 
 const SECTION_NAMES = ["HELIX_A", "HELIX_B", "HELIX_C", "HELIX_D", "HELIX_E"];
 const SECTION_CODES = [14, 27, 33, 8, 41];
@@ -69,7 +69,7 @@ function generateCols(seed: number): { w: number; side: "top" | "bottom" }[] {
   const rng = seededRng(seed);
   return Array.from({ length: NUM_COLS }, () => ({
     w: Math.floor(rng() * 37) + 8,
-    side: rng() > 0.5 ? "top" as const : "bottom" as const,
+    side: rng() > 0.5 ? ("top" as const) : ("bottom" as const),
   }));
 }
 
@@ -81,7 +81,13 @@ type MutatePhase = "idle" | "out-start" | "out-run" | "in-start" | "in-run";
 const BRACKET_LEN = 8;
 const BRACKET_INSET = 4;
 
-const CornerBrackets = ({ width, height }: { width: number; height: number }) => {
+const CornerBrackets = ({
+  width,
+  height,
+}: {
+  width: number;
+  height: number;
+}) => {
   const l = BRACKET_LEN;
   const o = BRACKET_INSET;
   const color = "rgb(212,212,212)";
@@ -95,12 +101,54 @@ const CornerBrackets = ({ width, height }: { width: number; height: number }) =>
     >
       <line x1={o} y1={o} x2={o + l} y2={o} stroke={color} strokeWidth="1" />
       <line x1={o} y1={o} x2={o} y2={o + l} stroke={color} strokeWidth="1" />
-      <line x1={width - o - l} y1={o} x2={width - o} y2={o} stroke={color} strokeWidth="1" />
-      <line x1={width - o} y1={o} x2={width - o} y2={o + l} stroke={color} strokeWidth="1" />
-      <line x1={o} y1={height - o} x2={o + l} y2={height - o} stroke={color} strokeWidth="1" />
-      <line x1={o} y1={height - o - l} x2={o} y2={height - o} stroke={color} strokeWidth="1" />
-      <line x1={width - o - l} y1={height - o} x2={width - o} y2={height - o} stroke={color} strokeWidth="1" />
-      <line x1={width - o} y1={height - o - l} x2={width - o} y2={height - o} stroke={color} strokeWidth="1" />
+      <line
+        x1={width - o - l}
+        y1={o}
+        x2={width - o}
+        y2={o}
+        stroke={color}
+        strokeWidth="1"
+      />
+      <line
+        x1={width - o}
+        y1={o}
+        x2={width - o}
+        y2={o + l}
+        stroke={color}
+        strokeWidth="1"
+      />
+      <line
+        x1={o}
+        y1={height - o}
+        x2={o + l}
+        y2={height - o}
+        stroke={color}
+        strokeWidth="1"
+      />
+      <line
+        x1={o}
+        y1={height - o - l}
+        x2={o}
+        y2={height - o}
+        stroke={color}
+        strokeWidth="1"
+      />
+      <line
+        x1={width - o - l}
+        y1={height - o}
+        x2={width - o}
+        y2={height - o}
+        stroke={color}
+        strokeWidth="1"
+      />
+      <line
+        x1={width - o}
+        y1={height - o - l}
+        x2={width - o}
+        y2={height - o}
+        stroke={color}
+        strokeWidth="1"
+      />
     </svg>
   );
 };
@@ -136,7 +184,9 @@ const DaemonItem = ({
         selected ? "text-neutral-50" : "text-neutral-500 hover:text-neutral-300"
       }`}
     >
-      {selected && size.w > 0 && <CornerBrackets width={size.w} height={size.h} />}
+      {selected && size.w > 0 && (
+        <CornerBrackets width={size.w} height={size.h} />
+      )}
       {name}
     </button>
   );
@@ -182,7 +232,10 @@ const Page = () => {
     });
   }, [cols, half]);
 
-  const totalW = rects.length > 0 ? rects[rects.length - 1].x + rects[rects.length - 1].w : 1;
+  const totalW =
+    rects.length > 0
+      ? rects[rects.length - 1].x + rects[rects.length - 1].w
+      : 1;
 
   // --- Switch daemon animation ---
   useEffect(() => {
@@ -192,14 +245,17 @@ const Page = () => {
     }
     if (switchPhase === "out-run") {
       const maxDelay = (NUM_COLS - 1) * COL_STAGGER;
-      const t = setTimeout(() => {
-        setDisplayIdx(selected);
-        setMutated(new Set());
-        setFading(new Set());
-        setMutateTarget(null);
-        setMutatePhase("idle");
-        setSwitchPhase("in-start");
-      }, ANIM_MS + maxDelay + 50);
+      const t = setTimeout(
+        () => {
+          setDisplayIdx(selected);
+          setMutated(new Set());
+          setFading(new Set());
+          setMutateTarget(null);
+          setMutatePhase("idle");
+          setSwitchPhase("in-start");
+        },
+        ANIM_MS + maxDelay + 50,
+      );
       timers.current.push(t);
     }
     if (switchPhase === "in-start") {
@@ -208,7 +264,10 @@ const Page = () => {
     }
     if (switchPhase === "in-run") {
       const maxDelay = (NUM_COLS - 1) * COL_STAGGER;
-      const t = setTimeout(() => setSwitchPhase("idle"), ANIM_MS + maxDelay + 50);
+      const t = setTimeout(
+        () => setSwitchPhase("idle"),
+        ANIM_MS + maxDelay + 50,
+      );
       timers.current.push(t);
     }
   }, [switchPhase, selected]);
@@ -221,7 +280,7 @@ const Page = () => {
       setSelected(idx);
       setSwitchPhase("out-start");
     },
-    [selected, switchPhase, mutatePhase]
+    [selected, switchPhase, mutatePhase],
   );
 
   // --- Mutate animation ---
@@ -232,7 +291,10 @@ const Page = () => {
     }
     if (mutatePhase === "out-run") {
       const maxDelay = (SECTIONS[mutateTarget!].length - 1) * MUTATE_STAGGER;
-      const t = setTimeout(() => setMutatePhase("in-start"), ANIM_MS + maxDelay + 50);
+      const t = setTimeout(
+        () => setMutatePhase("in-start"),
+        ANIM_MS + maxDelay + 50,
+      );
       timers.current.push(t);
     }
     if (mutatePhase === "in-start") {
@@ -241,20 +303,23 @@ const Page = () => {
     }
     if (mutatePhase === "in-run") {
       const maxDelay = (SECTIONS[mutateTarget!].length - 1) * MUTATE_STAGGER;
-      const t = setTimeout(() => {
-        const s = mutateTarget!;
-        setMutated((prev) => new Set(prev).add(s));
-        setFading((prev) => new Set(prev).add(s));
-        setMutateTarget(null);
-        setMutatePhase("idle");
-        requestAnimationFrame(() => {
-          setFading((prev) => {
-            const next = new Set(prev);
-            next.delete(s);
-            return next;
+      const t = setTimeout(
+        () => {
+          const s = mutateTarget!;
+          setMutated((prev) => new Set(prev).add(s));
+          setFading((prev) => new Set(prev).add(s));
+          setMutateTarget(null);
+          setMutatePhase("idle");
+          requestAnimationFrame(() => {
+            setFading((prev) => {
+              const next = new Set(prev);
+              next.delete(s);
+              return next;
+            });
           });
-        });
-      }, ANIM_MS + maxDelay + 50);
+        },
+        ANIM_MS + maxDelay + 50,
+      );
       timers.current.push(t);
     }
   }, [mutatePhase, mutateTarget]);
@@ -281,7 +346,8 @@ const Page = () => {
 
   const isBusy = switchPhase !== "idle" || mutatePhase !== "idle";
   const hoveredSection = hovered !== null ? hovered : null;
-  const isMutatedSection = hoveredSection !== null && mutated.has(hoveredSection);
+  const isMutatedSection =
+    hoveredSection !== null && mutated.has(hoveredSection);
 
   return (
     <div className="w-full h-screen bg-neutral-800 flex flex-col text-neutral-50 overflow-hidden">
@@ -289,7 +355,7 @@ const Page = () => {
       <div className="w-full px-8 py-3 flex items-center shrink-0 border-b border-neutral-700/50">
         <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider">
           <Link
-            href="/menu"
+            href="/vault"
             className="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors"
           >
             <BlackwallLogo size={16} fill="currentColor" />
@@ -316,11 +382,16 @@ const Page = () => {
           </div>
           <div
             className="absolute top-0 left-0 right-0 h-24 pointer-events-none z-10"
-            style={{ background: "linear-gradient(to bottom, rgb(38,38,38), transparent)" }}
+            style={{
+              background:
+                "linear-gradient(to bottom, rgb(38,38,38), transparent)",
+            }}
           />
           <div
             className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none z-10"
-            style={{ background: "linear-gradient(to top, rgb(38,38,38), transparent)" }}
+            style={{
+              background: "linear-gradient(to top, rgb(38,38,38), transparent)",
+            }}
           />
         </div>
 
@@ -387,7 +458,9 @@ const Page = () => {
                     : "\u00A0"}
                 </span>
                 <p className="text-sm leading-relaxed text-neutral-600 line-clamp-3">
-                  {hoveredSection !== null ? SECTION_PROMPTS[hoveredSection] : "\u00A0"}
+                  {hoveredSection !== null
+                    ? SECTION_PROMPTS[hoveredSection]
+                    : "\u00A0"}
                 </p>
               </div>
             </div>
@@ -448,7 +521,10 @@ const Page = () => {
               }
 
               // --- Mutate animation rects ---
-              if (isMutateTarget && (mutatePhase === "out-start" || mutatePhase === "out-run")) {
+              if (
+                isMutateTarget &&
+                (mutatePhase === "out-start" || mutatePhase === "out-run")
+              ) {
                 const go = mutatePhase === "out-run";
                 return (
                   <rect
@@ -469,7 +545,10 @@ const Page = () => {
                 );
               }
 
-              if (isMutateTarget && (mutatePhase === "in-start" || mutatePhase === "in-run")) {
+              if (
+                isMutateTarget &&
+                (mutatePhase === "in-start" || mutatePhase === "in-run")
+              ) {
                 const go = mutatePhase === "in-run";
                 return (
                   <rect
@@ -499,7 +578,9 @@ const Page = () => {
                   width={r.w}
                   height={r.h}
                   fill={getFill(r.section)}
-                  style={{ transition: `fill ${mutated.has(r.section) ? FADE_MS : 200}ms ease` }}
+                  style={{
+                    transition: `fill ${mutated.has(r.section) ? FADE_MS : 200}ms ease`,
+                  }}
                   onMouseEnter={() => setHovered(r.section)}
                   onMouseLeave={() => setHovered(null)}
                   cursor="pointer"

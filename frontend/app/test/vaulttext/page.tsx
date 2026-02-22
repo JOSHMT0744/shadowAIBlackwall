@@ -232,7 +232,7 @@ const Page = () => {
         <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider">
           <span className="text-neutral-500">BLACKWALL</span>
           <span className="text-neutral-600">&gt;</span>
-          <span className="text-neutral-400">Vault</span>
+          <span className="text-neutral-400">File Explorer</span>
           <span className="text-neutral-600">:</span>
           <span className="text-lime-400">Nexagen</span>
           <span className="text-neutral-600">&gt;</span>
@@ -336,7 +336,7 @@ const Page = () => {
           className="flex-1 min-w-0 overflow-y-auto scrollbar-hide py-10 px-12"
         >
           <div className="max-w-2xl mx-auto">
-            {/* eslint-disable-next-line react-compiler/react-compiler, react-hooks/refs */}
+            {/* eslint-disable-next-line react-hooks/refs */}
             {CONTENT.map((block, i) => renderBlock(block, i, blockRefs))}
           </div>
         </div>

@@ -298,7 +298,7 @@ function parseText(
   const rawSegments = text.split(/({{.*?}})/g);
   const segments = mergeAdjacentScrambles(rawSegments);
 
-  return segments.flatMap((seg, i): any => {
+  return segments.flatMap((seg, i): React.ReactNode[] => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
       const abs = ABSTRACTIONS[phrase] ?? phrase;

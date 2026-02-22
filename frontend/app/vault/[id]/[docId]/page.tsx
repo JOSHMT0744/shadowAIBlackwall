@@ -514,7 +514,7 @@ const DocViewerPage = () => {
                 {rawMarkdown}
               </ReactMarkdown>
             ) : (
-              // eslint-disable-next-line react-compiler/react-compiler, react-hooks/refs
+              // eslint-disable-next-line react-hooks/refs
               content.map((block, i) => renderBlock(block, i, blockRefs))
             )}
           </div>

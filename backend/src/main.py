@@ -4,7 +4,11 @@ from typing import Optional, List
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+load_dotenv()
+
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.graph.flow import create_arl_workflow
@@ -17,6 +21,14 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Eagerly initialise the Mem0 memory store so it is ready for the first request
 get_memory_store()
 
@@ -24,7 +36,7 @@ get_memory_store()
 workflow = create_arl_workflow()
 
 # Ensure background jobs directory exists
-JOBS_DIR = Path("data/jobs")
+JOBS_DIR = Path(__file__).resolve().parent.parent / "data" / "jobs"
 JOBS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -79,12 +91,12 @@ async def redact_content(request: RedactRequest):
             "max_iterations": request.max_iterations,
             "iteration": 0,
             "framework": request.framework,
-            "scrambler_prompt": get_prompt("scrambler"),
-            "descrambler_prompt": get_prompt("descrambler"),
+            "redactor_prompt": get_prompt("scrambler"),
+            "scraper_prompt": get_prompt("descrambler"),
             "converged": False,
             "redacted_text": None,
             "redaction_manifest": [],
-            "descrambler_findings": [],
+            "scraper_findings": [],
             "ground_truth_phi": None,
             "privacy_score": None,
             "utility_score": None,
@@ -106,7 +118,7 @@ async def redact_content(request: RedactRequest):
             original_text=result.get("original_text", request.text),
             redacted_text=result.get("best_redacted_text") or result.get("redacted_text"),
             redaction_manifest=result.get("best_redaction_manifest") or result.get("redaction_manifest", []),
-            descrambler_findings=result.get("descrambler_findings", []),
+            descrambler_findings=result.get("scraper_findings", []),
             privacy_score=result.get("privacy_score"),
             utility_score=result.get("utility_score"),
             combined_score=result.get("best_q_score") or result.get("combined_score"),
@@ -134,12 +146,12 @@ async def redact_content_ws(websocket: WebSocket):
             "max_iterations": max_iterations,
             "iteration": 0,
             "framework": framework,
-            "scrambler_prompt": get_prompt("scrambler"),
-            "descrambler_prompt": get_prompt("descrambler"),
+            "redactor_prompt": get_prompt("scrambler"),
+            "scraper_prompt": get_prompt("descrambler"),
             "converged": False,
             "redacted_text": None,
             "redaction_manifest": [],
-            "descrambler_findings": [],
+            "scraper_findings": [],
             "ground_truth_phi": None,
             "privacy_score": None,
             "utility_score": None,
@@ -198,12 +210,12 @@ def run_redaction_job(doc_id: str, text: str, max_iterations: int, framework: st
             "max_iterations": max_iterations,
             "iteration": 0,
             "framework": framework,
-            "scrambler_prompt": get_prompt("scrambler"),
-            "descrambler_prompt": get_prompt("descrambler"),
+            "redactor_prompt": get_prompt("scrambler"),
+            "scraper_prompt": get_prompt("descrambler"),
             "converged": False,
             "redacted_text": None,
             "redaction_manifest": [],
-            "descrambler_findings": [],
+            "scraper_findings": [],
             "ground_truth_phi": None,
             "privacy_score": None,
             "utility_score": None,
@@ -222,14 +234,14 @@ def run_redaction_job(doc_id: str, text: str, max_iterations: int, framework: st
         
         # Serialize the final state
         redaction_manifest = result.get("best_redaction_manifest") or result.get("redaction_manifest", [])
-        descrambler_findings = result.get("descrambler_findings", [])
+        scraper_findings = result.get("scraper_findings", [])
         
         final_state = {
             "status": "completed",
             "original_text": result.get("original_text", text),
             "redacted_text": result.get("best_redacted_text") or result.get("redacted_text"),
             "redaction_manifest": [m if isinstance(m, dict) else (m.model_dump() if hasattr(m, "model_dump") else m.dict()) for m in redaction_manifest],
-            "descrambler_findings": [f if isinstance(f, dict) else (f.model_dump() if hasattr(f, "model_dump") else f.dict()) for f in descrambler_findings],
+            "descrambler_findings": [f if isinstance(f, dict) else (f.model_dump() if hasattr(f, "model_dump") else f.dict()) for f in scraper_findings],
             "privacy_score": result.get("privacy_score"),
             "utility_score": result.get("utility_score"),
             "combined_score": result.get("best_q_score") or result.get("combined_score"),

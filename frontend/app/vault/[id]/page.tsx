@@ -1,10 +1,16 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { Upload } from "lucide-react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useBreadcrumb } from "@/lib/vaultBreadcrumb";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import { Upload, ChevronLeft, ChevronRight } from "lucide-react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import React, {
+    Suspense,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 type Status = "secured" | "unsecured" | "compromised" | "new";
 
@@ -23,10 +29,10 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 const STATUS_COLOR: Record<Status, { base: string; hover: string }> = {
-  secured:     { base: "rgb(245,245,245)", hover: "rgb(255,255,255)" },
-  unsecured:   { base: "rgb(115,115,115)", hover: "rgb(245,245,245)" },
-  compromised: { base: "rgb(220,60,60)",   hover: "rgb(255,100,100)" },
-  new:         { base: "rgb(163,230,53)",  hover: "rgb(190,242,100)" },
+  secured: { base: "rgb(34, 197, 94)", hover: "rgb(74, 222, 128)" }, // green for redacted
+  unsecured: { base: "rgb(239, 68, 68)", hover: "rgb(248, 113, 113)" }, // red for unredacted
+  compromised: { base: "rgb(220, 60, 60)", hover: "rgb(255, 100, 100)" },
+  new: { base: "rgb(163, 230, 53)", hover: "rgb(190, 242, 100)" },
 };
 
 const RADIUS = 210;
@@ -50,18 +56,18 @@ const VaultPage = () => {
   const [vaultName, setVaultName] = useState("");
   const [items, setItems] = useState<DocItem[]>([]);
   const [initialCount, setInitialCount] = useState(0);
-  const [pendingCount, setPendingCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const isProtected = id === "example";
-
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [revealedCount, setRevealedCount] = useState(0);
   const [freshIndices, setFreshIndices] = useState<Set<number>>(new Set());
   const [fadingOut, setFadingOut] = useState<Set<number>>(new Set());
   const [typeProgress, setTypeProgress] = useState<Record<number, number>>({});
-  const prevSnap = useRef<Record<number, { angleDeg: number; isLeft: boolean }>>({});
-  const frozenPos = useRef<Record<number, { angleDeg: number; isLeft: boolean }>>({});
+  const prevSnap = useRef<
+    Record<number, { angleDeg: number; isLeft: boolean }>
+  >({});
+  const frozenPos = useRef<
+    Record<number, { angleDeg: number; isLeft: boolean }>
+  >({});
   const staggerPlayed = useRef(false);
 
   const [ghostIdx, setGhostIdx] = useState<number | null>(null);
@@ -93,28 +99,16 @@ const VaultPage = () => {
         setVaultName(vault.name ?? id);
         setItems(fetchedItems);
         setInitialCount(fetchedItems.length);
-        setPendingCount(vault.pendingUploads?.length ?? 0);
+
         setLoading(false);
         setSegment({ vaultId: id, vaultName: vault.name ?? id });
       });
   }, [id, setSegment, deletedIdx, deletedName]);
 
   useEffect(() => {
-    if (isProtected) {
-      setAction(null);
-    } else {
-      setAction(
-        <button
-          onClick={() => setConfirmOpen(true)}
-          className="flex items-center gap-2 px-4 py-1.5 bg-neutral-900 border border-amber-500/40 text-amber-400 text-xs font-mono tracking-[0.15em] uppercase cursor-pointer hover:border-amber-400 hover:text-amber-300 transition-colors"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          DELETE VAULT
-        </button>
-      );
-    }
+    setAction(null);
     return () => setAction(null);
-  }, [isProtected, setAction]);
+  }, [setAction]);
 
   const positions = useMemo(
     () =>
@@ -122,13 +116,13 @@ const VaultPage = () => {
         const angle = (i / items.length) * Math.PI * 2 - Math.PI / 2;
         return { angle, cos: Math.cos(angle), sin: Math.sin(angle) };
       }),
-    [items]
+    [items],
   );
 
   useEffect(() => {
     const flips: number[] = [];
 
-    positions.forEach(({ cos, angle }, i) => {
+    positions.forEach(({ cos }, i) => {
       const shouldBeLeft = cos < -0.01;
       const prev = prevSnap.current[i];
       if (prev !== undefined && prev.isLeft !== shouldBeLeft) {
@@ -180,8 +174,11 @@ const VaultPage = () => {
   }, [positions, items]);
 
   const revealOrder = useMemo(
-    () => items.slice(0, initialCount).map((_, i) => (i === 0 ? 0 : initialCount - i)),
-    [initialCount, items]
+    () =>
+      items
+        .slice(0, initialCount)
+        .map((_, i) => (i === 0 ? 0 : initialCount - i)),
+    [initialCount, items],
   );
 
   useEffect(() => {
@@ -212,7 +209,10 @@ const VaultPage = () => {
       window.history.replaceState({}, "", `/vault/${id}`);
     }, staggerDone + 700);
 
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [ghostIdx, loading, initialCount, id]);
 
   const handleUpload = useCallback(() => {
@@ -254,7 +254,7 @@ const VaultPage = () => {
                   }, 450);
                   return [...prev, data.item as DocItem];
                 });
-                setPendingCount(data.remainingUploads ?? 0);
+
                 resolve();
               } else if (data.error) {
                 console.error("Upload failed:", data.error);
@@ -270,25 +270,18 @@ const VaultPage = () => {
         });
 
       fileList.reduce(
-        (promise, file) =>
-          promise.then(() => uploadOne(file)),
-        Promise.resolve()
+        (promise, file) => promise.then(() => uploadOne(file)),
+        Promise.resolve(),
       );
     },
-    [id]
+    [id],
   );
-
-  const handleDeleteVault = useCallback(async () => {
-    setConfirmOpen(false);
-    await fetch(`/api/vaults/${id}`, { method: "DELETE" });
-    router.push("/menu");
-  }, [id, router]);
 
   const handleDocClick = useCallback(
     (idx: number) => {
       router.push(`/vault/${id}/${idx}`);
     },
-    [id, router]
+    [id, router],
   );
 
   const hovered =
@@ -299,7 +292,9 @@ const VaultPage = () => {
   if (loading) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">LOADING...</span>
+        <span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">
+          LOADING...
+        </span>
       </div>
     );
   }
@@ -358,12 +353,9 @@ const VaultPage = () => {
             const isTyping = typeProgress[i] !== undefined;
             const frozen = frozenPos.current[i];
 
-            const angleDeg = isFading && frozen
-              ? frozen.angleDeg
-              : (angle * 180) / Math.PI;
-            const isLeft = isFading && frozen
-              ? frozen.isLeft
-              : cos < -0.01;
+            const angleDeg =
+              isFading && frozen ? frozen.angleDeg : (angle * 180) / Math.PI;
+            const isLeft = isFading && frozen ? frozen.isLeft : cos < -0.01;
 
             const isGhost = ghostIdx !== null && i === ghostIdx;
             const isActive = hoveredIndex === i && !isGhost;
@@ -375,7 +367,9 @@ const VaultPage = () => {
 
             const baseR = revealed
               ? RADIUS + (isActive ? HOVER_PUSH : 0)
-              : isOriginal ? RADIUS : RADIUS + 180;
+              : isOriginal
+                ? RADIUS
+                : RADIUS + 180;
             const r = isGhost && ghostSliding ? RADIUS + 360 : baseR;
 
             const displayText = isTyping
@@ -384,10 +378,11 @@ const VaultPage = () => {
 
             const itemColor = isGhost
               ? GHOST_COLOR
-              : isActive ? palette.hover : palette.base;
-            const itemOpacity = isGhost && ghostSliding
-              ? 0
-              : isFading ? 0 : revealed ? 1 : 0;
+              : isActive
+                ? palette.hover
+                : palette.base;
+            const itemOpacity =
+              isGhost && ghostSliding ? 0 : isFading ? 0 : revealed ? 1 : 0;
 
             return (
               <span
@@ -485,7 +480,12 @@ const VaultPage = () => {
                 </span>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/eye.svg" alt="" className="w-12 h-12 self-center" style={{ marginTop: 10 }} />
+              <img
+                src="/eye.svg"
+                alt=""
+                className="w-12 h-12 self-center"
+                style={{ marginTop: 10 }}
+              />
             </div>
           </div>
         </div>
@@ -497,21 +497,20 @@ const VaultPage = () => {
           </span>
         </div>
       </div>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        title="Delete Vault"
-        message={`Are you sure you want to delete the vault "${vaultName}"? All documents inside will be permanently removed.`}
-        confirmLabel="DELETE"
-        onConfirm={handleDeleteVault}
-        onCancel={() => setConfirmOpen(false)}
-      />
     </>
   );
 };
 
 const VaultPageWrapper = () => (
-  <Suspense fallback={<div className="w-full h-full flex items-center justify-center"><span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">LOADING...</span></div>}>
+  <Suspense
+    fallback={
+      <div className="w-full h-full flex items-center justify-center">
+        <span className="text-neutral-500 text-xs tracking-[0.2em] font-mono">
+          LOADING...
+        </span>
+      </div>
+    }
+  >
     <VaultPage />
   </Suspense>
 );

@@ -21,7 +21,7 @@ def test_scoring():
             {"original": "John Doe", "redacted": "[NAME]", "category": "NAME", "reasoning": "Standard PHI"},
             {"original": "01/01/1980", "redacted": "[DATE]", "category": "DATE", "reasoning": "Standard PHI"}
         ],
-        "descrambler_findings": [
+        "scraper_findings": [
             {"value": "John", "confidence": 0.8}
         ]
     }

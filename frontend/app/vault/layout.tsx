@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { BreadcrumbProvider, useBreadcrumb } from "@/lib/vaultBreadcrumb";
 import BlackwallLogo from "@/components/BlackwallLogo";
+import { BreadcrumbProvider, useBreadcrumb } from "@/lib/vaultBreadcrumb";
+import Link from "next/link";
+import React from "react";
 
 const BreadcrumbBar = () => {
   const { segment, action } = useBreadcrumb();
@@ -11,28 +11,14 @@ const BreadcrumbBar = () => {
   return (
     <div className="w-full px-8 py-3 flex justify-between items-center shrink-0 border-b border-neutral-700/50">
       <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider">
-        <Link href="/menu" className="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors">
+        <Link
+          href="/vault"
+          className="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors"
+        >
           <BlackwallLogo size={16} fill="currentColor" />
           BLACKWALL
         </Link>
-        {segment.vaultId && (
-          <>
-            <span className="text-neutral-600">&gt;</span>
-            <Link
-              href={`/vault/${segment.vaultId}`}
-              className="text-neutral-400 hover:text-neutral-200 transition-colors"
-            >
-              Vault
-            </Link>
-            <span className="text-neutral-600">:</span>
-            <Link
-              href={`/vault/${segment.vaultId}`}
-              className="text-lime-400 hover:text-lime-300 transition-colors"
-            >
-              {segment.vaultName ?? segment.vaultId}
-            </Link>
-          </>
-        )}
+
         {segment.docName && (
           <>
             <span className="text-neutral-600">&gt;</span>

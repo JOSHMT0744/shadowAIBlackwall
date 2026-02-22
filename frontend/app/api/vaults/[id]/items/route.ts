@@ -3,74 +3,62 @@ import fs from "fs";
 import { NextResponse } from "next/server";
 import path from "path";
 
-const DOC_PREFIXES = [
-  "PATIENT",
-  "CLINICAL",
-  "MEDICAL",
-  "SURGICAL",
-  "DIAGNOSTIC",
-  "EMERGENCY",
-  "LABORATORY",
-  "RADIOLOGY",
-  "PATHOLOGY",
-  "CARDIAC",
-];
-
-const DOC_TYPES = [
-  "DISCHARGE SUMMARY",
-  "EVALUATION REPORT",
-  "ASSESSMENT FORM",
-  "SCREENING PANEL",
-  "PROCEDURE LOG",
-  "FUNCTION TEST",
-  "IMAGING REQUEST",
-  "CONSENT FORM",
-  "TREATMENT PLAN",
-  "EXAMINATION REPORT",
-  "BIOPSY RESULTS",
-  "CLEARANCE RECORD",
-];
-
-const DOC_CATEGORIES = [
-  "Discharge",
-  "Hematology",
-  "Radiology",
-  "Consent",
-  "Pathology",
-  "Pharmacy",
-  "Emergency",
-  "Immunization",
-  "Imaging",
-  "Cardiology",
-  "Oncology",
-  "Neurology",
-  "Hepatology",
-  "Dermatology",
-  "Pulmonary",
-  "Nephrology",
-  "Genetics",
-  "Nutrition",
-  "Forensic",
-  "Audiology",
-];
-
+const REAL_DOCS_DIR = path.join(
+  process.cwd(),
+  "..",
+  "backend",
+  "data",
+  "training_docs",
+  "Doctors_Note",
+  "Easy",
+);
 const DOCS_DIR = path.join(process.cwd(), "public", "docs");
-
-function randomDoc(name?: string): DocItem {
-  const prefix = DOC_PREFIXES[Math.floor(Math.random() * DOC_PREFIXES.length)];
-  const type = DOC_TYPES[Math.floor(Math.random() * DOC_TYPES.length)];
-  const category =
-    DOC_CATEGORIES[Math.floor(Math.random() * DOC_CATEGORIES.length)];
-  return {
-    name: name ?? `${prefix} ${type}`,
-    category,
-    code: Math.floor(Math.random() * 900) + 100,
-    status: "new",
-  };
-}
 
 function sanitizeFileName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "upload";
+}
+
+function randomRealDoc(name?: string): DocItem {
+  if (!fs.existsSync(REAL_DOCS_DIR)) {
+    return {
+      name: name ?? `Patient Report`,
+      category: "Clinical",
+      code: Math.floor(Math.random() * 900) + 100,
+      status: "new",
+    };
+  }
+  const files = fs.readdirSync(REAL_DOCS_DIR).filter((f) => f.endsWith(".txt"));
+  if (files.length === 0) {
+    return {
+      name: name ?? `Patient Report`,
+      category: "Clinical",
+      code: Math.floor(Math.random() * 900) + 100,
+      status: "new",
+    };
+  }
+  const randomFile = files[Math.floor(Math.random() * files.length)];
+  const sourcePath = path.join(REAL_DOCS_DIR, randomFile);
+  const rawText = fs.readFileSync(sourcePath, "utf-8");
+
+  if (!fs.existsSync(DOCS_DIR)) {
+    fs.mkdirSync(DOCS_DIR, { recursive: true });
+  }
+
+  const uniqueName = `sample-${Date.now()}-${randomFile}`;
+  const docContent = JSON.stringify([
+    { type: "title", text: randomFile.replace(".txt", "").replace(/_/g, " ") },
+    { type: "p", text: rawText },
+  ]);
+  const jsonName = `${path.basename(uniqueName, path.extname(uniqueName))}.json`;
+  fs.writeFileSync(path.join(DOCS_DIR, jsonName), docContent, "utf-8");
+
+  return {
+    name: name ?? randomFile.replace(".txt", "").replace(/_/g, " "),
+    category: "Doctors Note",
+    code: Math.floor(Math.random() * 900) + 100,
+    status: "new",
+    docFile: jsonName,
+  };
 }
 
 export async function POST(
@@ -156,7 +144,8 @@ export async function POST(
 
     if (extractedText) {
       try {
-        await fetch("http://127.0.0.1:8000/api/redact/async", {
+        const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
+        await fetch(`${backendUrl}/api/redact/async`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -181,7 +170,7 @@ export async function POST(
   doc =
     vault.pendingUploads.length > 0
       ? vault.pendingUploads.shift()!
-      : randomDoc();
+      : randomRealDoc();
 
   vault.items.push(doc);
   writeStore(store);

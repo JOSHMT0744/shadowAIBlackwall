@@ -29,53 +29,6 @@ type Block =
   | { type: "p"; text: string }
   | { type: "list"; items: string[] };
 
-const CONTENT: Block[] = [
-  {
-    type: "title",
-    text: "{{Cash flow}} and liquidity forecast",
-  },
-  { type: "h2", text: "Executive Summary" },
-  {
-    type: "p",
-    text: "Acme Equity closed Q3 2025 with a **strong {{cash}} position of €18.4M**, reflecting stable revenue growth and disciplined expense management.",
-  },
-  {
-    type: "p",
-    text: "While revenue has remained consistent with projections, **operating expenses increased by 7% QoQ**, driven by higher marketing spend related to the launch of new products.",
-  },
-  {
-    type: "p",
-    text: "Liquidity remains healthy, with **7.8 months of runway** at the current burn rate. However, upcoming capital expenditures and a planned office expansion in {{Berlin}} are expected to reduce liquidity to **5.5 months by mid-Q2 2026**, unless offset by increased revenue or external financing.",
-  },
-  { type: "h2", text: "{{Financial}} Overview" },
-  { type: "h3", text: "Revenue Performance" },
-  {
-    type: "p",
-    text: "Q3 2025 revenue totaled €9.2M, a 4% increase year-over-year and in line with management's forecasts. The primary drivers of growth were continued expansion in the DACH region and successful upselling to existing institutional clients. Recurring revenue accounted for 82% of total revenue, underscoring the stability of the business model.",
-  },
-  { type: "h3", text: "Expense breakdown" },
-  {
-    type: "p",
-    text: "Operating expenses for the quarter reached €7.1M, up from €6.6M in Q2 2025. The main contributors to this increase were:",
-  },
-  {
-    type: "list",
-    items: [
-      "**Personnel costs:** Up 9% QoQ, reflecting the addition of {{12 FTEs}} in engineering and product management.",
-      "**Marketing and sales:** Increased by 11% due to the launch campaign for the AI-driven portfolio analysis tool.",
-      "**General and administrative:** Remained stable, with minor increases related to legal and compliance costs.",
-    ],
-  },
-];
-
-const ABSTRACTIONS: Record<string, string> = {
-  "Cash flow": "Financial Metric",
-  cash: "currency",
-  Berlin: "German City",
-  Financial: "Monetary",
-  "12 FTEs": "employee count",
-};
-
 // ── Scramble engine ─────────────────────────────────────────────────────────
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -370,7 +323,7 @@ function parseText(
   const rawSegments = text.split(/({{.*?}})/g);
   const segments = mergeAdjacentScrambles(rawSegments);
 
-  return segments.flatMap((seg, i) => {
+  return segments.flatMap((seg, i): React.ReactNode[] => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
       const abs = abstractions[phrase] ?? phrase;
@@ -995,10 +948,39 @@ const RoleItem = ({
 const CorePage = () => {
   const searchParams = useSearchParams();
   const docId = searchParams ? searchParams.get("docId") : null;
-  const [content, setContent] = useState<Block[]>(CONTENT);
-  const [abstractions, setAbstractions] =
-    useState<Record<string, string>>(ABSTRACTIONS);
+  const [content, setContent] = useState<Block[]>([]);
+  const [abstractions, setAbstractions] = useState<Record<string, string>>({});
   const [agentSummary, setAgentSummary] = useState<string | null>(null);
+  const [jobStatus, setJobStatus] = useState<
+    "idle" | "processing" | "completed" | "failed"
+  >("idle");
+
+  useEffect(() => {
+    if (docId) {
+      if (docId.endsWith(".json")) {
+        fetch(`/docs/${docId}`)
+          .then((r) => r.json())
+          .then((data) => {
+            setContent((prev) => (prev.length === 0 ? data : prev));
+          })
+          .catch((e) => console.error("Failed to load initial json doc", e));
+      } else {
+        fetch(`/docs/${docId}`)
+          .then((r) => r.text())
+          .then((text) => {
+            const newContent: Block[] = text
+              .split("\n\n")
+              .filter((t: string) => t.trim())
+              .map((t: string) => ({
+                type: "p" as const,
+                text: t,
+              }));
+            setContent((prev) => (prev.length === 0 ? newContent : prev));
+          })
+          .catch((e) => console.error("Failed to load initial text/md doc", e));
+      }
+    }
+  }, [docId]);
 
   const [vaults, setVaults] = useState<VaultSummary[]>([]);
   const [selectedVault, setSelectedVault] = useState<VaultSummary | null>({
@@ -1029,16 +1011,27 @@ const CorePage = () => {
   useEffect(() => {
     if (!docId) return;
 
+    setJobStatus("processing");
+
     let pollTimer: ReturnType<typeof setInterval>;
+    const backendBase =
+      process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://127.0.0.1:8000";
+
     const checkStatus = async () => {
       try {
-        const res = await fetch(
-          `http://127.0.0.1:8000/api/redact/status/${docId}`,
-        );
+        const res = await fetch(`${backendBase}/api/redact/status/${docId}`);
         if (!res.ok) return;
         const data = await res.json();
 
+        if (data.status === "failed") {
+          setJobStatus("failed");
+          setAgentSummary("Redaction job failed. Please retry.");
+          clearInterval(pollTimer);
+          return;
+        }
+
         if (data.status === "completed") {
+          setJobStatus("completed");
           let textWithBrackets = data.original_text || "";
           const newAbs: Record<string, string> = {};
 
@@ -1078,6 +1071,7 @@ const CorePage = () => {
               : "No critical findings detected by Scraper.",
           );
 
+          setPhase("scrambling");
           clearInterval(pollTimer);
         }
       } catch (err) {
@@ -1144,9 +1138,10 @@ const CorePage = () => {
   }, []);
 
   useEffect(() => {
+    if (docId) return;
     const timer = setTimeout(() => setPhase("scrambling"), 5000);
     return () => clearTimeout(timer);
-  }, [resetKey]);
+  }, [resetKey, docId]);
 
   useEffect(() => {
     if (phase !== "scrambling") return;
@@ -1463,7 +1458,7 @@ const CorePage = () => {
       <div className="w-full px-8 py-3 flex items-center shrink-0 relative z-30">
         <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider">
           <Link
-            href="/menu"
+            href="/vault"
             className="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors"
           >
             <BlackwallLogo size={16} fill="currentColor" />
@@ -1954,18 +1949,44 @@ const CorePage = () => {
                     paddingRight: "10rem",
                   }}
                 >
-                  {content.map((block, i) =>
-                    renderBlock(
-                      block,
-                      i,
-                      resetKey,
-                      phase === "scrambling" ||
-                        phase === "exposed" ||
+                  {content.length > 0 ? (
+                    content.map((block, i) =>
+                      renderBlock(
+                        block,
+                        i,
+                        resetKey,
+                        phase === "scrambling" ||
+                          phase === "exposed" ||
+                          phase === "settled",
+                        abstractions,
+                        phase === "exposed",
                         phase === "settled",
-                      abstractions,
-                      phase === "exposed",
-                      phase === "settled",
-                    ),
+                      ),
+                    )
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
+                      {jobStatus === "processing" ? (
+                        <>
+                          <div
+                            className="w-1.5 h-1.5 rounded-full bg-lime-500"
+                            style={{
+                              animation: "loadBlink 1.2s ease-in-out infinite",
+                            }}
+                          />
+                          <span className="text-neutral-500 text-xs font-mono tracking-[0.2em] uppercase">
+                            Redaction in progress...
+                          </span>
+                        </>
+                      ) : jobStatus === "failed" ? (
+                        <span className="text-red-500 text-xs font-mono tracking-[0.2em] uppercase">
+                          Redaction failed
+                        </span>
+                      ) : (
+                        <span className="text-neutral-600 text-xs font-mono tracking-[0.2em] uppercase">
+                          No document loaded
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
                 {phase === "loading" && (

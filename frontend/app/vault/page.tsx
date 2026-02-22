@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const VaultRedirect = () => {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/menu");
+    router.replace("/vault/synthetic");
   }, [router]);
   return null;
 };

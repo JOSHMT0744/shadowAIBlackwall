@@ -145,8 +145,8 @@ def supervisor_node(state: RedactionState) -> dict:
         # Keep memory text short so the optimizer context stays small (avoids LM truncation).
         _max_mem_chars = 120
         _cap = lambda ms: "\n".join((m[: _max_mem_chars] + ("..." if len(m) > _max_mem_chars else "") for m in ms[:5]))
-        memories_text_s = _cap(scrambler_memories) if scrambler_memories else "No memories yet."
-        memories_text_d = _cap(descrambler_memories) if descrambler_memories else "No memories yet."
+        memories_text_s = _cap(redactor_memories) if redactor_memories else "No memories yet."
+        memories_text_d = _cap(scraper_memories) if scraper_memories else "No memories yet."
 
         history_s = get_history_summary("scrambler")
         history_d = get_history_summary("descrambler")
@@ -192,8 +192,7 @@ def supervisor_node(state: RedactionState) -> dict:
             save_prompt_version("scraper", new_scraper, iteration, q_score, reflection_d)
             save_prompt("descrambler", new_scraper, version="latest")
         except Exception as e:
-            print(f"Supervisor Node Error: {e}")
-            converged = True
+            print(f"[Supervisor] Scraper optimisation failed: {e}")
             reflection_d = f"Error: {e}"
 
         feedback_text = (

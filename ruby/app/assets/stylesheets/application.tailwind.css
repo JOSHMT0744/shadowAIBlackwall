@@ -1,14 +1,30 @@
 @import "tailwindcss";
 
-@theme {
-  --color-cyber-blue: #00f3ff;
-  --color-cyber-orange: #ff4c00;
-  --color-cyber-dark: #0a0a0f;
-  --color-panel-bg: rgba(20, 20, 30, 0.8);
+@font-face {
+  font-family: 'Unique';
+  src: url('../fonts/behance-6856b846f0def.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
 
-  --animate-wave-wipe: wave-wipe 0.8s ease-in-out forwards;
-  --animate-tile-vanish: tile-vanish 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  --animate-glitch: glitch 0.2s ease-in-out infinite;
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --font-space-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-unique: 'Unique', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 @keyframes wave-wipe {
@@ -52,6 +68,15 @@
   }
 }
 
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.1; }
+}
+
+.animate-blink {
+  animation: blink 2s ease-in-out infinite;
+}
+
 .glow-blue {
   text-shadow:
     0 0 10px #00f3ff,
@@ -80,4 +105,14 @@
   background: rgba(255, 76, 0, 0.1);
   color: #ff4c00;
   animation: glitch 0.3s ease-in-out;
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }

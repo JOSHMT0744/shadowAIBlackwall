@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
-import { useGlitch } from "react-powerglitch";
-import { AnimatePresence, motion } from "framer-motion";
 import BlackwallLogo from "@/components/BlackwallLogo";
+import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useGlitch } from "react-powerglitch";
 
 interface VaultSummary {
   id: string;
@@ -126,7 +126,7 @@ function ScrambleSpan({
       blacked: false,
       revealed: false,
       maxWidth: "1ch" as const,
-    }))
+    })),
   );
 
   useEffect(() => {
@@ -137,7 +137,7 @@ function ScrambleSpan({
           blacked: false,
           revealed: false,
           maxWidth: "1ch" as const,
-        }))
+        })),
       );
       return;
     }
@@ -159,7 +159,7 @@ function ScrambleSpan({
         blacked: false,
         revealed: false,
         maxWidth: "1ch" as const,
-      }))
+      })),
     );
 
     const interval = setInterval(() => {
@@ -170,7 +170,7 @@ function ScrambleSpan({
           prev.map((s, i) => ({
             ...s,
             char: original[i] === " " ? " " : randomChar(),
-          }))
+          })),
         );
 
         if (
@@ -197,6 +197,7 @@ function ScrambleSpan({
                 char: i < aLen ? abstraction[i] : prev[i].char,
                 blacked: true,
                 maxWidth: "1ch",
+                revealed: false,
               });
             }
             return n;
@@ -287,12 +288,22 @@ function ScrambleSpan({
             overflow: "hidden",
             whiteSpace: "nowrap",
             backgroundColor: s.blacked ? "rgb(229,229,229)" : "transparent",
-            color: s.blacked ? "rgb(229,229,229)" : settled ? "rgb(255, 255, 255)" : s.revealed ? "rgb(163, 230, 53)" : "inherit",
+            color: s.blacked
+              ? "rgb(229,229,229)"
+              : settled
+                ? "rgb(255, 255, 255)"
+                : s.revealed
+                  ? "rgb(163, 230, 53)"
+                  : "inherit",
             transition:
               "max-width 250ms ease, background-color 80ms ease, color 80ms ease",
           }}
         >
-          {glitching && s.char !== " " ? randomChar() : s.char === " " ? "\u00A0" : s.char}
+          {glitching && s.char !== " "
+            ? randomChar()
+            : s.char === " "
+              ? "\u00A0"
+              : s.char}
         </span>
       ))}
     </span>
@@ -301,10 +312,7 @@ function ScrambleSpan({
 
 // ── Text parsers ────────────────────────────────────────────────────────────
 
-function parseBoldSegment(
-  text: string,
-  keyPrefix: string
-): React.ReactNode[] {
+function parseBoldSegment(text: string, keyPrefix: string): React.ReactNode[] {
   return text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
       <strong
@@ -315,7 +323,7 @@ function parseBoldSegment(
       </strong>
     ) : (
       part
-    )
+    ),
   );
 }
 
@@ -349,12 +357,12 @@ function parseText(
   resetKey: number,
   scrambleActive: boolean,
   exposed?: boolean,
-  settled?: boolean
+  settled?: boolean,
 ): React.ReactNode[] {
   const rawSegments = text.split(/({{.*?}})/g);
   const segments = mergeAdjacentScrambles(rawSegments);
 
-  return segments.flatMap((seg, i) => {
+  return segments.flatMap((seg, i): React.ReactNode[] => {
     if (seg.startsWith("{{") && seg.endsWith("}}")) {
       const phrase = seg.slice(2, -2);
       const abs = ABSTRACTIONS[phrase] ?? phrase;
@@ -381,7 +389,7 @@ function renderBlock(
   resetKey: number,
   scrambleActive: boolean,
   exposed?: boolean,
-  settled?: boolean
+  settled?: boolean,
 ) {
   switch (block.type) {
     case "title":
@@ -390,7 +398,14 @@ function renderBlock(
           key={i}
           className="text-[2.25rem] leading-tight font-bold text-neutral-100 mb-6"
         >
-          {parseText(block.text, `t${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(
+            block.text,
+            `t${i}`,
+            resetKey,
+            scrambleActive,
+            exposed,
+            settled,
+          )}
         </h1>
       );
     case "h2":
@@ -399,7 +414,14 @@ function renderBlock(
           key={i}
           className="text-2xl font-semibold text-neutral-100 mt-10 mb-3"
         >
-          {parseText(block.text, `h2${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(
+            block.text,
+            `h2${i}`,
+            resetKey,
+            scrambleActive,
+            exposed,
+            settled,
+          )}
         </h2>
       );
     case "h3":
@@ -408,7 +430,14 @@ function renderBlock(
           key={i}
           className="text-lg font-semibold text-neutral-100 mt-7 mb-2"
         >
-          {parseText(block.text, `h3${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(
+            block.text,
+            `h3${i}`,
+            resetKey,
+            scrambleActive,
+            exposed,
+            settled,
+          )}
         </h3>
       );
     case "p":
@@ -417,7 +446,14 @@ function renderBlock(
           key={i}
           className="text-[0.95rem] leading-relaxed text-neutral-400 mb-4"
         >
-          {parseText(block.text, `p${i}`, resetKey, scrambleActive, exposed, settled)}
+          {parseText(
+            block.text,
+            `p${i}`,
+            resetKey,
+            scrambleActive,
+            exposed,
+            settled,
+          )}
         </p>
       );
     case "list":
@@ -428,7 +464,14 @@ function renderBlock(
               key={j}
               className="text-[0.95rem] leading-relaxed text-neutral-400"
             >
-              {parseText(item, `l${i}-${j}`, resetKey, scrambleActive, exposed, settled)}
+              {parseText(
+                item,
+                `l${i}-${j}`,
+                resetKey,
+                scrambleActive,
+                exposed,
+                settled,
+              )}
             </li>
           ))}
         </ul>
@@ -445,16 +488,16 @@ const UPLOAD_FILL_MS = 140;
 const CONN_VW = 1000;
 const CONN_H = 65;
 
-const CONN_SRC = Array.from({ length: 10 }, (_, i) =>
-  450 + (100 / 11) * (i + 1)
+const CONN_SRC = Array.from(
+  { length: 10 },
+  (_, i) => 450 + (100 / 11) * (i + 1),
 );
 
-const CONN_DST_L = Array.from({ length: 6 }, (_, i) =>
-  (570 / 7) * (i + 1)
-);
+const CONN_DST_L = Array.from({ length: 6 }, (_, i) => (570 / 7) * (i + 1));
 
-const CONN_DST_R = Array.from({ length: 4 }, (_, i) =>
-  630 + (345 / 5) * (i + 1)
+const CONN_DST_R = Array.from(
+  { length: 4 },
+  (_, i) => 630 + (345 / 5) * (i + 1),
 );
 
 const CONN_LINKS: { src: number; dx: number }[] = [
@@ -540,8 +583,9 @@ function devilRng(seed: number) {
 }
 
 const _colRng = devilRng(6661);
-const DEVIL_COL_WIDTHS = Array.from({ length: DEVIL_MAX_W }, () =>
-  Math.floor(_colRng() * 10) + 10
+const DEVIL_COL_WIDTHS = Array.from(
+  { length: DEVIL_MAX_W },
+  () => Math.floor(_colRng() * 10) + 10,
 );
 const DEVIL_ROW_H = 14;
 
@@ -569,9 +613,21 @@ const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
 
       if (!filled) {
         let adj = false;
-        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < DEVIL_NUM_ROWS && nc >= 0 && nc < DEVIL_MAX_W && DEVIL_GRID_NORM[nr][nc] === "1") {
+        for (const [dr, dc] of [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ]) {
+          const nr = r + dr,
+            nc = c + dc;
+          if (
+            nr >= 0 &&
+            nr < DEVIL_NUM_ROWS &&
+            nc >= 0 &&
+            nc < DEVIL_MAX_W &&
+            DEVIL_GRID_NORM[nr][nc] === "1"
+          ) {
             adj = true;
             break;
           }
@@ -579,9 +635,22 @@ const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
         if (adj && rng() < 0.08) {
           const t = c / DEVIL_MAX_W;
           if (t < 0.45 + rng() * 0.15) {
-            row.push({ cell: { t: 1, shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)] }, jaw: isJaw });
+            row.push({
+              cell: {
+                t: 1,
+                shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)],
+              },
+              jaw: isJaw,
+            });
           } else {
-            row.push({ cell: { t: 2, ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)], op: 0.2 + rng() * 0.15 }, jaw: isJaw });
+            row.push({
+              cell: {
+                t: 2,
+                ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)],
+                op: 0.2 + rng() * 0.15,
+              },
+              jaw: isJaw,
+            });
           }
         } else {
           row.push({ cell: { t: 0 }, jaw: isJaw });
@@ -590,9 +659,21 @@ const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
       }
 
       let edge = false;
-      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-        const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nr >= DEVIL_NUM_ROWS || nc < 0 || nc >= DEVIL_MAX_W || DEVIL_GRID_NORM[nr][nc] === ".") {
+      for (const [dr, dc] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ]) {
+        const nr = r + dr,
+          nc = c + dc;
+        if (
+          nr < 0 ||
+          nr >= DEVIL_NUM_ROWS ||
+          nc < 0 ||
+          nc >= DEVIL_MAX_W ||
+          DEVIL_GRID_NORM[nr][nc] === "."
+        ) {
           edge = true;
           break;
         }
@@ -602,9 +683,22 @@ const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
       } else {
         const t = c / DEVIL_MAX_W;
         if (t < 0.42 + rng() * 0.18) {
-          row.push({ cell: { t: 1, shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)] }, jaw: isJaw });
+          row.push({
+            cell: {
+              t: 1,
+              shade: DEVIL_SHADES[Math.floor(rng() * DEVIL_SHADES.length)],
+            },
+            jaw: isJaw,
+          });
         } else {
-          row.push({ cell: { t: 2, ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)], op: 0.3 + rng() * 0.25 }, jaw: isJaw });
+          row.push({
+            cell: {
+              t: 2,
+              ch: DEVIL_CHARS[Math.floor(rng() * DEVIL_CHARS.length)],
+              op: 0.3 + rng() * 0.25,
+            },
+            jaw: isJaw,
+          });
         }
       }
     }
@@ -615,7 +709,13 @@ const DEVIL_CELLS: { cell: DevilCell; jaw: boolean }[][] = (() => {
 
 const gridCols = DEVIL_COL_WIDTHS.map((w) => `${w}px`).join(" ");
 
-const DevilHead = ({ dissolving, laughing }: { dissolving: boolean; laughing: boolean }) => (
+const DevilHead = ({
+  dissolving,
+  laughing,
+}: {
+  dissolving: boolean;
+  laughing: boolean;
+}) => (
   <div
     className="select-none pointer-events-none"
     style={{
@@ -630,34 +730,60 @@ const DevilHead = ({ dissolving, laughing }: { dissolving: boolean; laughing: bo
 
         if (dissolving) {
           const dissolveDelay = r * 35 + Math.abs(c - DEVIL_MAX_W / 2) * 4;
-          const jawOpen = jaw ? "devilJawScream 0.6s ease-out forwards" : undefined;
+          const jawOpen = jaw
+            ? "devilJawScream 0.6s ease-out forwards"
+            : undefined;
           const dissolveAnim = `devilDissolve 0.4s ease-in ${dissolveDelay}ms forwards`;
           const anim = jawOpen ? `${jawOpen}, ${dissolveAnim}` : dissolveAnim;
           const s: React.CSSProperties = { animation: anim };
           if (cell.t === 0) return <div key={k} style={s} />;
-          if (cell.t === 1) return <div key={k} style={{ backgroundColor: cell.shade, ...s }} />;
+          if (cell.t === 1)
+            return (
+              <div key={k} style={{ backgroundColor: cell.shade, ...s }} />
+            );
           return (
-            <div key={k} className="font-mono flex items-center justify-center" style={{ color: `rgba(168, 140, 196, ${cell.op})`, fontSize: 10, ...s }}>
+            <div
+              key={k}
+              className="font-mono flex items-center justify-center"
+              style={{
+                color: `rgba(168, 140, 196, ${cell.op})`,
+                fontSize: 10,
+                ...s,
+              }}
+            >
               {cell.ch}
             </div>
           );
         }
 
-        const jawAnim = jaw && laughing ? "devilLaugh 1.2s ease-in-out infinite" : undefined;
-        if (cell.t === 0) return <div key={k} style={jawAnim ? { animation: jawAnim } : undefined} />;
+        const jawAnim =
+          jaw && laughing ? "devilLaugh 1.2s ease-in-out infinite" : undefined;
+        if (cell.t === 0)
+          return (
+            <div key={k} style={jawAnim ? { animation: jawAnim } : undefined} />
+          );
         if (cell.t === 1) {
-          return <div key={k} style={{ backgroundColor: cell.shade, animation: jawAnim }} />;
+          return (
+            <div
+              key={k}
+              style={{ backgroundColor: cell.shade, animation: jawAnim }}
+            />
+          );
         }
         return (
           <div
             key={k}
             className="font-mono flex items-center justify-center"
-            style={{ color: `rgba(168, 140, 196, ${cell.op})`, fontSize: 10, animation: jawAnim }}
+            style={{
+              color: `rgba(168, 140, 196, ${cell.op})`,
+              fontSize: 10,
+              animation: jawAnim,
+            }}
           >
             {cell.ch}
           </div>
         );
-      })
+      }),
     )}
   </div>
 );
@@ -697,9 +823,9 @@ const CorePage = () => {
     }
     const interval = setInterval(() => {
       const idx = Math.floor(Math.random() * CONN_LINKS.length);
-      setBreathing(prev => new Set(prev).add(idx));
+      setBreathing((prev) => new Set(prev).add(idx));
       setTimeout(() => {
-        setBreathing(prev => {
+        setBreathing((prev) => {
           const next = new Set(prev);
           next.delete(idx);
           return next;
@@ -716,7 +842,13 @@ const CorePage = () => {
     timing: { duration: 600, iterations: 1 },
     glitchTimeSpan: false,
     shake: { velocity: 15, amplitudeX: 0.05, amplitudeY: 0.02 },
-    slice: { count: 6, velocity: 12, minHeight: 0.02, maxHeight: 0.15, hueRotate: false },
+    slice: {
+      count: 6,
+      velocity: 12,
+      minHeight: 0.02,
+      maxHeight: 0.15,
+      hueRotate: false,
+    },
     pulse: false,
   });
 
@@ -792,7 +924,11 @@ const CorePage = () => {
   }, [phase, loadSlide]);
 
   useEffect(() => {
-    if (phase === "loading" && loadSlide === 1 && loadFilled >= UPLOAD_SEGMENTS) {
+    if (
+      phase === "loading" &&
+      loadSlide === 1 &&
+      loadFilled >= UPLOAD_SEGMENTS
+    ) {
       const t = setTimeout(() => setLoadSlide(0), 600);
       return () => clearTimeout(t);
     }
@@ -867,7 +1003,7 @@ const CorePage = () => {
       <div className="w-full px-8 py-3 flex items-center shrink-0 relative z-30">
         <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider">
           <Link
-            href="/menu"
+            href="/vault"
             className="flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300 transition-colors"
           >
             <BlackwallLogo size={16} fill="currentColor" />
@@ -890,7 +1026,8 @@ const CorePage = () => {
           className="overflow-hidden transition-all duration-600 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
             width: active ? 240 : 220,
-            maxHeight: isOpen && !active ? Math.max(vaults.length, 1) * 56 + 32 : 0,
+            maxHeight:
+              isOpen && !active ? Math.max(vaults.length, 1) * 56 + 32 : 0,
             opacity: isOpen && !active ? 1 : 0,
           }}
         >
@@ -1062,7 +1199,9 @@ const CorePage = () => {
             style={{
               backgroundColor: !active ? "rgb(25, 5, 5)" : "rgb(48, 48, 48)",
               width: "60%",
-              animation: terminateFlash ? "terminateShake 0.6s ease-in-out" : "none",
+              animation: terminateFlash
+                ? "terminateShake 0.6s ease-in-out"
+                : "none",
             }}
           >
             {/* Terminate flash overlay */}
@@ -1077,62 +1216,236 @@ const CorePage = () => {
             {/* Secrets Exposed card — only when NOT active */}
             <div
               className="absolute inset-0 transition-opacity duration-500"
-              style={{ opacity: !active ? 1 : 0, pointerEvents: !active ? "auto" : "none" }}
+              style={{
+                opacity: !active ? 1 : 0,
+                pointerEvents: !active ? "auto" : "none",
+              }}
             >
-              <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: 1 }}>
-                <div className="absolute rounded" style={{ top: "3%", left: "3%", width: "55%", height: "14%", backgroundColor: "rgba(80, 10, 10, 0.04)" }} />
-                <div className="absolute rounded" style={{ top: "5%", left: "40%", width: "55%", height: "12%", backgroundColor: "rgba(100, 15, 10, 0.03)" }} />
-                <div className="absolute rounded" style={{ top: "14%", left: "3%", width: "35%", height: "20%", backgroundColor: "rgba(60, 8, 5, 0.05)" }} />
-                <div className="absolute rounded" style={{ top: "18%", left: "28%", width: "50%", height: "15%", backgroundColor: "rgba(90, 12, 8, 0.03)" }} />
-                <div className="absolute rounded" style={{ top: "22%", left: "60%", width: "36%", height: "16%", backgroundColor: "rgba(75, 8, 6, 0.04)" }} />
-                <div className="absolute rounded" style={{ top: "34%", left: "5%", width: "48%", height: "12%", backgroundColor: "rgba(85, 10, 8, 0.04)" }} />
-                <div className="absolute rounded" style={{ top: "38%", left: "35%", width: "60%", height: "14%", backgroundColor: "rgba(70, 8, 8, 0.03)" }} />
-                <div className="absolute rounded" style={{ top: "48%", left: "3%", width: "40%", height: "16%", backgroundColor: "rgba(65, 7, 5, 0.05)" }} />
-                <div className="absolute rounded" style={{ top: "52%", left: "32%", width: "42%", height: "12%", backgroundColor: "rgba(95, 12, 10, 0.03)" }} />
-                <div className="absolute rounded" style={{ top: "50%", left: "58%", width: "38%", height: "18%", backgroundColor: "rgba(80, 10, 6, 0.04)" }} />
-                <div className="absolute rounded" style={{ top: "66%", left: "3%", width: "60%", height: "11%", backgroundColor: "rgba(70, 8, 5, 0.04)" }} />
-                <div className="absolute rounded" style={{ top: "68%", left: "45%", width: "50%", height: "14%", backgroundColor: "rgba(90, 10, 8, 0.03)" }} />
-                <div className="absolute rounded" style={{ top: "78%", left: "3%", width: "45%", height: "13%", backgroundColor: "rgba(60, 6, 5, 0.04)" }} />
-                <div className="absolute rounded" style={{ top: "80%", left: "38%", width: "58%", height: "10%", backgroundColor: "rgba(85, 10, 8, 0.03)" }} />
-                <div className="absolute rounded" style={{ top: "88%", left: "8%", width: "50%", height: "10%", backgroundColor: "rgba(75, 8, 6, 0.04)" }} />
+              <div
+                className="absolute inset-0 transition-opacity duration-500"
+                style={{ opacity: 1 }}
+              >
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "3%",
+                    left: "3%",
+                    width: "55%",
+                    height: "14%",
+                    backgroundColor: "rgba(80, 10, 10, 0.04)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "5%",
+                    left: "40%",
+                    width: "55%",
+                    height: "12%",
+                    backgroundColor: "rgba(100, 15, 10, 0.03)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "14%",
+                    left: "3%",
+                    width: "35%",
+                    height: "20%",
+                    backgroundColor: "rgba(60, 8, 5, 0.05)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "18%",
+                    left: "28%",
+                    width: "50%",
+                    height: "15%",
+                    backgroundColor: "rgba(90, 12, 8, 0.03)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "22%",
+                    left: "60%",
+                    width: "36%",
+                    height: "16%",
+                    backgroundColor: "rgba(75, 8, 6, 0.04)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "34%",
+                    left: "5%",
+                    width: "48%",
+                    height: "12%",
+                    backgroundColor: "rgba(85, 10, 8, 0.04)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "38%",
+                    left: "35%",
+                    width: "60%",
+                    height: "14%",
+                    backgroundColor: "rgba(70, 8, 8, 0.03)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "48%",
+                    left: "3%",
+                    width: "40%",
+                    height: "16%",
+                    backgroundColor: "rgba(65, 7, 5, 0.05)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "52%",
+                    left: "32%",
+                    width: "42%",
+                    height: "12%",
+                    backgroundColor: "rgba(95, 12, 10, 0.03)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "50%",
+                    left: "58%",
+                    width: "38%",
+                    height: "18%",
+                    backgroundColor: "rgba(80, 10, 6, 0.04)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "66%",
+                    left: "3%",
+                    width: "60%",
+                    height: "11%",
+                    backgroundColor: "rgba(70, 8, 5, 0.04)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "68%",
+                    left: "45%",
+                    width: "50%",
+                    height: "14%",
+                    backgroundColor: "rgba(90, 10, 8, 0.03)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "78%",
+                    left: "3%",
+                    width: "45%",
+                    height: "13%",
+                    backgroundColor: "rgba(60, 6, 5, 0.04)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "80%",
+                    left: "38%",
+                    width: "58%",
+                    height: "10%",
+                    backgroundColor: "rgba(85, 10, 8, 0.03)",
+                  }}
+                />
+                <div
+                  className="absolute rounded"
+                  style={{
+                    top: "88%",
+                    left: "8%",
+                    width: "50%",
+                    height: "10%",
+                    backgroundColor: "rgba(75, 8, 6, 0.04)",
+                  }}
+                />
               </div>
               <div className="absolute inset-0 z-10 flex items-center justify-center px-8">
                 <div className="flex gap-6 max-w-lg w-full items-end">
-                  <div className="shrink-0 relative" style={{ width: 120, height: 196 }}>
-                    <svg className="w-full h-full" viewBox="90 70 220 260" fill="rgba(180, 30, 30, 0.25)" preserveAspectRatio="xMidYMax meet">
+                  <div
+                    className="shrink-0 relative"
+                    style={{ width: 120, height: 196 }}
+                  >
+                    <svg
+                      className="w-full h-full"
+                      viewBox="90 70 220 260"
+                      fill="rgba(180, 30, 30, 0.25)"
+                      preserveAspectRatio="xMidYMax meet"
+                    >
                       <path d="M166 71.764c-.943.134-3.771.513-6.286.842-18.38 2.406-33.052 11.131-45.923 27.309-15.004 18.86-20.27 34.381-20.287 59.799-.015 22.088 2.021 29.262 13.543 47.715 21.987 35.213 22.574 58.624 2.544 101.428-5.398 11.536-8.417 18.732-8.084 19.27.151.244 25.058.444 55.349.444h55.074l.376-2.714c2.028-14.618 5.851-23.858 12.785-30.901 5.013-5.091 7.899-5.535 24.407-3.752 27.238 2.943 33.735-.214 34.819-16.918.501-7.723.648-8.191 3.675-11.65 3.9-4.456 4.506-6.695 2.853-10.538l-1.275-2.963 1.501-1.181c4.053-3.188 4.901-6.694 3.184-13.168-1.141-4.304-.585-5.265 4.611-7.968 10.62-5.525 10.536-7.647-.946-23.987-11.658-16.59-12.887-19.972-11.02-30.318 2.351-13.033 1.757-21.777-2.622-38.587-9.223-35.401-34.106-53.193-85.421-61.073-5.717-.878-28.929-1.647-32.857-1.089" />
                     </svg>
                     <svg
                       className="absolute left-1/2 -translate-x-1/2"
-                      style={{ width: 52, height: 52, bottom: "24%", animation: "lockFadeOut 2s ease-in-out infinite" }}
+                      style={{
+                        width: 52,
+                        height: 52,
+                        bottom: "24%",
+                        animation: "lockFadeOut 2s ease-in-out infinite",
+                      }}
                       viewBox="0 0 32 32"
                       fill="none"
                       stroke="rgb(200, 50, 50)"
                       strokeWidth="1.2"
                     >
-                      <path d="M17.5,21.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048c-0.654-0.162-1.14-0.748-1.14-1.452c0-0.828,0.672-1.5,1.5-1.5C16.828,20,17.5,20.672,17.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36c2.955,0,5.36,2.404,5.36,5.36v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M11.359,12.645h9.28V6c0-2.559-2.081-4.64-4.64-4.64S11.36,3.441,11.36,6L11.359,12.645z M6.355,13.355v17.289h19.289V13.355H6.355z" fill="rgb(200, 50, 50)" />
+                      <path
+                        d="M17.5,21.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048c-0.654-0.162-1.14-0.748-1.14-1.452c0-0.828,0.672-1.5,1.5-1.5C16.828,20,17.5,20.672,17.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36c2.955,0,5.36,2.404,5.36,5.36v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M11.359,12.645h9.28V6c0-2.559-2.081-4.64-4.64-4.64S11.36,3.441,11.36,6L11.359,12.645z M6.355,13.355v17.289h19.289V13.355H6.355z"
+                        fill="rgb(200, 50, 50)"
+                      />
                     </svg>
                     <svg
                       className="absolute left-1/2 -translate-x-1/2"
-                      style={{ width: 52, height: 52, bottom: "24%", animation: "unlockFadeIn 2s ease-in-out infinite" }}
+                      style={{
+                        width: 52,
+                        height: 52,
+                        bottom: "24%",
+                        animation: "unlockFadeIn 2s ease-in-out infinite",
+                      }}
                       viewBox="0 0 32 32"
                       fill="none"
                       stroke="rgb(200, 50, 50)"
                       strokeWidth="1.2"
                     >
-                      <path d="M14.5,21.5c0-0.828,0.672-1.5,1.5-1.5c0.828,0,1.5,0.672,1.5,1.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048C14.986,22.79,14.5,22.204,14.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36S21.36,3.044,21.36,6h-0.72c0-2.559-2.081-4.64-4.64-4.64S11.36,3.442,11.36,6v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M25.645,13.355H6.355v17.289h19.289V13.355H25.645z" fill="rgb(200, 50, 50)" />
+                      <path
+                        d="M14.5,21.5c0-0.828,0.672-1.5,1.5-1.5c0.828,0,1.5,0.672,1.5,1.5c0,0.704-0.487,1.29-1.14,1.452V25c0,0.199-0.161,0.36-0.36,0.36s-0.36-0.161-0.36-0.36v-2.048C14.986,22.79,14.5,22.204,14.5,21.5z M26.355,13v18c0,0.196-0.159,0.355-0.355,0.355H6c-0.196,0-0.355-0.159-0.355-0.355V13c0-0.196,0.159-0.355,0.355-0.355h4.64V6c0-2.956,2.404-5.36,5.36-5.36S21.36,3.044,21.36,6h-0.72c0-2.559-2.081-4.64-4.64-4.64S11.36,3.442,11.36,6v6.645H26C26.196,12.645,26.355,12.804,26.355,13z M25.645,13.355H6.355v17.289h19.289V13.355H25.645z"
+                        fill="rgb(200, 50, 50)"
+                      />
                     </svg>
                   </div>
                   <div className="flex-1 flex flex-col gap-2">
                     <div className="flex items-center">
-                      <div className="flex-1 px-4 py-2" style={{ backgroundColor: "rgba(180, 30, 30, 0.25)" }}>
-                        <span className="text-[10px] tracking-[0.2em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
+                      <div
+                        className="flex-1 px-4 py-2"
+                        style={{ backgroundColor: "rgba(180, 30, 30, 0.25)" }}
+                      >
+                        <span
+                          className="text-[10px] tracking-[0.2em] font-mono uppercase"
+                          style={{ color: "rgb(220, 60, 60)" }}
+                        >
                           Data Unscrambled
                         </span>
                       </div>
                       <div className="w-fit flex items-center gap-1.5 px-4">
                         <BlackwallLogo size={12} fill="rgb(220, 60, 60)" />
-                        <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(220, 60, 60)" }}>
+                        <span
+                          className="text-[9px] tracking-[0.15em] font-mono uppercase"
+                          style={{ color: "rgb(220, 60, 60)" }}
+                        >
                           Blackwall
                         </span>
                       </div>
@@ -1141,10 +1454,16 @@ const CorePage = () => {
                       className="flex flex-col gap-1 px-4 py-4 border"
                       style={{ borderColor: "rgba(220, 60, 60, 0.2)" }}
                     >
-                      <h2 className="text-3xl font-unique tracking-wide" style={{ color: "rgb(200, 50, 50)" }}>
+                      <h2
+                        className="text-3xl font-unique tracking-wide"
+                        style={{ color: "rgb(200, 50, 50)" }}
+                      >
                         Secrets Exposed
                       </h2>
-                      <span className="text-[9px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgba(200, 50, 50, 0.5)" }}>
+                      <span
+                        className="text-[9px] tracking-[0.15em] font-mono uppercase"
+                        style={{ color: "rgba(200, 50, 50, 0.5)" }}
+                      >
                         Warning: Critical data exposure detected
                       </span>
                     </div>
@@ -1156,14 +1475,30 @@ const CorePage = () => {
             {/* Scramble document — only when active */}
             <div
               className="absolute inset-0 z-10 overflow-hidden rounded-lg transition-opacity duration-500"
-              style={{ opacity: active ? 1 : 0, pointerEvents: active ? "auto" : "none" }}
+              style={{
+                opacity: active ? 1 : 0,
+                pointerEvents: active ? "auto" : "none",
+              }}
             >
               <div
                 className="w-full h-full overflow-y-auto scrollbar-hide"
-                style={{ paddingTop: "4.5rem", paddingLeft: "10rem", paddingRight: "10rem" }}
+                style={{
+                  paddingTop: "4.5rem",
+                  paddingLeft: "10rem",
+                  paddingRight: "10rem",
+                }}
               >
                 {CONTENT.map((block, i) =>
-                  renderBlock(block, i, resetKey, phase === "scrambling" || phase === "exposed" || phase === "settled", phase === "exposed", phase === "settled")
+                  renderBlock(
+                    block,
+                    i,
+                    resetKey,
+                    phase === "scrambling" ||
+                      phase === "exposed" ||
+                      phase === "settled",
+                    phase === "exposed",
+                    phase === "settled",
+                  ),
                 )}
               </div>
               {phase === "loading" && (
@@ -1177,7 +1512,15 @@ const CorePage = () => {
                     }}
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="bg-white/5 backdrop-blur-sm rounded-lg border border-white/10 flex flex-col items-center gap-6" style={{ paddingTop: "4.5rem", paddingBottom: "3rem", paddingLeft: "5rem", paddingRight: "5rem" }}>
+                    <div
+                      className="bg-white/5 backdrop-blur-sm rounded-lg border border-white/10 flex flex-col items-center gap-6"
+                      style={{
+                        paddingTop: "4.5rem",
+                        paddingBottom: "3rem",
+                        paddingLeft: "5rem",
+                        paddingRight: "5rem",
+                      }}
+                    >
                       <svg
                         width={80}
                         height={80 * (100 / 120)}
@@ -1208,7 +1551,9 @@ const CorePage = () => {
                       <div className="flex items-center gap-2">
                         <div
                           className="w-1.5 h-1.5 rounded-full bg-neutral-400"
-                          style={{ animation: "loadBlink 1.2s ease-in-out infinite" }}
+                          style={{
+                            animation: "loadBlink 1.2s ease-in-out infinite",
+                          }}
                         />
                         <span className="text-neutral-500 text-xs font-mono tracking-wider">
                           document.link establishing
@@ -1220,7 +1565,10 @@ const CorePage = () => {
               )}
             </div>
           </div>
-          <div className="rounded-lg border border-neutral-600 flex flex-col overflow-hidden" style={{ backgroundColor: "rgb(48, 48, 48)", width: "40%" }}>
+          <div
+            className="rounded-lg border border-neutral-600 flex flex-col overflow-hidden"
+            style={{ backgroundColor: "rgb(48, 48, 48)", width: "40%" }}
+          >
             <div className="flex-1 flex items-center justify-center min-h-0">
               <AnimatePresence mode="wait">
                 {!devilDead ? (
@@ -1230,7 +1578,10 @@ const CorePage = () => {
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <DevilHead dissolving={devilDissolving} laughing={phase === "scrambling" && carouselIdx === 1} />
+                    <DevilHead
+                      dissolving={devilDissolving}
+                      laughing={phase === "scrambling" && carouselIdx === 1}
+                    />
                   </motion.div>
                 ) : (
                   <motion.div
@@ -1242,12 +1593,21 @@ const CorePage = () => {
                   >
                     <span
                       className="text-neutral-100 tracking-[0.25em] uppercase"
-                      style={{ fontFamily: "var(--font-unique)", fontSize: "2.4rem" }}
+                      style={{
+                        fontFamily: "var(--font-unique)",
+                        fontSize: "2.4rem",
+                      }}
                     >
                       Secure
                     </span>
-                    <div className="flex shadow-2xl cursor-pointer" onClick={() => setSaving(true)}>
-                      <div className="bg-white flex flex-col justify-between p-4" style={{ width: 140, height: 90 }}>
+                    <div
+                      className="flex shadow-2xl cursor-pointer"
+                      onClick={() => setSaving(true)}
+                    >
+                      <div
+                        className="bg-white flex flex-col justify-between p-4"
+                        style={{ width: 140, height: 90 }}
+                      >
                         <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono uppercase">
                           INSTA_00_STG01-1
                         </span>
@@ -1255,12 +1615,20 @@ const CorePage = () => {
                           Save
                         </span>
                       </div>
-                      <div className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200" style={{ width: 100, height: 90 }}>
+                      <div
+                        className="bg-white flex flex-col justify-between p-4 border-l border-neutral-200"
+                        style={{ width: 100, height: 90 }}
+                      >
                         <span className="text-[7px] tracking-[0.2em] text-neutral-400 font-mono">
                           SGQA_RF_00
                         </span>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/download--01.svg" alt="" className="w-12 h-12 self-center" style={{ marginTop: 10 }} />
+                        <img
+                          src="/download--01.svg"
+                          alt=""
+                          className="w-12 h-12 self-center"
+                          style={{ marginTop: 10 }}
+                        />
                       </div>
                     </div>
                   </motion.div>
@@ -1284,8 +1652,16 @@ const CorePage = () => {
                           <motion.div
                             key={i}
                             className="bg-neutral-400 rounded-full h-1.5 w-1.5"
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                            animate={{
+                              y: [0, -1, 0],
+                              opacity: [0.35, 0.7, 0.35],
+                            }}
+                            transition={{
+                              duration: 1.8,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: i * 0.22,
+                            }}
                           />
                         ))}
                       </div>
@@ -1307,14 +1683,28 @@ const CorePage = () => {
                       <motion.div
                         className="bg-neutral-400 rounded-full h-1.5 w-1.5 shrink-0"
                         animate={{ opacity: [0.35, 0.7, 0.35] }}
-                        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                        transition={{
+                          duration: 1.8,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }}
                       />
-                      <span className="text-[10px] font-mono text-neutral-300 shrink-0">Biopsy.md</span>
+                      <span className="text-[10px] font-mono text-neutral-300 shrink-0">
+                        Biopsy.md
+                      </span>
                       <span className="text-[10px] font-mono text-neutral-500 tracking-tight shrink-0">
-                        [{Array.from({ length: UPLOAD_SEGMENTS }, (_, i) => (i < loadFilled ? "⣿" : "⣀")).join("")}]
+                        [
+                        {Array.from({ length: UPLOAD_SEGMENTS }, (_, i) =>
+                          i < loadFilled ? "⣿" : "⣀",
+                        ).join("")}
+                        ]
                       </span>
                       <span className="text-[10px] font-mono text-neutral-400 shrink-0">
-                        {Math.min((loadFilled / UPLOAD_SEGMENTS) * UPLOAD_TOTAL_MB, UPLOAD_TOTAL_MB).toFixed(2)}MB / {UPLOAD_TOTAL_MB}MB Uploading
+                        {Math.min(
+                          (loadFilled / UPLOAD_SEGMENTS) * UPLOAD_TOTAL_MB,
+                          UPLOAD_TOTAL_MB,
+                        ).toFixed(2)}
+                        MB / {UPLOAD_TOTAL_MB}MB Uploading
                       </span>
                     </motion.div>
                   )}
@@ -1333,8 +1723,16 @@ const CorePage = () => {
                           <motion.div
                             key={i}
                             className="bg-neutral-400 rounded-full h-1.5 w-1.5"
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                            animate={{
+                              y: [0, -1, 0],
+                              opacity: [0.35, 0.7, 0.35],
+                            }}
+                            transition={{
+                              duration: 1.8,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: i * 0.22,
+                            }}
                           />
                         ))}
                       </div>
@@ -1358,8 +1756,16 @@ const CorePage = () => {
                           <motion.div
                             key={i}
                             className="bg-neutral-400 rounded-full h-1.5 w-1.5"
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                            animate={{
+                              y: [0, -1, 0],
+                              opacity: [0.35, 0.7, 0.35],
+                            }}
+                            transition={{
+                              duration: 1.8,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: i * 0.22,
+                            }}
                           />
                         ))}
                       </div>
@@ -1384,12 +1790,23 @@ const CorePage = () => {
                             key={i}
                             className="rounded-full h-1.5 w-1.5"
                             style={{ backgroundColor: "rgb(163, 230, 53)" }}
-                            animate={{ y: [0, -1, 0], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: i * 0.22 }}
+                            animate={{
+                              y: [0, -1, 0],
+                              opacity: [0.35, 0.7, 0.35],
+                            }}
+                            transition={{
+                              duration: 1.8,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: i * 0.22,
+                            }}
                           />
                         ))}
                       </div>
-                      <span className="text-[10px] tracking-[0.15em] font-mono uppercase" style={{ color: "rgb(163, 230, 53)" }}>
+                      <span
+                        className="text-[10px] tracking-[0.15em] font-mono uppercase"
+                        style={{ color: "rgb(163, 230, 53)" }}
+                      >
                         Unscrambling
                       </span>
                     </motion.div>
@@ -1505,7 +1922,9 @@ const CorePage = () => {
               className="absolute inset-0 transition-all duration-300"
               style={{
                 clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)",
-                background: collapseHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)",
+                background: collapseHover
+                  ? "rgb(245, 245, 245)"
+                  : "rgb(115, 115, 115)",
               }}
             />
             <div
@@ -1516,12 +1935,16 @@ const CorePage = () => {
                 right: 1,
                 bottom: 1,
                 clipPath: "polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%)",
-                background: collapseHover ? "rgb(255, 255, 255)" : "rgb(48, 48, 48)",
+                background: collapseHover
+                  ? "rgb(255, 255, 255)"
+                  : "rgb(48, 48, 48)",
               }}
             />
             <span
               className="relative z-10 text-[9px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
-              style={{ color: collapseHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}
+              style={{
+                color: collapseHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)",
+              }}
             >
               Collapse
             </span>
@@ -1545,7 +1968,9 @@ const CorePage = () => {
               className="absolute inset-0 transition-all duration-300"
               style={{
                 clipPath: "polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)",
-                background: analyzeHover ? "rgb(245, 245, 245)" : "rgb(115, 115, 115)",
+                background: analyzeHover
+                  ? "rgb(245, 245, 245)"
+                  : "rgb(115, 115, 115)",
               }}
             />
             <div
@@ -1556,12 +1981,16 @@ const CorePage = () => {
                 right: 1,
                 bottom: 0,
                 clipPath: "polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)",
-                background: analyzeHover ? "rgb(255, 255, 255)" : "rgb(38, 38, 38)",
+                background: analyzeHover
+                  ? "rgb(255, 255, 255)"
+                  : "rgb(38, 38, 38)",
               }}
             />
             <span
               className="relative z-10 text-[11px] tracking-[0.2em] font-mono uppercase transition-colors duration-300"
-              style={{ color: analyzeHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)" }}
+              style={{
+                color: analyzeHover ? "rgb(23, 23, 23)" : "rgb(163, 163, 163)",
+              }}
             >
               Analyze Progress
             </span>
@@ -1601,17 +2030,63 @@ const CorePage = () => {
           <div className="fixed inset-0 z-50 bg-neutral-950 flex flex-col items-center justify-center gap-10">
             <div className="text-lime-400 text-[11px] font-mono tracking-[0.25em] uppercase">
               Downloading
-              <span style={{ animation: "saveDot 1.4s ease-in-out infinite 0s" }}>.</span>
-              <span style={{ animation: "saveDot 1.4s ease-in-out infinite 0.25s" }}>.</span>
-              <span style={{ animation: "saveDot 1.4s ease-in-out infinite 0.5s" }}>.</span>
+              <span
+                style={{ animation: "saveDot 1.4s ease-in-out infinite 0s" }}
+              >
+                .
+              </span>
+              <span
+                style={{ animation: "saveDot 1.4s ease-in-out infinite 0.25s" }}
+              >
+                .
+              </span>
+              <span
+                style={{ animation: "saveDot 1.4s ease-in-out infinite 0.5s" }}
+              >
+                .
+              </span>
             </div>
 
             <div className="flex items-center gap-10">
               <svg viewBox="0 0 40 80" width="48" height="96">
-                <circle cx="20" cy="12" r="8" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
-                <rect x="10" y="24" width="20" height="24" rx="2" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
-                <rect x="12" y="52" width="6" height="20" rx="2" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
-                <rect x="22" y="52" width="6" height="20" rx="2" fill="none" stroke="rgb(163,230,53)" strokeWidth="1" />
+                <circle
+                  cx="20"
+                  cy="12"
+                  r="8"
+                  fill="none"
+                  stroke="rgb(163,230,53)"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="10"
+                  y="24"
+                  width="20"
+                  height="24"
+                  rx="2"
+                  fill="none"
+                  stroke="rgb(163,230,53)"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="12"
+                  y="52"
+                  width="6"
+                  height="20"
+                  rx="2"
+                  fill="none"
+                  stroke="rgb(163,230,53)"
+                  strokeWidth="1"
+                />
+                <rect
+                  x="22"
+                  y="52"
+                  width="6"
+                  height="20"
+                  rx="2"
+                  fill="none"
+                  stroke="rgb(163,230,53)"
+                  strokeWidth="1"
+                />
               </svg>
 
               <div className="relative" style={{ width: 160, height: 6 }}>
@@ -1619,16 +2094,40 @@ const CorePage = () => {
                   <div
                     key={i}
                     className="absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-lime-400"
-                    style={{ left: 0, animation: `saveParticle 1.6s linear infinite ${i * 0.26}s` }}
+                    style={{
+                      left: 0,
+                      animation: `saveParticle 1.6s linear infinite ${i * 0.26}s`,
+                    }}
                   />
                 ))}
               </div>
 
               <svg viewBox="0 0 40 80" width="48" height="96">
                 <circle cx="20" cy="12" r="8" fill="rgb(163,230,53)" />
-                <rect x="10" y="24" width="20" height="24" rx="2" fill="rgb(163,230,53)" />
-                <rect x="12" y="52" width="6" height="20" rx="2" fill="rgb(163,230,53)" />
-                <rect x="22" y="52" width="6" height="20" rx="2" fill="rgb(163,230,53)" />
+                <rect
+                  x="10"
+                  y="24"
+                  width="20"
+                  height="24"
+                  rx="2"
+                  fill="rgb(163,230,53)"
+                />
+                <rect
+                  x="12"
+                  y="52"
+                  width="6"
+                  height="20"
+                  rx="2"
+                  fill="rgb(163,230,53)"
+                />
+                <rect
+                  x="22"
+                  y="52"
+                  width="6"
+                  height="20"
+                  rx="2"
+                  fill="rgb(163,230,53)"
+                />
               </svg>
             </div>
 

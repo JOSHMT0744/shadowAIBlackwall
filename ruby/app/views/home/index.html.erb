@@ -1,15 +1,13 @@
-<div class="h-screen w-screen bg-cyber-dark flex flex-col items-center justify-center overflow-hidden relative" data-controller="intro">
+<div class="h-screen w-screen bg-neutral-800 flex items-center p-16 overflow-hidden relative cursor-pointer" data-controller="intro" data-action="click->intro#lock">
   <!-- Black Tile Wave Wipe Grid -->
-  <div data-intro-target="tileGrid" class="absolute inset-0 z-50 pointer-events-none grid grid-cols-10 grid-rows-10">
+  <div data-intro-target="tileGrid" class="absolute inset-0 z-50 pointer-events-none hidden" style="display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr);">
     <!-- Tiles will be injected here via Stimulus -->
   </div>
 
-  <div class="z-10 text-center cursor-pointer select-none group" data-action="click->intro#lock">
-    <h1 data-intro-target="text" class="text-6xl md:text-8xl font-mono tracking-tighter text-gray-500 group-hover:text-cyber-blue transition-colors duration-300">
-      XXXXXXXXX
-    </h1>
-    <p class="mt-4 text-xs font-mono text-gray-700 tracking-[0.5em] uppercase opacity-50 group-hover:opacity-100 transition-opacity">
-      Establish Connection
-    </p>
+  <div class="flex items-center gap-4 text-neutral-50 z-10 select-none">
+    <%= render "shared/blackwall_logo", height: 48 %>
+    <span data-intro-target="text" class="font-unique text-5xl font-semibold tracking-tighter leading-none">
+      BLACKWALL
+    </span>
   </div>
 </div>
