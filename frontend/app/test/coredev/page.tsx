@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useGlitch } from "react-powerglitch";
 import BlackwallLogo from "@/components/BlackwallLogo";
 
 interface VaultSummary {
@@ -23,10 +24,22 @@ const CorePage = () => {
   const [isHovering, setIsHovering] = useState(false);
   const [terminateHover, setTerminateHover] = useState(false);
   const [analyzeHover, setAnalyzeHover] = useState(false);
-  const [analyzeOpen, setAnalyzeOpen] = useState(true);
+  const [analyzeOpen, setAnalyzeOpen] = useState(false);
   const [collapseHover, setCollapseHover] = useState(false);
+  const [terminateFlash, setTerminateFlash] = useState(false);
   const trapRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const glitch = useGlitch({
+    playMode: "manual",
+    createContainers: false,
+    hideOverflow: false,
+    timing: { duration: 800, iterations: 1 },
+    glitchTimeSpan: false,
+    shake: { velocity: 20, amplitudeX: 0.08, amplitudeY: 0.04 },
+    slice: { count: 10, velocity: 18, minHeight: 0.02, maxHeight: 0.2, hueRotate: false },
+    pulse: false,
+  });
 
   useEffect(() => {
     fetch("/api/vaults")
@@ -61,7 +74,11 @@ const CorePage = () => {
   const handleTerminate = useCallback(() => {
     setSelectedVault(null);
     setTerminateHover(false);
-  }, []);
+    setTerminateFlash(true);
+    glitch.startGlitch();
+    setTimeout(() => glitch.stopGlitch(), 800);
+    setTimeout(() => setTerminateFlash(false), 1000);
+  }, [glitch]);
 
   const active = selectedVault !== null;
   const trapHeight = 48;
@@ -189,9 +206,22 @@ const CorePage = () => {
         {/* Top row — two content panels */}
         <div className="flex-1 min-h-0 flex gap-4">
           <div
-            className="rounded-lg border border-neutral-600 overflow-hidden relative transition-colors duration-500"
-            style={{ backgroundColor: !active ? "rgb(25, 5, 5)" : "rgb(48, 48, 48)", width: "55%" }}
+            ref={glitch.ref}
+            className="rounded-lg border border-neutral-600 overflow-visible relative transition-colors duration-500"
+            style={{
+              backgroundColor: !active ? "rgb(25, 5, 5)" : "rgb(48, 48, 48)",
+              width: "55%",
+              animation: terminateFlash ? "terminateShake 0.6s ease-in-out" : "none",
+            }}
           >
+            {/* Terminate flash overlay */}
+            <div
+              className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-200"
+              style={{
+                backgroundColor: "rgb(220, 40, 40)",
+                opacity: terminateFlash ? 0.25 : 0,
+              }}
+            />
             {/* Subtle red blocks — only when active */}
             <div
               className="absolute inset-0 transition-opacity duration-500"
@@ -293,6 +323,19 @@ const CorePage = () => {
             0%, 40% { opacity: 0; }
             50%, 90% { opacity: 1; }
             100% { opacity: 0; }
+          }
+          @keyframes terminateShake {
+            0% { transform: translate(0, 0); }
+            10% { transform: translate(-3px, 1px); }
+            20% { transform: translate(2px, -2px); }
+            30% { transform: translate(-2px, 0px); }
+            40% { transform: translate(3px, 2px); }
+            50% { transform: translate(-1px, -1px); }
+            60% { transform: translate(2px, 1px); }
+            70% { transform: translate(-2px, -1px); }
+            80% { transform: translate(1px, 1px); }
+            90% { transform: translate(-1px, 0px); }
+            100% { transform: translate(0, 0); }
           }
         `}</style>
 
