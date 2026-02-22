@@ -1,0 +1,80 @@
+[
+  {
+    "original": "Dr Robert Garcia",
+    "redacted": "Dr. David Chen",
+    "category": "NAME",
+    "reasoning": "Replaced with a common fictional name to protect the identity of the physician."
+  },
+  {
+    "original": "Linda Rodriguez",
+    "redacted": "Maria Flores",
+    "category": "NAME",
+    "reasoning": "Replaced with a common fictional name to protect the identity of the patient."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "City Central Medical Center",
+    "category": "NAME",
+    "reasoning": "Replaced with a generic, fictional hospital name to protect the identity of the institution."
+  },
+  {
+    "original": "28/06/2025",
+    "redacted": "15/07/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a fictional date to protect the timeline of events."
+  },
+  {
+    "original": "28/04/1990",
+    "redacted": "12/05/1991",
+    "category": "DATE",
+    "reasoning": "Replaced with a fictional date of birth to protect the patient's identity."
+  },
+  {
+    "original": "14/11/2025",
+    "redacted": "03/12/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a fictional admission date to protect the timeline of care."
+  },
+  {
+    "original": "22/02/2025",
+    "redacted": "11/12/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a fictional discharge date to protect the timeline of care."
+  },
+  {
+    "original": "MRN-75761649",
+    "redacted": "MRN-84392017",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "Replaced with a randomly generated, structurally similar medical record number."
+  },
+  {
+    "original": "58 Station Road, Bristol, 59 917",
+    "redacted": "123 Maple Avenue, Springfield, 60302",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "Replaced with a fictional street address, city, and zip code to protect location information."
+  },
+  {
+    "original": "555-978-3056",
+    "redacted": "555-432-1098",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "Replaced with a fictional phone number from the 555 prefix range, reserved for fictional use."
+  },
+  {
+    "original": "555-667-6398",
+    "redacted": "555-876-5432",
+    "category": "FAX_NUMBER",
+    "reasoning": "Replaced with a fictional fax number from the 555 prefix range, reserved for fictional use."
+  },
+  {
+    "original": "linda.rodriguez@test.org",
+    "redacted": "maria.flores@example.com",
+    "category": "EMAIL_ADDRESS",
+    "reasoning": "Replaced with a fictional email address using the redacted name and a generic domain."
+  },
+  {
+    "original": "HP-55032107",
+    "redacted": "HP-67129843",
+    "category": "ACCOUNT_NUMBER",
+    "reasoning": "Replaced with a randomly generated, structurally similar health plan account number."
+  }
+]

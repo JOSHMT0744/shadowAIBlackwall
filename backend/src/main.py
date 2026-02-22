@@ -5,9 +5,9 @@ from typing import Optional, List
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from src.graph.flow import create_arl_workflow
-from src.memory.agent_memory import get_memory_store
-from src.prompts.store import get_prompt
+from backend.src.graph.flow import create_arl_workflow
+from backend.src.memory.agent_memory import get_memory_store
+from backend.src.prompts.store import get_prompt
 
 app = FastAPI(
     title="shadowAIBlackwall Redaction API",

@@ -16,6 +16,8 @@ import time
 from backend.src.graph.state import RedactionState
 from backend.src.prompts.store import get_prompt, save_prompt
 from backend.src.scoring.combined import calculate_q_score
+from backend.src.memory.agent_memory import get_memory_store
+from backend.src.optimization.prompt_optimizer import optimize_prompt
 
 class SupervisorFeedback(BaseModel):
     analysis: str = Field(description="Diagnosis of scoring performance. Priority: P1 leaks > P2 reconstruction > U over-redaction.")
@@ -52,6 +54,9 @@ def supervisor_node(state: RedactionState) -> dict:
     feedback_text = ""
     next_scrambler_prompt = state.get("scrambler_prompt") or get_prompt("scrambler")
     next_descrambler_prompt = state.get("descrambler_prompt") or get_prompt("descrambler")
+    
+    scrambler_memories = state.get("scrambler_memories", []) or []
+    descrambler_memories = state.get("descrambler_memories", []) or []
     
     if not converged:
         llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
@@ -90,13 +95,52 @@ PRIORITIES:
             
             feedback_text = result.analysis
             
+            # 1. Store patch suggestions in Mem0
+            memory_store = get_memory_store()
             if result.scrambler_patch:
-                next_scrambler_prompt += f"\n\n[ADMIN_PATCH ITER_{iteration}]:\n{result.scrambler_patch}"
-                save_prompt("scrambler", next_scrambler_prompt, version="latest")
-                
+                exp = f"Analysis: {result.analysis}\nPatch: {result.scrambler_patch}"
+                memory_store.store_experience("scrambler", iteration, exp, {"p": p_score, "u": u_score})
             if result.descrambler_patch:
-                next_descrambler_prompt += f"\n\n[ADMIN_PATCH ITER_{iteration}]:\n{result.descrambler_patch}"
-                save_prompt("descrambler", next_descrambler_prompt, version="latest")
+                exp = f"Analysis: {result.analysis}\nPatch: {result.descrambler_patch}"
+                memory_store.store_experience("descrambler", iteration, exp, {"p": p_score, "u": u_score})
+                
+            # 2. Retrieve relevant memories
+            scrambler_memories_list = memory_store.retrieve_relevant_memories("scrambler", str(state.get("redaction_manifest", [])))
+            descrambler_memories_list = memory_store.retrieve_relevant_memories("descrambler", str(state.get("descrambler_findings", [])))
+            
+            scrambler_memories = scrambler_memories_list
+            descrambler_memories = descrambler_memories_list
+            
+            # 3. DSPy GEPA Prompt Optimization
+            findings_summary = pformat(state.get("descrambler_findings", []))
+            
+            print("[Supervisor] Optimizing Scrambler Prompt via DSPy...")
+            next_scrambler_prompt, s_refl = optimize_prompt(
+                agent_name="scrambler",
+                current_prompt=next_scrambler_prompt,
+                privacy_score=p_score,
+                utility_score=u_score,
+                q_score=q_score,
+                findings_summary=findings_summary,
+                memories="\n---\n".join(scrambler_memories_list),
+                history_summary=""
+            )
+            save_prompt("scrambler", next_scrambler_prompt, version="latest")
+            
+            print("[Supervisor] Optimizing Descrambler Prompt via DSPy...")
+            next_descrambler_prompt, d_refl = optimize_prompt(
+                agent_name="descrambler",
+                current_prompt=next_descrambler_prompt,
+                privacy_score=p_score,
+                utility_score=u_score,
+                q_score=q_score,
+                findings_summary=findings_summary,
+                memories="\n---\n".join(descrambler_memories_list),
+                history_summary=""
+            )
+            save_prompt("descrambler", next_descrambler_prompt, version="latest")
+            
+            feedback_text += f"\n\n[Scrambler Reflection]: {s_refl}\n[Descrambler Reflection]: {d_refl}"
                 
         except Exception as e:
             print(f"Supervisor Node Error: {e}")

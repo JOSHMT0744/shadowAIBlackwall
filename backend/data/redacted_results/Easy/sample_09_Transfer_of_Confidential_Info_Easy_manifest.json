@@ -1,0 +1,74 @@
+[
+  {
+    "original": "General Hospital",
+    "redacted": "Cityside Medical Center",
+    "category": "INSTITUTION",
+    "reasoning": "Replaced with a generic, fictional hospital name."
+  },
+  {
+    "original": "03/04/2025",
+    "redacted": "08/11/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional date, maintaining format."
+  },
+  {
+    "original": "Michael Williams",
+    "redacted": "David Chen",
+    "category": "NAME",
+    "reasoning": "Replaced with a common fictional name."
+  },
+  {
+    "original": "Dr Jennifer Miller",
+    "redacted": "Dr. Susan Patel",
+    "category": "NAME",
+    "reasoning": "Replaced with a common fictional doctor's name."
+  },
+  {
+    "original": "30/07/1971",
+    "redacted": "15/09/1968",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional date of birth, maintaining format."
+  },
+  {
+    "original": "MRN-01017752",
+    "redacted": "MRN-84329910",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "Replaced with a fictional medical record number, preserving the format."
+  },
+  {
+    "original": "HP-76792111",
+    "redacted": "HP-55438209",
+    "category": "HEALTH_PLAN_NUMBER",
+    "reasoning": "Replaced with a fictional health plan number, preserving the format."
+  },
+  {
+    "original": "116 Church Road, Bristol, 71 546",
+    "redacted": "452 Oak Avenue, Springfield, 62704",
+    "category": "ADDRESS",
+    "reasoning": "Replaced with a fictional US address."
+  },
+  {
+    "original": "555-788-8657",
+    "redacted": "555-234-5678",
+    "category": "PHONE_NUMBER",
+    "reasoning": "Replaced with a fictional 555-prefixed phone number."
+  },
+  {
+    "original": "michael.williams@demo.net",
+    "redacted": "david.chen@example.com",
+    "category": "EMAIL",
+    "reasoning": "Replaced with a fictional email address using a standard example domain."
+  },
+  {
+    "original": "07/07/2024",
+    "redacted": "12/03/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional date, maintaining format."
+  },
+  {
+    "original": "21/12/2025",
+    "redacted": "05/06/2027",
+    "category": "DATE",
+    "reasoning": "Replaced with a realistic but fictional date, maintaining format."
+  }
+]
