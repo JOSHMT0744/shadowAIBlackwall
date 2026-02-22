@@ -1,0 +1,23 @@
+General Hospital
+Cardiology Department
+
+Date: 27/01/2026
+
+Subject: Medical Status Update for John Smith
+
+To Whom It May Concern,
+
+This letter is to confirm that John Smith (Date of Birth: 24/09/2006) was seen for a follow-up appointment at General Hospital today, 27/01/2026.
+
+His patient identifier is MRN-22745758. Mr. Smith was originally admitted on 06/04/2024 and was under our care until his discharge on 13/01/2026. The examination today at General Hospital revealed he is in stable condition with no acute cardiac complaints.
+
+His referring physician, Dr Linda Davis, has been sent a comprehensive summary of his hospital stay, which began on 06/04/2024. A copy was sent to her office via fax at 555-685-7659.
+
+The patient’s current address is 26 Church Road, Birmingham, 96 189. He can be reached by phone at 555-244-0631 or via email at john.smith@example.com. For our records, his SSN is 532-97-3150 and the health plan account is HP-14081950.
+
+He is cleared to resume normal activities as tolerated. If you require any further information, please do not hesitate to contact our office. We have advised that any urgent concerns should be directed to his primary doctor, Dr Linda Davis, or he can contact us directly at the hospital. If you need to reach John Smith, his number is 555-244-0631.
+
+Sincerely,
+
+Cardiology Department
+General Hospital

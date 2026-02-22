@@ -1,0 +1,30 @@
+**INTERNAL DOCUMENT - CLINICAL TRIAL PLAN SYNOPSIS**
+
+**Protocol ID:** CTP-GH-2025-4B
+**Protocol Title:** A Phase II, Double-Blind, Placebo-Controlled Study to Evaluate the Efficacy and Safety of Cardiovastin in Adolescent Patients with Post-viral Myocardial Inflammation.
+**Plan Version Date:** 26/06/2025
+
+**Principal Investigator:** Dr William Rodriguez
+**Investigational Site:** Department of Cardiology, General Hospital
+
+---
+
+**1.0 Subject Eligibility Screening Report**
+
+**Subject Identifier:** RR-082007
+**Medical Record Number (MRN):** MRN-19470198
+
+**Subject Demographics:**
+The potential candidate for this study is Robert Rodriguez, a male with a date of birth of 23/08/2007. His health plan account HP-44787915 has been contacted for preliminary coverage verification.
+
+**2.0 Screening and Enrollment Timeline**
+
+Initial records for the patinet Robert Rodriguez were reviewed on 26/06/2025 by Dr William Rodriguez at General Hospital following a recent, brief hospitalization. The proposed screening window for official trial enrollment is scheduled to align with a planned follow-up visit, commencing on 20/12/2025. This screening period is critical and must be completed before the holiday closure which means it must conclude by 24/12/2025, no exceptions.
+
+**3.0 Eligibility Narrative and Justification**
+
+Subject Robert Rodriguez presents as a viable candidate based on the inclusion criteria outlined in protocol section 4.1, initial assessment was performed at General Hospital. The subject's recent admission on 20/12/2025 for observation showed no contraindications, his file MRN-19470198 notes a stable cardiac profile suitable for the study's pharmacokinetic monitoring phase. All correspondence regarding this subject's suitability was sent to Dr William Rodriguez. The subject's residential address has been confirmed as 6 Mill Lane Birmingham 60 242 which is within the 50-mile radius of the trial site at General Hospital this is a key logistical requirement, the subject's contact information (primary phone 555-376-5714 and email robert.rodriguez@example.com) has been logged in the secure recruitment database. The IRB ethics comittee approval for this plan is pending review.
+
+**4.0 Communication and Reporting Plan**
+
+All Serious Adverse Event (SAE) reports must be documented and transmitted to the sponsor via the site's dedicated secure fax line 555-769-7359 within 24 hours of PI awareness. For routine scheduling queries, the subject's listed phone number is 555-376-5714 but trial staff should use the coordinator's extension primarily.

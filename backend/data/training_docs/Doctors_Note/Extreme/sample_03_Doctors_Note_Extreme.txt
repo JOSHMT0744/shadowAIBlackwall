@@ -1,0 +1,29 @@
+General Hospital Orthopedics Group
+PATIENT NOTE - WORK/ACTIVITY STATUS
+
+DATE: 21/02/2025
+
+RE: Elizabeth Smith :: MRN-52182694
+
+To Whom It May Concern,
+
+This letter is to confirm that the above patient was seen today at General Hospital for a scheduled consultation.
+The appointment was a routine follow-up related to a long-term management plan that was initiated following intake on 22/02/2024.
+The patient, Elizabeth Smith, is stable and making good progress.
+Based on our assessment today, 21/02/2025, she is cleared to continue her normal activities.
+
+During her visit, we updated her file. Please note the following verified details:
+For correspondence, use 190 Park Avenue.
+The city is Leeds
+(postcode 53 734).
+Her d.o.b is 18/04/1956. We have confirmed her primary phone is 555-745-0631.
+Patient email is still elizabeth.smith@example.com.
+
+This plan, under the supervision of her referring MD, Dr James Davis, is expected to continue until a final review projected for 15/01/2026. A full report has been sent to Dr James Davis as per standard protocol following her admission to General Hospital on 22/02/2024.
+
+Thank you,
+Dr. C. O'Malley
+General Hospital Medical Staff
+
+---
+Office Notes (Internal): Fax a copy of the visit summary to 555-642-4247 for our records. Re-confirm with patient on next visit if the 555-745-0631 number is still preferred contact.

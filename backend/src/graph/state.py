@@ -1,16 +1,22 @@
+"""LangGraph state definition for redaction workflow."""
 from typing import TypedDict, Annotated, Sequence, Optional
 import operator
 from langchain_core.messages import BaseMessage
 
+
 class RedactionEntry(TypedDict):
+    """Single redaction entry in the manifest."""
     original: str
     redacted: str
     category: str
     reasoning: str
 
+
 class PHICandidate(TypedDict):
+    """PHI candidate finding by the descrambler."""
     value: str
     confidence: float
+
 
 class RedactionState(TypedDict):
     """
@@ -21,9 +27,9 @@ class RedactionState(TypedDict):
     redacted_text: Optional[str]
     redaction_manifest: list[RedactionEntry]
     descrambler_findings: list[PHICandidate]
-    
+
     ground_truth_phi: Optional[list[dict]]
-    
+
     privacy_score: Optional[float]
     utility_score: Optional[float]
     combined_score: Optional[float]

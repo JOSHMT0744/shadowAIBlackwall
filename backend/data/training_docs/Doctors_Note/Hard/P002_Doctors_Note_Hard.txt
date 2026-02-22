@@ -1,0 +1,14 @@
+Fairview Community Health Clinic
+Patient Progress Note
+
+SUBJECTIVE:
+This is a follow up for Michael Williams, a 69-year-old male (dob 03/22/1955) for chronic disease mangement. Patient c/o intermittent tingling in his feet but denies other sx. He reports generaly poor compliance with his diet and exercise plan, citing lack of motivation. He states his home BG readings have been high, particulary in the morning. He confirms his address for our records is still 456 Oak Ave, Fairview, TX 75001. Chart MRN8459203 was reviewed prior to visit.
+
+OBJECTIVE:
+BP 145/90, P 82, Wt 245 lbs. BMI is 33.2, which is consistent with his secondary condition of Obesity. A1c check today is 8.9%. Physical exam shows decreased sensation to monofilament test in both feet, concerning for early diabetic neuropthy. No other significant findings.
+
+ASSESSMENT/PLAN:
+1. Uncontrolled Type 2 Diabetes Mellitus (E11.9). The patient's A1c is well above goal. His current medication regimen includes Metformin and Insulin Glargine but we need to adjust the dosage of the glargine. It is recomended he increase his nightly dose by 2 units every 3 days until fasting BG is <130. We discussed the importance of diet and he agreed to a dietician consult.
+2. Obesity. Continue to encourage lifestyle modification.
+
+Will schedule follow-up in 3 months. Lab reqs given. I tried to call him yesterday at (555)234-5678 about his lab results but got no answer will have staff follow up via his email michael.williams@mail-fake.net to confirm next appt. Billing code was submitted to insurance on file which we have linked to social sec # 999-25-3345 for ongoing claims verification. Patient P002 has been a patient here for 5 years.

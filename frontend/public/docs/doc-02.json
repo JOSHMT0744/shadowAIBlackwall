@@ -1,0 +1,17 @@
+[
+  { "type": "title", "text": "Radiology Imaging Request" },
+  { "type": "h2", "text": "Clinical Indication" },
+  { "type": "p", "text": "48-year-old male presenting with persistent lower back pain of 6 weeks duration, unresponsive to conservative treatment including physical therapy and NSAIDs. Pain radiates to the left lower extremity with intermittent numbness in the L5 dermatome distribution." },
+  { "type": "h2", "text": "Requested Study" },
+  { "type": "p", "text": "MRI of the lumbar spine without and with contrast enhancement. Priority: Urgent. Pre-authorization obtained from insurance carrier on 2025-08-02, reference number PA-2025-44891." },
+  { "type": "h3", "text": "Relevant History" },
+  { "type": "list", "items": [
+    "No prior spinal surgery",
+    "Negative for bowel/bladder dysfunction",
+    "Straight leg raise positive on the left at 40 degrees",
+    "No history of malignancy",
+    "BMI 28.4 — no contraindications to MRI"
+  ]},
+  { "type": "h2", "text": "Previous Imaging" },
+  { "type": "p", "text": "Plain radiographs of the lumbar spine obtained 4 weeks prior demonstrated mild degenerative disc disease at L4-L5 and L5-S1 without evidence of fracture, spondylolisthesis, or significant canal narrowing. Advanced imaging is warranted given clinical progression and radicular symptoms." }
+]

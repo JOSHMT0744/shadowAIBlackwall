@@ -1,5 +1,5 @@
-from __future__ import annotations
-
+"""Scrambler agent implementation for document obfuscation."""
+import os
 from typing import List
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -12,6 +12,7 @@ from src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class RedactionEntryPydantic(BaseModel):
+    """Pydantic model for a single redaction entry."""
     original: str = Field(description="The original sensitive text.")
     redacted: str = Field(
         description="Abstract reference that preserves sentence flow "
@@ -34,7 +35,7 @@ def scrambler_node(state: RedactionState) -> dict:
     while preserving semantic meaning.  Memories from prior iterations
     are injected as additional context when available."""
 
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0.1)
+    # Bind structured output
     structured_llm = llm.with_structured_output(RedactionResult)
 
     # Build full prompt: immutable goal (fixed) + improvable body (evolves)
@@ -44,18 +45,12 @@ def scrambler_node(state: RedactionState) -> dict:
     prompt_str = SCRAMBLER_IMMUTABLE_GOAL + "\n\n" + improvable
 
     framework = state.get("framework", "HIPAA")
-    categories = ALL_SENSITIVE_CATEGORIES.get(framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"])
+    categories = ALL_SENSITIVE_CATEGORIES.get(
+        framework.upper(), ALL_SENSITIVE_CATEGORIES["HIPAA"]
+    )
     categories_str = "\n".join(f"- {cat}" for cat in categories)
-    prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
-    memories = state.get("scrambler_memories") or []
-    if memories:
-        memories_block = "\n".join(f"- {m}" for m in memories)
-        prompt_str += (
-            "\n\nLEARNINGS FROM PREVIOUS ITERATIONS:\n"
-            "Use these insights to avoid repeating past mistakes.\n"
-            f"{memories_block}"
-        )
+    prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", prompt_str),
@@ -64,9 +59,11 @@ def scrambler_node(state: RedactionState) -> dict:
 
     chain = prompt | structured_llm
 
+    # Execute chain
     doc = state.get("original_text", "")
+
     redacted_text = doc
-    manifest: list[dict] = []
+    manifest = []
 
     try:
         if doc:

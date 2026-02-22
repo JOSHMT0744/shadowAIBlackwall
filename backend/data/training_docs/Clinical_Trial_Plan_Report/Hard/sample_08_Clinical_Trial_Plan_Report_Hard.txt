@@ -1,0 +1,26 @@
+**Clinical Trial Protocol Synopsis & Subject Enrollment Report**
+
+**Protocol Number:** GH-CARDIO-004
+**Trial Title:** A Phase III, Randomized, Double-Blind, Placebo-Controlled Study to Evaluate the Efficacy and Safety of Cardioprotectin in Elderly Patients with Ischemic History.
+**Sponsor:** Global Pharma Therapeutics
+**Principal Investigator (PI):** Dr. Stevens
+
+---
+
+**Subject Enrollment & Demographics**
+
+Subject ID: JG-0102
+Screening Date: 20/07/2024
+Enrolled Subject: Jennifer Garcia
+Subject Date of birth: 01/02/1939
+Hospital MRN: MRN-53071597.
+Eligibility verified against inclusion criteria I-01 through I-14 and exclusion criteria E-01 through E-09. Insurance coverage confirmed under plan HP-91804394. The subject lives at 57 Park Avenue, Birmingham, and has confirmed transport for all site visits; postal on file is 97 957.
+
+---
+
+**Study Procedural Narrative - Subject JG-0102**
+
+The subject Jennifer Garcia was successfully screened for eligibility at the General Hospital clinical research unit on 20/07/2024 following a direct referral from her primary care physican Dr Mary Rodriguez whose pre-trial assesssment on 06/12/2024 indicated stable baseline cardiovascular parameters making her an appropriate candidate for this study investigating the pharmacokinetic profile of the investigational product (IP). Initial dosing commenced at General Hospital on the same day and the subject tolerated the initial titration well without any immediate adverse events (AEs) being reported. All study communications regarding scheduling and AE reporting will be directed to the subject's listed telephone 555-977-2470 and a secondary confirmation via email will be sent to the address jennifer.garcia@demo.net to ensure full compliance with the visit schedule which according to the protocol timeline is projected to conclude on or around 08/08/2025 pending any unforeseen AEs or protocol deviations requiring early termination this trial is conducted in accordance with ICH-GCP guidelines. The primary endpoint is the reduction of MACE within the study period. All investigational procedures are being conducted at the General Hospital site.
+
+**Investigator's Notes:**
+Patien appears motivated and understands the study requirements. Discussed titration schedule and potential side efects of the IP vs placebo. Next follow up call is scheduled and will be placed to her at 555-977-2470 to confirm her next appointment. All source documentation and progress reports have been copied to the referring physician Dr Mary Rodriguez per standard procedure. This entry was finalized on 06/12/2024. No further action at this time.

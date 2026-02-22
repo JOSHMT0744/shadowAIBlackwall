@@ -1,0 +1,33 @@
+**CONFIDENTIAL INFORMATION TRANSFER**
+
+**Date of Transfer:** 27/01/2026
+**From:** General Hospital
+**To:** Dr Linda Davis
+
+**Subject: Transfer of Records for Patient John Smith, MRN-22745758**
+
+This document contains confidential patient information for the individual listed below. This is for the attention of Dr Linda Davis only.
+
+---
+**Patient Identification Summary**
+---
+
+*   **Full Name:** John Smith
+*   **Date of Birth:** 24/09/2006
+*   **Social Security Number:** 532-97-3150
+*   **Health Plan Account:** HP-14081950
+*   **Medical Record Number:** MRN-22745758
+*   **Address:** 26 Church Road, Birmingham, 96 189
+*   **Email:** john.smith@example.com
+*   **Phone:** 555-244-0631
+*   **Fax:** 555-685-7659
+
+---
+**Clinical History Summary**
+---
+
+*   **Treating Facility:** General Hospital
+*   **Admission Date:** 06/04/2024
+*   **Discharge Date:** 13/01/2026
+*   **Summary:** The patient was admitted to General Hospital on 06/04/2024 for a routine follow-up. A final assessment was completed on 27/01/2026.
+*   **Contact for Queries:** Please call 555-244-0631 for any questions regarding this transfer.

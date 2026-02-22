@@ -1,0 +1,10 @@
+A-PRO-CARDIAC-STUDY - PROTOCOL 774B - General Hospital
+Internal Research Document: For authorized personnel only.
+
+Subject Consent and Demographics Verifcation Record:
+
+Participant Robert Rodriguez, a minor at time of initial consult, provided assent for inclusion in the longitudinal study on hypertrophic cardiomyopathy, with parental consent filed seperately. Consent was documented on 26/06/2025 by study coordinator. All participant data is linked to study ID #GH-RR001. Participant DOB is 23/08/2007. The participant's contact information was verified for followup questionnaires his primary telephone is 555-376-5714 and he can be reached via email at robert.rodriguez@example.com, his physical mailing address for study materials is 6 Mill Lane, Birmingham, 60 242. Any deviation in this data must be reported to the IRB.
+
+Data Abstraction Methods & Historical Case Notes:
+
+Initial data for this subject was abstracted from the General Hospital electronic health record system. The primary identifier used for data linkage was MRN-19470198. Secondary verification was performed using the pateint's insurance account number HP-44787915. The key clinical event for this analysis was an admission begining 20/12/2025 and concluding with discharge on 24/12/2025, which provided crucial baseline echocardiographic measurements. All data was collected under the supervision of the principal investigator Dr William Rodriguez. The patient Robert Rodriguez was initially referred by the same physician. A summary assesment performed on 26/06/2025 at General Hospital showed no significant interval changes, reinforcing the subject's suitability for the observational arm of the study. All future correspondense should be faxed to the research office at 555-769-7359. Please note the primary contact number on file for this patient is 555-376-5714 this number was confirmed during the intake process on 20/12/2025. All protocols were approved by the review board and no adverse events have been reported. This report was generated for Dr William Rodriguez.

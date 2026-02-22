@@ -1,0 +1,29 @@
+CONFIDENTIAL INFORMATION TRANSFER
+
+TO: Referring Physician Services
+FROM: Records Department, Cityside Medical Center
+DATE: 08/11/2026
+SUBJECT: Transfer of Records for Patient: David Chen
+
+This document accompanies the transfer of medical records for the following patient, as requested by Dr. Susan Patel.
+
+***PATIENT IDENTIFICATION***
+
+Patient Name: David Chen
+Date of Birth: 15/09/1968
+Medical Record Number: MRN-84329910
+Health Plan Number: HP-55438209
+Address: 452 Oak Avenue, Springfield, 62704
+Phone: 555-234-5678
+Email: david.chen@example.com
+
+***ENCLOSED RECORD SUMMARY***
+
+Facility of Record: Cityside Medical Center
+Admission Date: 12/03/2026
+Projected Discharge Date: 05/06/2027
+Date of Last Report: 08/11/2026
+
+***NOTES***
+
+The patient, David Chen, was admitted to Cityside Medical Center on 12/03/2026. The primary contact number listed for the patient during this admission was 555-234-5678. All enclosed documentation originates from Cityside Medical Center. Please direct any correspondence to Dr. Susan Patel.

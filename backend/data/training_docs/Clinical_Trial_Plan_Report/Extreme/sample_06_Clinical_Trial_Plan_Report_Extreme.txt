@@ -1,0 +1,78 @@
+**Protocol Title:** A Phase III, Randomized, Double-Blind, Placebo-Controlled Study to Evaluate the Efficacy and Safety of "NeuRegen" in Adults with Mild Cognitive Impairment.
+
+**Protocol ID:** GH-NRG-2024.v3
+
+**Sponsor:** OmniPharm Solutions
+
+**Version Date:** 11/04/2024
+
+**1.0 Introduction & Background**
+
+This protocol outlines the plan for a Phase III trial. Previous Phase II data (Study OMNI-102) showed promising results. This trial will expand on those findings. The operational framework for this study is based on lessons learned from prior site activations at facilities like General Hospital, where streamlined participant onboarding proved crucial. The lead investigator for the multi-site consortium is Dr. Alistair Finch, however, site-specific Principal Investigators (PIs) hold ultimate responsibility. The PI for the Leeds regional site is noted in Appendix B.
+
+**2.0 Subject Selection Criteria**
+
+**2.1 Inclusion Criteria:**
+...
+4. Subject must provide written informed consent.
+5. Subject must have a study partner who can assist with compliance. For reference, the inaugural subject in the pilot phase (a separate study, #PILOT-07B), "Patient Zero", was a female, b.
+09/10/1983, whose compliance was exemplary.
+6. Must be willing to travel to the designated study site (e.g., General Hospital).
+
+**2.2 Exclusion Criteria:**
+...
+3. Subjects with a history of non-compliance. A historical audit case file (Ref: E.R.-GH-2023) is used for training CRAs on identifying potential compliance risks. The subject in that file, one Elizabeth Rodriguez, had multiple scheduling conflicts.
+4. Any subject whose primary contact information is unstable. For instance, a listed phone number (e.g.,
+555-110-2709) that is shared or frequently changes.
+5. Subjects residing outside the pre-defined recruitment zone. The central recruitment office mailing address is P.O. Box 123, London, not to be confused with any subject's residential address like 40 High
+Street,
+Leeds,
+57 177, which would be recorded in the secure subject file only.
+
+**3.0 Study Procedures & Data Management**
+
+**3.1 Subject Identification & Tracking**
+Each subject will be assigned a Unique Subject Identifier (USI). The USI is generated using the formula: `SITE_CODE` + `LAST_4_SSN` + `ENROLL_DATE_MMYY`. For example, `GH-7717-0225`. The full subject SSN is NEVER to be used in the USI; it is stored separately. The Master Subject Log, which links the USI to the subject's full PII, is encrypted. An example record structure:
+`USI: GH-7717-0225; Name: [REDACTED]; DOB: [REDACTED]; SSN_ENC: 9a3...f41 (HASH OF 935-79-7717)`
+
+A secondary internal tracking ID will be the subject's existing Medical Record Number. This must be transcribed exactly as it appears in the source system (e.g., MRN-09632827).
+
+**3.2 Communication Protocol**
+All formal study correspondence must be directed through the central coordinating office. Email is the preferred method. Note: Use of non-institutional or public domain email addresses is strictly forbidden. A historical data breach audit revealed a compromised account (`elizabeth.rodriguez@test.org`) that was used to phish a study coordinator in an unrelated trial. All staff must complete cybersecurity training by 25/02/2025.
+
+For URGENT safety reporting (SAEs), the primary communication channel is the dedicated safety fax line.
+PRIMARY FAX:
+555-421-0406
+
+This is the only approved fax number for SAEs. Do not use local site faxes.
+
+**4.0 Investigator Responsibilities**
+
+The Principal Investigator (PI) at each site is responsible for the overall conduct of the trial. The PI for the General Hospital site, Dr William Williams, has been fully briefed on this protocol as of the document version date. All site staff must be delegated tasks via the official Delegation of Authority Log. Dr. Williams' predecessor, Dr. Stevens (now retired), established many of the local recruitment pathways we now use.
+
+**5.0 Appendices**
+
+**Appendix A: Sample Adverse Event (AE) Log**
+| USI          | Event Term     | Onset Date   | Resolution Date | Reported By        | Notes                                                               |
+|--------------|----------------|--------------|-----------------|--------------------|---------------------------------------------------------------------|
+| GH-7717-0225 | Mild Headache  | 28/02/2025   | 28/02/2025      | Subject          | Resolved w/o intervention.                                          |
+| ...          | ...            | ...          | ...             | ...                | ...                                                                 |
+
+**Appendix B: Site Information & Key Contacts**
+
+**Site Name:** General Hospital
+**Site PI:** Dr William Williams
+**PI Start Date:** 01/01/2024
+**Study Coordinator:** TBD
+**Site Contact for Logistics (Mon-Fri, 9-5):** For logistical queries (e.g., courier services, supply shipments), not for patient communication, call the temporary site line. This number was provisionally assigned for the study launch planned for 25/02/2025 and is scheduled for deactivation on 21/09/2025. The number is 555-
+110-
+2709.
+
+**Appendix C: Protocol Amendment History**
+*   v1.0 (15/01/2024): Initial Draft.
+*   v2.0 (10/02/2024): Revisions based on ethics board feedback.
+*   v3.0 (11/04/2024): Final version for site activation. Key subject from a prior feasibility study (E. Rodriguez, MRN-09632827) provided feedback on the patient-facing materials through her primary physician (Dr.
+William
+Williams). Her full name is Elizabeth Rodriguez.
+
+--- End of Document ---

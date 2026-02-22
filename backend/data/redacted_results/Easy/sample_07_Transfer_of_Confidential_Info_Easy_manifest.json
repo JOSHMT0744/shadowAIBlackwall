@@ -1,0 +1,80 @@
+[
+  {
+    "original": "William Miller",
+    "redacted": "James Peterson",
+    "category": "NAME",
+    "reasoning": "Replaced with a common, fictional name to protect patient identity."
+  },
+  {
+    "original": "Dr Michael Rodriguez",
+    "redacted": "Dr. David Chen",
+    "category": "NAME",
+    "reasoning": "Replaced with a common, fictional physician name to protect provider identity."
+  },
+  {
+    "original": "04/06/2025",
+    "redacted": "07/11/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a plausible but fictional date to de-identify the timeline of events."
+  },
+  {
+    "original": "20/08/1983",
+    "redacted": "15/04/1985",
+    "category": "DATE",
+    "reasoning": "Replaced with a plausible but fictional date of birth to protect patient identity."
+  },
+  {
+    "original": "12/03/2025",
+    "redacted": "05/08/2026",
+    "category": "DATE",
+    "reasoning": "Replaced with a plausible but fictional admission date to de-identify the timeline of events."
+  },
+  {
+    "original": "20/10/2025",
+    "redacted": "28/03/2027",
+    "category": "DATE",
+    "reasoning": "Replaced with a plausible but fictional discharge date to de-identify the timeline of events."
+  },
+  {
+    "original": "MRN-76443523",
+    "redacted": "MRN-89125476",
+    "category": "MEDICAL_RECORD_NUMBER",
+    "reasoning": "Replaced with a structurally similar but fictional Medical Record Number."
+  },
+  {
+    "original": "HP-14840751",
+    "redacted": "HP-25931684",
+    "category": "ACCOUNT_NUMBER",
+    "reasoning": "Replaced with a structurally similar but fictional Health Plan Account number."
+  },
+  {
+    "original": "136 Park Avenue, Durham, 59 980",
+    "redacted": "452 Oak Street, Springfield, 62704",
+    "category": "GEOGRAPHIC_DATA",
+    "reasoning": "Replaced with a fictional street address, city, and zip code."
+  },
+  {
+    "original": "555-071-6444",
+    "redacted": "555-829-3107",
+    "category": "TELEPHONE_NUMBER",
+    "reasoning": "Replaced with a fictional phone number using the standard 555 prefix for non-working numbers."
+  },
+  {
+    "original": "555-380-0756",
+    "redacted": "555-491-8265",
+    "category": "FAX_NUMBER",
+    "reasoning": "Replaced with a fictional fax number using the standard 555 prefix for non-working numbers."
+  },
+  {
+    "original": "william.miller@example.com",
+    "redacted": "james.peterson@emailprovider.net",
+    "category": "EMAIL_ADDRESS",
+    "reasoning": "Replaced with a fictional email address corresponding to the redacted patient name."
+  },
+  {
+    "original": "General Hospital",
+    "redacted": "Cityside Medical Center",
+    "category": "INSTITUTION",
+    "reasoning": "Replaced with a generic, fictional hospital name to protect the identity of the healthcare facility."
+  }
+]

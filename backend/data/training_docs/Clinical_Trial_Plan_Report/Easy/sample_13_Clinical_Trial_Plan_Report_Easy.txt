@@ -1,0 +1,44 @@
+**Clinical Trial Plan: Post-Discharge Patient Monitoring**
+
+**Protocol ID:** GH-CT-2024-01
+**Report Date:** 31/10/2024
+**Sponsor:** General Hospital
+
+---
+
+### **1. Subject Information**
+
+- **Subject Name:** Elizabeth Miller
+- **Subject ID (MRN):** MRN-04261410
+- **Date of Birth:** 11/10/1960
+- **Social Security Number:** 678-26-0550
+- **Address:** 155 Oak Lane, Bristol, 19 764
+- **Primary Phone:** 555-870-7270
+- **Email Address:** elizabeth.miller@example.com
+
+---
+
+### **2. Investigator and Site Information**
+
+- **Principal Investigator:** Dr Mary Williams
+- **Trial Site:** General Hospital
+
+---
+
+### **3. Enrollment and Timeline**
+
+- **Date of Informed Consent:** 27/03/2024
+- **Enrollment Date:** 27/03/2024
+- **Hospital Admission Date:** 27/03/2024
+- **Hospital Discharge Date:** 28/10/2024
+- **Trial Start Date:** 31/10/2024
+
+---
+
+### **4. Study Plan Summary**
+
+This document outlines the clinical trial plan for subject Elizabeth Miller. The subject was enrolled at General Hospital following her admission on 27/03/2024.
+
+The plan was created on 31/10/2024 by the principal investigator, Dr Mary Williams. The purpose of this trial is to monitor patient outcomes following discharge.
+
+The subject, Elizabeth Miller, will be contacted for weekly follow-up assessments. The primary contact number for the subject is 555-870-7270. All study activities will be coordinated through General Hospital.

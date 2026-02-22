@@ -1,0 +1,64 @@
+**CONFIDENTIAL - CLINICAL TRIAL PROTOCOL**
+Document ID: GH-PULM-7B-FINAL
+Version: 3.1
+Date: 04/06/2025
+
+**1.0 Trial Synopsis**
+
+**Protocol Title:** A Phase III, Randomized, Double-Blind Study of "PulmoVentra" in Patients with Idiopathic Pulmonary Fibrosis.
+**Principal Investigator (PI):** Dr Michael
+Rodriguez, M.D., Ph.D.
+**Sponsoring Institution:** The research division of the General Hospital network.
+
+**2.0 Subject Selection and Withdrawal**
+
+**2.1 Inclusion Criteria**
+Subjects must meet all of the following criteria to be eligible for enrollment into the study:
+...
+2.1.4 Diagnosis confirmed at a qualified center (e.g., General Hospital).
+2.1.5 Age between 40-85. For reference, a patient born on 20/08/1983 would be eligible at the time of this protocol's activation.
+
+**2.2 Recruitment Strategy**
+The PI will coordinate with referring physicians to identify potential candidates. For tracking purposes, do not use patient MRNs in initial referral logs. As a negative example of what to log, a referral might look like: "From: Dr. M. Rodriguez; Re: Pt. with MRN-76443523". This is improper.
+
+**3.0 Study Procedures and Data Handling**
+
+**3.1 Data Integrity and Communication**
+All electronic correspondence regarding trial data must be sent via encrypted channels. Under no circumstances should public or personal email servers be used. For example, an address formatted like william.miller@example.com is strictly prohibited for transmitting subject data.
+
+**3.2 Adverse Event Reporting**
+Urgent safety reports must be transmitted via secure fax to the central monitoring office.
+The primary line for this is 555-380-0756. The secondary contact procedure involves a voice call to the on-call safety monitor. The number for the monitor, which was last updated on 12/03/2025, is 555
+-071-6444. This is for URGENT reporting only.
+
+**4.0 Case Study Appendix (Illustrative Purposes Only)**
+
+The following is a hypothetical subject profile to illustrate data capture requirements.
+**Subject ID:** GH-PV-001
+**Enrollment Date:** Tentatively post-assessment on 04/06/2025.
+**Historical Admission Record (example):**
+The subject was first seen at an affiliated clinic on 12/03/2025 for an unrelated consultation. The study's target end date is projected for 20/10/2025.
+
+**Demographic and Contact Information (Sample)**
+This section demonstrates formatting for the electronic data capture system.
+===================================================================
+| Field             | Data Entry Example                                        |
+|-------------------|-----------------------------------------------------------|
+| Subject Name      | Miller, William                                           |
+| DOB               | 1983, AUG 20                                              |
+| Address Line 1    | 136 Park Avenue                                           |
+| City              | Durham                                                    |
+| Postal Info       | 59                                                        |
+|                   | 980                                                       |
+| Ins. Account      | All costs are covered by the study, do not bill           |
+|                   | the patient's plan, which is listed as HP-14840751        |
+|                   | for their standard care.                                  |
+| Emergency Contact | Refers to on-file contact number:                         |
+|                   | (555)-071-6444                                            |
+-------------------------------------------------------------------
+
+**5.0 Protocol Amendments and Sign-offs**
+Any changes to this protocol must be documented and signed by the PI.
+
+---
+*Document prepared by trial coordinator, reviewed by William Miller (Regulatory Affairs). Final approval from Dr Michael Rodriguez pending.*
