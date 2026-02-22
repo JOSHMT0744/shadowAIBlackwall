@@ -6,9 +6,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from backend.src.graph.state import RedactionState
-from backend.src.prompts.store import get_prompt
-from backend.src.config import ALL_SENSITIVE_CATEGORIES
+from src.graph.state import RedactionState
+from src.prompts.store import get_prompt
+from src.config import ALL_SENSITIVE_CATEGORIES
 
 
 class PHICandidatePydantic(BaseModel):
@@ -46,8 +46,10 @@ def descrambler_node(state: RedactionState) -> dict:
 
     prompt_str += f"\n\nTARGET CATEGORIES ({framework}):\n{categories_str}"
 
+    # Escape curly braces in the system prompt so LangChain does not treat JSON examples as template variables.
+    system_content = (prompt_str or "").replace("{", "{{").replace("}", "}}")
     prompt = ChatPromptTemplate.from_messages([
-        ("system", prompt_str),
+        ("system", system_content),
         ("user", "Here is the redacted document. Uncover the PHI:\n{redacted_text}"),
     ])
 

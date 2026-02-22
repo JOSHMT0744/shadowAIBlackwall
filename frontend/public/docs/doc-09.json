@@ -1,0 +1,18 @@
+[
+  { "type": "title", "text": "MRI Scan Report" },
+  { "type": "h2", "text": "Examination Details" },
+  { "type": "p", "text": "MRI Brain without and with gadolinium contrast. Performed on a 3T Siemens Magnetom Prisma scanner. Sequences obtained: T1-weighted, T2-weighted, FLAIR, diffusion-weighted imaging (DWI), and post-contrast T1 with fat saturation in axial, sagittal, and coronal planes." },
+  { "type": "h2", "text": "Findings" },
+  { "type": "h3", "text": "Parenchyma" },
+  { "type": "p", "text": "There is a 2.3 x 1.8 cm T2-hyperintense, T1-hypointense lesion in the right temporal lobe with surrounding vasogenic edema. Post-contrast images demonstrate heterogeneous ring enhancement. The lesion exerts mild mass effect on the adjacent temporal horn of the lateral ventricle without midline shift." },
+  { "type": "h3", "text": "Additional Observations" },
+  { "type": "list", "items": [
+    "No restricted diffusion to suggest acute infarction",
+    "No additional enhancing lesions identified",
+    "Ventricles and sulci are age-appropriate in size and configuration",
+    "Normal flow voids in the major intracranial vessels",
+    "No extra-axial fluid collections"
+  ]},
+  { "type": "h2", "text": "Impression" },
+  { "type": "p", "text": "Solitary ring-enhancing lesion in the right temporal lobe. Differential diagnosis includes high-grade glioma, metastatic disease, and brain abscess. Clinical correlation and consideration of advanced imaging (MR spectroscopy, perfusion MRI) or stereotactic biopsy recommended for definitive diagnosis." }
+]

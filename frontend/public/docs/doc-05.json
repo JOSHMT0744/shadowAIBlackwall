@@ -1,0 +1,17 @@
+[
+  { "type": "title", "text": "Prescription Order" },
+  { "type": "h2", "text": "Patient Medication Profile" },
+  { "type": "p", "text": "This prescription order documents the current medication regimen for outpatient management of Type 2 Diabetes Mellitus with comorbid hypertension and hyperlipidemia. Medications have been adjusted based on HbA1c results from the most recent laboratory panel (HbA1c 7.8%, target <7.0%)." },
+  { "type": "h3", "text": "Active Prescriptions" },
+  { "type": "list", "items": [
+    "Metformin 1000 mg — twice daily with meals (increased from 500 mg)",
+    "Empagliflozin 25 mg — once daily in the morning",
+    "Amlodipine 5 mg — once daily",
+    "Rosuvastatin 20 mg — once daily at bedtime",
+    "Omeprazole 20 mg — once daily before breakfast"
+  ]},
+  { "type": "h2", "text": "Pharmacist Notes" },
+  { "type": "p", "text": "Patient counseled on increased metformin dose. GI side effects may occur during dose titration — advised to take with food. Empagliflozin requires adequate hydration and monitoring for UTI symptoms. No drug–drug interactions identified in current regimen. Refill authorization valid for 90-day supply with 3 refills." },
+  { "type": "h2", "text": "Monitoring Schedule" },
+  { "type": "p", "text": "Repeat HbA1c in 3 months. Comprehensive metabolic panel and lipid panel at 6-month follow-up. Blood pressure monitoring log to be reviewed at next visit." }
+]

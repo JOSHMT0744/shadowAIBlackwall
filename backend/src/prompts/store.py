@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-from backend.src.prompts.history import get_best_prompt, get_latest_prompt
+from src.prompts.history import get_best_prompt, get_latest_prompt
 
 PROMPTS_BASE_DIR = Path(__file__).parent
 PROMPTS_V0_DIR = PROMPTS_BASE_DIR / "v0"

@@ -1,0 +1,16 @@
+[
+  { "type": "title", "text": "Pathology Laboratory Results" },
+  { "type": "h2", "text": "Specimen Information" },
+  { "type": "p", "text": "Specimen Type: Tissue biopsy, left breast. Collection Date: 2025-06-22. Received in formalin-fixed state. Gross examination reveals a 1.8 cm firm, irregular, tan-white mass with stellate borders. Multiple representative sections submitted for microscopic analysis." },
+  { "type": "h2", "text": "Microscopic Findings" },
+  { "type": "p", "text": "Sections demonstrate infiltrating ductal carcinoma, moderately differentiated (Nottingham Grade II). Tumor cells are arranged in cords and nests with moderate nuclear pleomorphism. Mitotic count is 8 per 10 high-power fields. No lymphovascular invasion identified. Surgical margins are negative with closest margin at 4 mm." },
+  { "type": "h3", "text": "Immunohistochemistry" },
+  { "type": "list", "items": [
+    "Estrogen Receptor: Positive (95% of tumor nuclei, strong intensity)",
+    "Progesterone Receptor: Positive (80% of tumor nuclei, moderate intensity)",
+    "HER2/neu: Negative (score 1+)",
+    "Ki-67 Proliferation Index: 18%"
+  ]},
+  { "type": "h2", "text": "Diagnosis" },
+  { "type": "p", "text": "Infiltrating ductal carcinoma, Nottingham Grade II, ER+/PR+/HER2−. pT1c staging. Recommend multidisciplinary tumor board review for treatment planning including consideration of adjuvant hormonal therapy." }
+]

@@ -95,9 +95,9 @@ def get_latest_prompt(agent_name: str) -> str | None:
     return history[-1].get("prompt")
 
 
-def get_history_summary(agent_name: str, last_n: int = 5) -> str:
-    """Return a human-readable summary of the last *last_n* prompt versions
-    suitable for injecting into the GEPA reflection context."""
+def get_history_summary(agent_name: str, last_n: int = 3, max_reflection_chars: int = 100) -> str:
+    """Return a short human-readable summary of the last *last_n* prompt versions
+    for GEPA (kept brief to avoid LM truncation)."""
     history = _load_history(agent_name)
     if not history:
         return "No prompt history available."
@@ -110,5 +110,8 @@ def get_history_summary(agent_name: str, last_n: int = 5) -> str:
             f"- Iteration {entry['iteration']}: Q={entry['q_score']:.3f}{marker}"
         )
         if entry.get("reflection"):
-            lines.append(f"  Reflection: {entry['reflection'][:200]}")
+            r = entry["reflection"][:max_reflection_chars]
+            if len(entry["reflection"]) > max_reflection_chars:
+                r += "..."
+            lines.append(f"  Reflection: {r}")
     return "\n".join(lines)
